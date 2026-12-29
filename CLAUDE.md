@@ -4,7 +4,7 @@
 - `kader` is voor een definitie, `kader(…, 'let')` voor een waarschuwing, `kern` (“Te onthouden”) voor de samenvatting achteraan. Gewone uitleg krijgt geen kaart. Zet `kern` na de vragen, zodat hij geen antwoorden verklapt.
 - Schrijf in het Nederlands voor een beginner. Technische termen blijven Engels, zoals in de slides. Gebruik één vaste term per begrip.
 - Begin met een concreet voorbeeld. Schrijf een doorlopend verhaal: alinea’s met verbindingswoorden langs één lijn, weinig tussenkopjes, vet en kaders. Een interactief deel is een rustige figuur zonder kaart.
-- Module 1 staat zo (klasse `doorlopend`, gezet in src/les.js). Gebruik ze als voorbeeld.
+- Module 1 en 2 staan zo (klasse `doorlopend`, gezet in src/les.js). Gebruik ze als voorbeeld.
 - Gebruik enkel leerstof uit de slides en de boeksecties die erbij horen. Vermeld de bron in `bron`.
 - De verplichte paragrafen van het boek staan in `src/examen/10-voorbeelden.js`. Verwijs nooit naar andere paragrafen. Onderwerpen die enkel in het boek staan, krijgen als bron “Aanvulling uit het boek §…” (bestanden `*-boek.js`).
 - Uit de SystemVerilog-gids horen hoofdstuk 8 en 9 (FPGA-borden, Vivado) niet bij de cursus. Zeg het als iets buiten de selectie van de slides valt.

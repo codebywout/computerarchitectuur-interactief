@@ -109,5 +109,5 @@ textarea{display:block;width:100%;min-height:300px;padding:10px 12px;resize:vert
 .doorlopend .speler{box-shadow:none;border:0;padding:4px 0}
 .doorlopend .uitgewerkt{background:none;border-left:3px solid var(--veld);border-radius:0;padding:2px 0 2px 16px}
 .doorlopend .kern{border:0;border-radius:0;padding:12px 0 0}
-.doorlopend .uitgewerkt{display:flex;flex-direction:column;align-items:flex-start}.doorlopend .uitgewerkt ol{order:1;margin:10px 0 0}
+.doorlopend .uitgewerkt{display:flex;flex-direction:column;align-items:flex-start}.doorlopend .uitgewerkt ol{order:1;align-self:stretch;min-width:0;margin:10px 0 0}
 .doorlopend .bericht:not(.goed):not(.laat){background:none;border:0;padding-inline:0;align-content:start}
