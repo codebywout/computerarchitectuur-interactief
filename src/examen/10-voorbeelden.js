@@ -4,7 +4,7 @@ deel(7, 'opbouw', 'Hoe ziet het examen eruit?', {
   bron: 'Slides 7 · les 6.1',
   bouw(root) {
     tekst(root, `<p>Er is geen apart examen op de computer. De vier vragen hebben soms deelvragen, en ze zijn over verschillende delen van de cursus gespreid.</p>
-      <p><b>Eén vraag</b> ziet er altijd hetzelfde uit: je geeft korte definities van begrippen uit de cursus, bijvoorbeeld calling conventions, throughput, pipelining, doubleword, activation record of object module. Per term krijg je beperkte plaats, volgens de les ongeveer zes regels. Beschrijf het begrip zo volledig als daarin past. Een voorbeeld mag erbij, maar een voorbeeld alleen is geen definitie. Kleiner schrijven om meer kwijt te kunnen, helpt niet.</p>
+      <p><b>Eén vraag</b> ziet er altijd hetzelfde uit: je geeft korte definities van begrippen uit de cursus. Voorbeelden zijn calling conventions, throughput, pipelining, doubleword, activation record en object module. Per term krijg je beperkte plaats, volgens de les ongeveer zes regels. Beschrijf het begrip zo volledig als daarin past. Een voorbeeld mag erbij, maar een voorbeeld alleen is geen definitie. Kleiner schrijven om meer kwijt te kunnen, helpt niet.</p>
       <p>De <b>drie andere vragen</b> zijn oefeningen of theorievragen, in een verhouding die niet vastligt. Een theorievraag kan over een heel hoofdstuk of een hele les gaan. Je krijgt er meer plaats voor, en de bedoeling is een volledig en geordend antwoord, niet alles opschrijven wat je weet.</p>
       <h2>Code lezen</h2>
       <p>Oefeningen met C, RISC-V of SystemVerilog testen of je de begrippen snapt, niet of je de syntax vanbuiten kent. Je zal dan ook eerder code moeten lezen dan zelf schrijven. Waar nodig krijg je de cheat sheets van Toledo als bijlage. Voor vragen over de single-cycle processor krijg je de code van die processor mee. Kijk op Toledo hoe die bijlage eruitziet.</p>
@@ -20,9 +20,9 @@ deel(7, 'opbouw', 'Hoe ziet het examen eruit?', {
         ['4', '§3.1–3.4, §A.1–A.3, §A.5, §A.7–A.8', 'SystemVerilog staat in een aparte gids. De hoofdstukken over FPGA-borden en Vivado (8 en 9) horen niet bij de cursus'],
         ['5', '§4.1–4.4, §4.6–4.11', 'de les bouwt de processor ook in SystemVerilog'],
         ['6', '§5.1–5.4, §5.8', '']])}
-      <p>Op deze site staat bovenaan elk deel de bron. “Aanvulling uit het boek” of “uit de gids” betekent dat het onderwerp daar staat, maar niet of nauwelijks in de slides.</p>
+      <p>Op deze site staat bovenaan elk deel de bron. ‘Aanvulling uit het boek’ of ‘uit de gids’ betekent dat het onderwerp daar staat, maar niet of nauwelijks in de slides.</p>
       <p>De blokken <b>Te onthouden</b> vatten de kern samen. Het is een eigen selectie, geen officiële lijst voor het examen.</p>
-      ${kader('Tip voor definities', '<p>Een goede definitie zegt wat iets is, waarvoor het dient, en geeft een kort voorbeeld of een contrast. Voorbeeld: “Throughput is het aantal taken dat een systeem per tijdseenheid afwerkt. Pipelining verhoogt de throughput, maar niet de execution time van één instructie.”</p>')}`);
+      ${kader('Tip voor definities', '<p>Een goede definitie zegt wat iets is, waarvoor het dient, en geeft een kort voorbeeld of een contrast. Voorbeeld: ‘Throughput is het aantal taken dat een systeem per tijdseenheid afwerkt. Pipelining verhoogt de throughput, maar niet de execution time van één instructie.’</p>')}`);
   },
 });
 

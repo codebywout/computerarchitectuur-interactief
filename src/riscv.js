@@ -18,7 +18,7 @@ const Riscv = (() => {
   const ENKEL64 = ['ld', 'sd', 'lwu', 'addw', 'subw', 'addiw'], MAAT = { b: 1, h: 2, w: 4, d: 8 };
 
   const fout = t => { throw new Error(t); };
-  const reg = s => { s = (s || '').trim(); const i = s === 'fp' ? 8 : /^x\d+$/.test(s) ? +s.slice(1) : ABI.indexOf(s); if (i < 0 || i > 31) fout(`“${s}” is geen register.`); return i; };
+  const reg = s => { s = (s || '').trim(); const i = s === 'fp' ? 8 : /^x\d+$/.test(s) ? +s.slice(1) : ABI.indexOf(s); if (i < 0 || i > 31) fout(`‘${s}’ is geen register.`); return i; };
 
   /* Encodeert een instructie als woord van 32 bits */
   function codeer({ naam, rd = 0, rs1 = 0, rs2 = 0, imm = 0 }) {
@@ -39,7 +39,7 @@ const Riscv = (() => {
       s = (s ?? '').trim();
       if (s in equ) return equ[s];
       if (/^'(\\?.)'$/.test(s)) { const c = s.slice(1, -1); return ({ '\\n': 10, '\\0': 0, '\\t': 9 })[c] ?? c.charCodeAt(0); }
-      if (!/^[-+]?(0x[\da-f]+|0b[01]+|\d+)$/i.test(s)) fout(`“${s}” is geen getal.`);
+      if (!/^[-+]?(0x[\da-f]+|0b[01]+|\d+)$/i.test(s)) fout(`‘${s}’ is geen getal.`);
       const neg = s[0] === '-', v = Number(s.replace(/^[-+]/, '')); return neg ? -v : v;
     };
     const splits = v => { const hoog = (v + 0x800) >> 12; return [hoog & 0xfffff, ((v & 0xfff) << 20) >> 20]; };
@@ -48,7 +48,7 @@ const Riscv = (() => {
     bron.split('\n').forEach((ruw, regel) => {
       let s = ruw.replace(/(#|\/\/).*$/, m => /"[^"]*$/.test(ruw.slice(0, ruw.length - m.length)) ? m : '').trim();
       try {
-        for (let m; (m = s.match(/^([A-Za-z_.][\w.]*)\s*:/)); s = s.slice(m[0].length).trim()) { if (m[1] in labels) fout(`Het label “${m[1]}” bestaat al.`); labels[m[1]] = sectie === 'text' ? ta : da; }
+        for (let m; (m = s.match(/^([A-Za-z_.][\w.]*)\s*:/)); s = s.slice(m[0].length).trim()) { if (m[1] in labels) fout(`Het label ‘${m[1]}’ bestaat al.`); labels[m[1]] = sectie === 'text' ? ta : da; }
         if (!s) return;
         const [, naam, rest] = s.match(/^(\S+)\s*(.*)$/), a = rest ? rest.split(',').map(x => x.trim()) : [];
         if (naam[0] === '.') {
@@ -79,11 +79,11 @@ const Riscv = (() => {
           },
           la: () => { n('lui', a[0], `%hi(${a[1]})`); n('addi', a[0], a[0], `%lo(${a[1]})`); },
         };
-        if (P[naam]) P[naam](); else if (I[naam]) { if (xlen === 32 && ENKEL64.includes(naam)) fout(`${naam} bestaat niet op RV32.`); zet(naam, a, regel, s); } else fout(`De instructie “${naam}” ken ik niet.`);
+        if (P[naam]) P[naam](); else if (I[naam]) { if (xlen === 32 && ENKEL64.includes(naam)) fout(`${naam} bestaat niet op RV32.`); zet(naam, a, regel, s); } else fout(`De instructie ‘${naam}’ ken ik niet.`);
       } catch (e) { e.regel ??= regel; throw e; }
     });
 
-    const plek = s => s in labels ? labels[s] : s === 'malloc' ? MALLOC : s === 'free' ? FREE : fout(`Het label “${s}” bestaat niet.`);
+    const plek = s => s in labels ? labels[s] : s === 'malloc' ? MALLOC : s === 'free' ? FREE : fout(`Het label ‘${s}’ bestaat niet.`);
     const instr = items.map(({ naam, a, regel, tekst, adres }) => {
       try {
         const f = I[naam][0], o = { naam, fmt: f[0] === 'L' || f === 'Is' ? 'I' : f, regel, tekst, adres };

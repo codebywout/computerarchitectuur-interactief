@@ -3,7 +3,7 @@ deel(5, 'aanvulling', 'Latency, name dependences en energie', {
   lead: 'Enkele <b>begrippen</b> uit het boek die de vorige delen afronden.',
   bron: 'Aanvulling uit het boek §4.6, §4.9 en §4.11',
   bouw(root) {
-    tekst(root, `<p>Pipelining verhoogt de throughput, maar een instructie is er niet sneller door klaar. De tijd die ze onderweg is, uitgedrukt in stages, heet de <b>latency</b> van de pipeline. Men gebruikt het woord ook voor de afstand tussen twee instructies: de <b>use latency</b> is het aantal cycli dat je na een load moet wachten voor een instructie het resultaat zonder stall kan gebruiken, in onze pipeline één.</p>
+    tekst(root, `<p>Pipelining verhoogt de throughput, maar een instructie is er niet sneller door klaar. De tijd die ze onderweg is, uitgedrukt in stages, heet de <b>latency</b> van de pipeline. Men gebruikt het woord ook voor de afstand tussen twee instructies. De <b>use latency</b> is het aantal cycli dat je na een load moet wachten voor een instructie het resultaat zonder stall kan gebruiken. In onze pipeline is dat één.</p>
       <p>Een branch predictor zegt óf een branch springt, maar niet waarheen, en het doeladres uitrekenen kost ook tijd. Een <b>branch target buffer</b> onthoudt daarom de doeladressen van vroegere branches. Is de voorspelling juist, dan gaat er geen enkele cyclus verloren.</p>
       <h2>Echte en valse afhankelijkheden</h2>
       <p>Zodra instructies niet meer in volgorde worden uitgevoerd, is niet alleen belangrijk wie een waarde doorgeeft aan wie, maar ook wie een register overschrijft.</p>

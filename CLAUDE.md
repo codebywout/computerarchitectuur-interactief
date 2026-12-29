@@ -20,3 +20,4 @@
 - Elke module met huiswerk heeft daarvoor een deel (`src/m*/80-huiswerk.js`, helper `huiswerk` in `src/les.js`). Zeg wat de student maakt en nodig heeft; neem geen opgavetekst of oplossingen over uit de oefeningenrepository.
 - `huiswerk/` is een kopie van de opgaven uit de oefeningenrepository van het vak, om lokaal in de container te maken. Zet er geen modeloplossingen, slides of cheat sheets bij.
 - Alle pagina’s lezen als een boek (klasse `boek`, onderaan src/vak.css): schreefletter voor de tekst, gewone letter voor figuren en bediening, genummerde paragrafen.
+- Volg de Nederlandse stijlgids van lboshuizen (github.com/lboshuizen/dutch-style-guide), in het Belgisch-Nederlands: zinnen van liefst hoogstens 25 woorden (korte en lange afgewisseld), actief, ‘enkele aanhalingstekens’, geen omslachtige of vage woorden. ‘je kan’, niet ‘je kunt’; geen Hollandse spreektaal of tussentaal. Engelse vaktermen blijven.

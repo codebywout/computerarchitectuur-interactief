@@ -60,7 +60,7 @@ klaar:
   ret
 einde:`.replace('ble  t1, t2, op1 ', 'bge  t2, t1, op1 ');
     const stop = programma(root, 'Sorteer 8, 3, 5', { bron, max: 200, regs: ['a0', 'a1', 's2', 's3', 't1', 't2'], mem: [{ naam: 'Array v', adres: 'v', n: 3, namen: ['v[0]', 'v[1]', 'v[2]'] }] }, 's2 is i en s3 is j. Volg hoe de array verandert bij elke swap.');
-    tekst(root, `<p>Een compiler kan de code van <code>swap</code> ook rechtstreeks in <code>sort</code> zetten (<b>inlining</b>). Dan vallen de oproep en het klaarzetten van de argumenten weg, maar doe je dat op veel plaatsen, dan wordt de code langer, wat meer cache misses kan geven. Het boek vergelijkt dit programma bij verschillende optimalisaties: instruction count of CPI alleen voorspellen de snelheid niet. En een beter algoritme, zoals Quicksort, wint meer dan de beste compiler. Al deze vertalingen gebeurden voor het programma startte, maar dat hoeft niet.</p>`);
+    tekst(root, `<p>Een compiler kan de code van <code>swap</code> ook rechtstreeks in <code>sort</code> zetten (<b>inlining</b>). Dan vallen de oproep en het klaarzetten van de argumenten weg. Doe je dat op veel plaatsen, dan wordt de code wel langer, en dat kan meer cache misses geven. Het boek vergelijkt dit programma bij verschillende optimalisaties: instruction count of CPI alleen voorspellen de snelheid niet. En een beter algoritme, zoals Quicksort, wint meer dan de beste compiler. Al deze vertalingen gebeurden voor het programma startte, maar dat hoeft niet.</p>`);
     check(root, 'Waarom staat j in s3 en niet in t3?', [['t-registers zijn trager', ''], ['swap mag t-registers overschrijven', ''], ['Omdat j negatief kan zijn', '']], 1);
     return stop;
   },

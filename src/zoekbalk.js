@@ -108,7 +108,7 @@ const Zoekbalk = (() => {
     toonVak(true); vak.scrollTop = 0;
     if (!klaar) { stand.textContent = 'Zoeken …'; return; }
     lijst = vind(vraag);
-    stand.textContent = !lijst.length ? `Niets gevonden voor “${vraag}”. Probeer één woord, of de Engelse term.` : lijst.length === 40 ? 'De 40 beste resultaten' : aantal(lijst.length, 'resultaat', 'resultaten');
+    stand.textContent = !lijst.length ? `Niets gevonden voor ‘${vraag}’. Probeer één woord, of de Engelse term.` : lijst.length === 40 ? 'De 40 beste resultaten' : aantal(lijst.length, 'resultaat', 'resultaten');
     opties.innerHTML = lijst.map(({ p, i, s }, n) => `<a role="option" id="treffer${n}" aria-selected="false" tabindex="-1" href="#${p.hash}" data-n="${n}"><b>${merk(i && s.kop || p.titel, alles)}</b><span>${stukje(s, alles)}</span><small>${p.plaats}${i && s.kop ? ` · ${veilig(p.titel)}` : ''}</small></a>`).join('');
     kies(lijst.length ? 0 : -1);
   }
