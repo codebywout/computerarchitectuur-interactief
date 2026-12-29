@@ -1,0 +1,82 @@
+/* Examen · opbouw, voorbeeldvragen uit de slides en begrippen */
+deel(7, 'opbouw', 'Hoe ziet het examen eruit?', {
+  lead: 'Een schriftelijk examen, gesloten boek, met <b>4 vragen</b>.',
+  bron: 'Slides 7',
+  bouw(root) {
+    tekst(root, `<ul><li><b>Eén vraag</b> laat je korte definities geven van begrippen, bijvoorbeeld calling conventions, throughput, pipelining, doubleword, activation record of object module. Geef een zo volledig mogelijke definitie binnen de beschikbare ruimte.</li><li><b>Drie vragen</b> zijn oefeningen of theorievragen.</li></ul>
+      <p>Oefeningen met C, RISC-V of SystemVerilog testen je begrip, niet je kennis van de syntax. De cheat sheets van Toledo krijg je erbij als je ze nodig hebt.</p>
+      <h2>Wat vind je hier?</h2>
+      <p>De volgende delen werken de voorbeeldvragen uit de slides uit. De slides geven <b>geen modeloplossing</b>. De oplossingen op deze site zijn dus eigen uitwerkingen. Daarna volgt een lijst met begrippen om te oefenen.</p>
+      ${kader('Tip voor definities', '<p>Een goede definitie zegt wat iets is, waarvoor het dient, en geeft een kort voorbeeld of een contrast. Voorbeeld: “Throughput is het aantal taken dat een systeem per tijdseenheid afwerkt. Pipelining verhoogt de throughput, maar niet de execution time van één instructie.”</p>')}`);
+  },
+});
+
+deel(7, 'conventies', 'Voorbeeld: calling conventions', {
+  lead: 'Vier versies van <code>g(a, b) = a + f(b)</code> op RV32I. Welke zijn juist en volgen de conventies?',
+  bron: 'Slides 7 · eigen uitwerking',
+  bouw(root) {
+    const S = ['g:\n  addi sp, sp, -16\n  sw   ra, 12(sp)\n  sw   s0, 8(sp)\n  mv   s0, a0\n  mv   a0, a1\n  call f\n  add  a0, a0, s0\n  lw   ra, 12(sp)\n  lw   s0, 8(sp)\n  addi sp, sp, 16\n  ret', 'g:\n  addi sp, sp, -32\n  sw   ra, 28(sp)\n  sw   s0, 24(sp)\n  addi s0, sp, 32\n  sw   a0, -20(s0)\n  sw   a1, -24(s0)\n  lw   a0, -24(s0)\n  call f\n  mv   a4, a0\n  lw   a5, -20(s0)\n  add  a5, a4, a5\n  mv   a0, a5\n  lw   ra, 28(sp)\n  lw   s0, 24(sp)\n  addi sp, sp, 32\n  ret', 'g:\n  addi sp, sp, -16\n  sw   ra, 12(sp)\n  sw   s0, 8(sp)\n  mv   t0, a0\n  mv   a0, a1\n  call f\n  add  a0, a0, t0\n  lw   ra, 12(sp)\n  lw   s0, 8(sp)\n  addi sp, sp, 16\n  ret', 'g:\n  addi sp, sp, -16\n  sw   s0, 8(sp)\n  mv   s0, a0\n  mv   a0, a1\n  call f\n  add  a0, a0, s0\n  lw   s0, 8(sp)\n  addi sp, sp, 16\n  ret'];
+    const jn = [['Juist'], ['Fout']], V = [[S[0], 0, 'a moet de oproep van f overleven en staat daarom in s0. De oude s0 en ra staan op de stack en worden teruggezet. sp eindigt waar hij begon.', []], [S[1], 0, 'Dit is de stijl van een compiler zonder optimalisatie: a en b staan in het stack frame, op vaste offsets van de frame pointer s0. Na de oproep wordt a opnieuw geladen. Er worden veel onnodige instructies uitgevoerd, maar alles klopt.', []], [S[2], 1, 'a staat in t0, en dat is een non-preserved register. f mag t0 overschrijven. Na de oproep is a dus misschien weg. Dat het toevallig werkt met een bepaalde f, maakt de code niet correct.', [4, 7]], [S[3], 1, 'ra wordt niet bewaard. call f overschrijft ra met het adres van de add. De ret op het einde springt dus terug naar die add, in plaats van naar de oproeper.', [5, 9]]];
+    tekst(root, `<h2>Waar let je op?</h2><ol><li>Bewaart g <code>ra</code>? Nodig, want g roept zelf een functie op.</li><li>Overleeft <code>a</code> de oproep van f? Dat kan enkel in een s-register of op de stack.</li><li>Staan alle gebruikte s-registers op het einde terug?</li><li>Krijgt sp zijn oude waarde terug, en blijven alle offsets binnen het frame?</li><li>Zijn het instructies van RV32? Dus <code>sw</code> en <code>lw</code>, geen <code>sd</code> en <code>ld</code>.</li></ol>`);
+    V.forEach(([c, juist, uitleg, merk], i) => { const el = quiz(root, `Versie ${i + 1}`, [{ v: 'Is deze versie juist?', juist, uitleg, opties: jn }]); $('.spelkop', el).insertAdjacentHTML('afterend', `<div data-c>${code(c)}</div>`); el.addEventListener('click', e => { if (e.target.closest('[data-j]')) $('[data-c]', el).innerHTML = code(c, { merk }); }); });
+    const stop = programma(root, 'Versie 4 loopt vast', { xlen: 32, max: 40, bron: `main:\n  li   a0, 10\n  li   a1, 5\n  call g\n  j    einde\n${S[3]}\nf:\n  addi a0, a0, 1    # f(x) = x + 1\n  ret\neinde:`, regs: ['ra', 'sp', 's0', 'a0'] }, 'Volg <code>ra</code>. De <code>ret</code> van g springt telkens terug naar de <code>add</code>. Intussen stijgt <code>sp</code> elke keer met 16, tot een load buiten de stack leest.');
+    return stop;
+  },
+});
+
+deel(7, 'golfvorm', 'Voorbeeld: golfvorm aanvullen', {
+  lead: 'Lees de module, en bepaal <b>per stijgende flank</b> wat er in het register komt.',
+  bron: 'Slides 7 · eigen uitwerking',
+  bouw(root) {
+    tekst(root, `${code("module M(input  logic clk, load,\n         input  logic [3:0] b,\n         output logic test);\n  logic [3:0] y;\n  assign test = y[0];\n\n  always_ff @(posedge clk)\n    if (load) y <= b;\n    else      y <= {1'h0, y[3:1]};\nendmodule")}
+      <p>b is de hele tijd 5. load is 1 tijdens de eerste stijgende flank en daarna 0. y en test beginnen op 0. Teken y en test.</p>
+      <h2>Aanpak</h2><ol><li>y is een register: hij verandert enkel op een stijgende flank.</li><li>test is combinational: hij is altijd gelijk aan bit 0 van y.</li><li>Zonder load schuift y één plaats naar rechts, met een 0 links.</li></ol>`);
+    const Y = [0, 5, 2, 1, 0], b4 = v => v.toString(2).padStart(4, '0'), T = ['In de opgave beginnen y en test op 0. Voor de eerste flank verandert er niets.', 'Flank 1: load = 1, dus y neemt b over: 5 = 0101. Bit 0 is 1, dus test = 1.', 'Flank 2: load = 0. Schuif 0101 naar rechts: 0010 = 2. test = 0.', 'Flank 3: 0010 wordt 0001 = 1. test = 1.', 'Flank 4: 0001 wordt 0000 = 0. test = 0. Vanaf nu blijft y op 0.'];
+    const el = demo(root, 'Stap voor stap'), balk = add(el, '<div></div>'), v = add(el, '<div class="toestand" style="margin-top:12px"><div class="bericht" aria-live="polite"></div><div data-g></div></div>');
+    const stop = speler(balk, 5, i => { $('.bericht', v).innerHTML = `<div>${T[i]}</div>`; $('[data-g]', v).innerHTML = golf([{ naam: 'clk', klok: true }, { naam: 'b', bus: ['5', '5', '5', '5', '5'] }, { naam: 'load', bit: [1, 0, 0, 0, 0] }, { naam: 'y', bus: Y.slice(0, i + 1).map(b4), na: true, cls: 'uit' }, { naam: 'test', bit: Y.slice(0, i + 1).map(x => x & 1), na: true, cls: 'uit' }], { n: 5, B: 84 }); });
+    tekst(root, '<p>Dit circuit is een <b>shift register</b>. Het laadt 4 bits tegelijk en geeft ze daarna één voor één door via test, de laagste eerst.</p>');
+    const w = v => [v, v >> 1, v >> 2, v >> 3];
+    vragen(root, 'Variaties', [['b = 12 (1100). Wat zijn de waarden van y en test na flank 1 tot 4?', `y: ${w(12).join(', ')}. test: ${w(12).map(x => x & 1).join(', ')}.`], ["Vervang de laatste regel door y <= {y[0], y[3:1]}. Wat verandert er?".replace('<', '&lt;'), 'De bit die rechts uitvalt, komt links weer binnen. y roteert en krijgt om de 4 flanken weer dezelfde waarde.']]);
+    return stop;
+  },
+});
+
+deel(7, 'cache', 'Voorbeeld: set-associative cache', {
+  lead: 'Bereken de grootte van een cache en volg <b>elf toegangen</b>.',
+  bron: 'Slides 7 · eigen uitwerking',
+  bouw(root) {
+    const b = Cache.bits({ blokken: 8, ways: 2, woorden: 4 }), A = [52, 2, 95, 54, 5, 6, 55, 87, 94, 15, 68], r = Cache.loop({ sets: 4, ways: 2, woorden: 4 }, A);
+    tekst(root, `<p><b>Gegeven</b>: byteadressen van 32 bits, 2-way set-associative, blocks van 4 words, en in totaal 32 words data.</p>
+      <h2>Deel 1: hoeveel bits?</h2>
+      <ol><li>Aantal blocks: 32 / 4 = 8. Aantal sets: 8 / 2 = 4.</li><li>Offset: een block is 16 bytes, dus ${b.off} bits.</li><li>Index: 4 sets, dus ${b.n} bits.</li><li>Tag: 32 − ${b.n} − ${b.off} = ${b.tag} bits.</li><li>Per block: 4 · 32 = 128 databits + ${b.tag} tagbits + 1 valid bit = ${b.perBlok} bits.</li></ol>
+      <p class="formule">Totaal: 8 × ${b.perBlok} = <b>${duizend(`${b.tot}`)} bits</b></p>
+      <p>De vraag telt enkel data, tag en valid bits. Voor LRU is er in de praktijk nog minstens 1 bit per set nodig.</p>
+      <h2>Deel 2: de toegangen</h2>
+      <p>Voor elk byteadres: block = adres / 16 (naar beneden afgerond), set = block mod 4, tag = block / 4 (naar beneden afgerond).</p>`);
+    const d = demo(root, 'Elf toegangen met LRU', '<p>In de kolom Data staan de byteadressen van het block.</p>');
+    const stop = Cache.demoVan(d, { sets: 4, ways: 2, woorden: 4 }, A, { uitleg: s => `Adres ${s.adres}: block ${s.blok}, set ${s.blok} mod 4 = ${s.index}, tag ${s.tag}. ${s.raak ? '<b>Hit.</b>' : `<b>Miss.</b> ${s.verdrongen ? `De set is vol. Vervang het block met tag ${s.verdrongen.tag}: dat is het langst niet gebruikt.` : `Er is nog plaats in set ${s.index}.`}`}` });
+    add(root, `<section class="vak"><h2>Overzicht</h2>${tabel(['Adres', 'Block', 'Set', 'Tag', ''], r.map(s => [s.adres, s.blok, s.index, s.tag, s.raak ? '<span class="ja">hit</span>' : '<span class="nee">miss</span>']), { cls: 'smal' })}<p style="margin-top:10px">${Cache.missen(r)} misses en ${r.length - Cache.missen(r)} hits. ${r.some(s => s.verdrongen) ? '' : 'Geen enkele set liep over, dus LRU was hier niet nodig.'}</p></section>`);
+    return stop;
+  },
+});
+
+deel(7, 'hazards', 'Voorbeeld: theorievraag over hazards', {
+  lead: 'Definieer hazards, geef de soorten, en geef voor elke soort een <b>voorbeeld</b> en een <b>oplossing</b>.',
+  bron: 'Slides 7 · eigen uitwerking',
+  bouw(root) {
+    tekst(root, `<h2>Structuur van een goed antwoord</h2>
+      ${kader('Definitie', '<p>Een hazard is een situatie in een pipelined processor waarin de volgende instructie niet in de volgende klokcyclus kan worden uitgevoerd. Zonder maatregelen krijg je een fout resultaat. De eenvoudigste maatregel is een stall, maar die verlaagt de throughput.</p>')}
+      ${tabel(['Soort', 'Oorzaak', 'Voorbeeld', 'Oplossingen'], [
+        ['<b>Structural</b>', 'twee instructies hebben in dezelfde cyclus hetzelfde onderdeel nodig', 'één geheugen: een <code>lw</code> in MEM en een latere instructie in IF', 'het onderdeel ontdubbelen (instructie- en datageheugen apart), of een stall'],
+        ['<b>Data</b>', 'een instructie heeft een resultaat nodig dat nog in de pipeline zit', '<code>add x19, x0, x1</code> en dan <code>add x2, x19, x3</code>', 'forwarding; een stall bij load-use; de compiler herschikt instructies'],
+        ['<b>Control</b>', 'het is nog niet bekend welke instructie volgt', 'de instructie na <code>beq</code>', 'branch vroeger beslissen (in ID); voorspellen en flushen bij een fout; stall']])}
+      <h2>Punten die je kan toevoegen</h2>
+      <ul><li><b>Forwarding</b> haalt het resultaat uit EX/MEM of MEM/WB en brengt het naar de ALU. Na een load is er nog altijd één stall nodig, want de waarde is pas na MEM bekend.</li><li>Een <b>stall</b> maak je door de PC en IF/ID niet te laten veranderen en een nop in ID/EX te zetten.</li><li>Een <b>2-bit predictor</b> maakt bij een lus één fout per keer, een 1-bit predictor twee.</li><li><b>Exceptions</b> zijn ook control hazards. Je flusht dan de instructie zelf en alle jongere.</li></ul>`);
+    vragen(root, 'Andere mogelijke theorievragen', [
+      ['Leg uit wat de assembler en de linker elk doen met een label.', 'De assembler zet elk label met zijn sectie en offset in de symbol table. Een PC-relative verwijzing binnen de module vult hij zelf in. Voor de andere maakt hij een relocation entry. De linker legt de plaats van alle modules vast, berekent zo het definitieve adres van elk symbool, en vult met de relocations de open plaatsen in.'],
+      ['Waarom heeft een single-cycle processor CPI 1 en is hij toch traag?', 'De klokcyclus moet lang genoeg zijn voor de traagste instructie (lw). Elke andere instructie wacht dus onnodig. CPU time = instruction count × CPI × clock cycle time, en die laatste factor is groot.'],
+      ['Vergelijk write-through en write-back.', 'Write-through schrijft elke store naar cache en geheugen. Dat is eenvoudig, maar vraagt een write buffer om niet te moeten wachten. Write-back schrijft enkel naar de cache, en naar het geheugen als het block vervangen wordt. Dat vraagt minder geheugenverkeer, maar is ingewikkelder: een miss kan eerst een gewijzigd block moeten terugschrijven.'],
+      ['Wat is het verschil tussen een synchronous exception en een interrupt?', 'Een synchronous exception wordt veroorzaakt door een instructie van het programma zelf, bijvoorbeeld een onbekende opcode of ecall. Een interrupt komt van buitenaf, bijvoorbeeld van een timer, en staat los van de instructie die bezig is.'],
+    ], 'Formuleer eerst zelf een antwoord.');
+  },
+});
