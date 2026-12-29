@@ -1,14 +1,21 @@
 /* Module 2 · registers en rekeninstructies */
+/* De 32 registers met hun ABI-naam, gekleurd per rol */
+function registerkaart() {
+  const namen = 'zero ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6'.split(' ');
+  const rol = n => /^a\d/.test(n) ? 'a' : /^t\d/.test(n) ? 't' : /^s\d/.test(n) ? 's' : '';
+  const uitleg = [['', '<code>zero</code> altijd 0 · <code>ra</code> return address: waar je na een functie verdergaat · <code>sp</code> stack pointer · <code>gp</code>, <code>tp</code> global en thread pointer'], ['a', '<code>a0</code>–<code>a7</code> arguments van een functie; het resultaat komt in a0'], ['t', '<code>t0</code>–<code>t6</code> temporaries: tijdelijke waarden'], ['s', '<code>s0</code>–<code>s11</code> saved: een functie moet ze bewaren; s0 heet ook <code>fp</code>, frame pointer']];
+  return `<div class="regkaart">${namen.map((n, i) => `<div class="rol-${rol(n)}"><small>x${i}</small><b>${n}</b></div>`).join('')}</div><ul class="reguitleg">${uitleg.map(([r, t]) => `<li class="rol-${r}">${t}</li>`).join('')}</ul>`;
+}
 deel(2, 'toestand', 'Registers en geheugen', {
   lead: 'Een programma verandert dingen. <b>Welke dingen</b> zijn er in een RISC-V-computer om te veranderen?',
   bron: 'Les 2 en 3 · slides 2 · boek §2.3',
   bouw(root) {
     tekst(root, `<p>Instructies veranderen iets, en voor je ze leert moet je weten wat er te veranderen valt. Vergelijk het met een bordspel: op elk moment staan de stukken op een bepaalde plaats, dat is de <b>toestand</b>, en elke zet maakt er een nieuwe toestand van. Een computer werkt net zo. Zijn toestand bestaat uit bits, elk bewaard als een hoge of lage spanning, en bij elke stap voert hij één instructie uit die een klein deel van die bits verandert.</p>
-      ${keten([['Begintoestand', 'data klaargezet'], ['Toestand 1', 'na 1 instructie'], ['Toestand 2', 'na 2 instructies'], ['Eindtoestand', 'antwoord staat klaar']])}
-      <p>Programmeren op dit niveau is dus ervoor zorgen dat het antwoord op het einde ergens in de toestand staat. Die toestand heeft in RISC-V drie onderdelen: de registers, het geheugen en de program counter.</p>
+      <p>Programmeren op dit niveau is ervoor zorgen dat het antwoord op het einde ergens in de toestand staat. In RISC-V heeft die toestand drie onderdelen: de registers, het geheugen en de program counter.</p>
       <p>Een <b>register</b> is een klein vakje in de processor zelf dat één getal bewaart. Er zijn er 32, met de namen <code>x0</code> tot <code>x31</code>, en je kan ze zien als 32 variabelen. Rekenen kan <b>enkel</b> met waarden die in registers staan. Eén register is bijzonder: <code>x0</code> bevat altijd 0, en schrijf je er iets in, dan gebeurt er niets.</p>
       <p>32 registers van 8 bytes zijn samen maar 256 bytes, veel te weinig voor een foto. Al de rest staat daarom in het <b>geheugen</b>, de lange rij bytes met adressen. Niet elk adres bestaat echt: met adressen van 64 bits zou je 2${hoog(64)} bytes kunnen aanduiden, en zoveel geheugen heeft geen enkele computer. Het geheugen koppelt dus maar aan een deel van de adressen een byte. Gebruik je een adres waar niets zit, zoals adres 0, dan stopt het programma met een <b>fault</b>. Het derde onderdeel, de <b>Program Counter</b> (PC), bevat het adres van de instructie die aan de beurt is.</p>
-      <p>Waarom maakt men niet gewoon veel meer registers, als rekenen toch daar moet gebeuren? Vergelijk registers met het geheugen (cijfers uit 2020):</p>
+      <h2>Waarom maar 32 registers?</h2>
+      <p>Als rekenen toch daar moet gebeuren, waarom dan niet veel meer registers? Vergelijk ze met het geheugen (cijfers uit 2020):</p>
       <div class="opslag">
         <b>Registers, in de processor</b><span></span><b>Geheugen (DRAM)</b>
         <div class="vakjes" aria-hidden="true">${'<i></i>'.repeat(32)}</div><span class="weg"><span>← laden</span><span>bewaren →</span></span><div class="rijen" aria-hidden="true"></div>
@@ -17,11 +24,16 @@ deel(2, 'toestand', 'Registers en geheugen', {
         <p><em>0,1 pJ</em> per toegang</p><span></span><p><em>1000 pJ</em> per toegang<small>10 000 keer meer</small></p>
       </div>
       <p>Registers zijn snel juist <b>omdat</b> er zo weinig zijn, want in een grote verzameling moeten signalen verder reizen. Bovendien zou je met meer registers meer bits nodig hebben om er in een instructie één aan te duiden. De ontwerpers volgden hier het principe <i>smaller is faster</i>, kleiner is sneller. Heeft een programma meer variabelen dan er registers zijn, dan zet de compiler de minst gebruikte in het geheugen, wat <b>spilling</b> heet.</p>
-      <p>RISC-V bestaat in twee breedtes die je moet kennen:</p>
-      ${tabel(['', 'RV32I', 'RV64I'], [['Breedte van een register', '32 bits', '64 bits'], ['Breedte van een adres', '32 bits', '64 bits'], ['Aanduidbaar geheugen', `2${hoog(32)} bytes = 4 GiB`, `2${hoog(64)} bytes`], ['Gebruikt voor', 'kleine voorbeelden, en het boek', 'de oefeningen en deze site']])}
+      <h2>32 of 64 bits</h2>
+      <p>RISC-V bestaat in twee breedtes die je moet kennen. Ze verschillen in de lengte van een register en van een adres:</p>
+      <div class="breedtes">
+        <b>RV32I</b><div><span style="width:50%">32 bits</span><small>adressen voor 2${hoog(32)} bytes = 4 GiB · kleine voorbeelden en het boek</small></div>
+        <b>RV64I</b><div><span>64 bits</span><small>adressen voor 2${hoog(64)} bytes · de oefeningen en deze site</small></div>
+      </div>
       <p>4 GiB is weinig voor een moderne computer, en daarom zijn laptops en telefoons 64-bitmachines. De breedte van een register heet de <b>machine word</b>. Verwar die niet met een word: een word is in RISC-V altijd 32 bits, terwijl de machine word 32 bits is op RV32 en 64 bits op RV64.</p>
-      <p>In code schrijf je zelden <code>x10</code>, je schrijft <code>a0</code>. Elk register heeft namelijk een tweede naam die zegt waarvoor men het gebruikt. Die afspraken staan in de <b>Application Binary Interface</b> (ABI):</p>
-      ${tabel(['Register', 'ABI-naam', 'Waarvoor?'], [['x0', '<code>zero</code>', 'altijd 0'], ['x1', '<code>ra</code>', '<b>r</b>eturn <b>a</b>ddress: waar je na een functie verdergaat'], ['x2', '<code>sp</code>', '<b>s</b>tack <b>p</b>ointer'], ['x3, x4', '<code>gp</code>, <code>tp</code>', 'global pointer en thread pointer'], ['x5–x7, x28–x31', '<code>t0</code>–<code>t6</code>', '<b>t</b>emporaries: tijdelijke waarden'], ['x8, x9, x18–x27', '<code>s0</code>–<code>s11</code>', '<b>s</b>aved: waarden die een functie moet bewaren. s0 heet ook <code>fp</code>, frame pointer'], ['x10–x17', '<code>a0</code>–<code>a7</code>', '<b>a</b>rguments: argumenten van een functie. Het resultaat komt in a0']])}
+      <h2>De namen van de registers</h2>
+      <p>In code schrijf je zelden <code>x10</code>, je schrijft <code>a0</code>. Elk register heeft een tweede naam die zegt waarvoor men het gebruikt. Die afspraken staan in de <b>Application Binary Interface</b> (ABI).</p>
+      ${registerkaart()}
       <p>De hardware controleert die rollen niet, behalve bij x0, en voor de processor zijn x5 en x10 gelijkwaardig. Toch heb je de afspraken nodig, omdat functies van verschillende makers anders niet samenwerken. In de eerste oefeningen gebruik je best enkel de t- en a-registers.</p>
       <p>De toestand is geen abstract idee, je kan ze bekijken. In de ontwikkelomgeving van het vak, en ook in de <a href="#sim-riscv">simulator</a> op deze site, voer je een programma stap voor stap uit en zie je na elke instructie wat er in de registers en het geheugen staat. Nu je de toestand kent, kunnen we haar gaan veranderen.</p>`);
     quiz(root, 'Even controleren', [
