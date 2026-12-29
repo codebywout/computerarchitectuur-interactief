@@ -18,8 +18,11 @@ deel(2, 'geheugen', 'Laden en bewaren', {
       <p>Dit werkt enkel als het adresregister echt een adres bevat. Vergeet je dat klaar te zetten, dan gebruikt de load wat er toevallig in het register zit.</p>`);
     stop.push(programma(root, 'Een vergeten adres', { bron: 'main:\n  # la a0, getal   <- vergeten\n  lw   t0, 0(a0)', regs: ['a0', 't0'] }, 'Hier staat er toevallig 0 in a0.'));
     tekst(root, `<p>Krijg je bij de oefeningen de melding ‘accessed invalid memory’, controleer dan eerst dat register.</p>
+      `);
+    tekst(root, `<p>Neem als voorbeeld <code>b = a + 7</code>, waarbij a en b words in het geheugen zijn. Het adres van a staat in a0 en dat van b in a1.</p>
+      ${code('lw   t0, 0(a0)     # laad a\naddi t0, t0, 7     # reken in een register\nsw   t0, 0(a1)     # bewaar in b')}
+      <p>Eén regel C wordt zo drie instructies, waarvan er maar één rekent.</p>
       <p>Tot hier lazen en schreven we altijd een heel word. Een word beslaat vier adressen, en dus kan je je afvragen welke byte op welk adres staat.</p>`);
-    uitgewerkt(root, 'Vertaal b = a + 7', 'De variabelen a en b zijn words in het geheugen. Het adres van a staat in a0, dat van b in a1.', ['Laad a: <code>lw t0, 0(a0)</code>.', 'Reken in een register: <code>addi t0, t0, 7</code>.', 'Bewaar in b: <code>sw t0, 0(a1)</code>.', 'Drie instructies voor één regel C, waarvan er maar één rekent.']);
     quiz(root, 'Even controleren', [
       { v: 'a0 bevat 0x20010. Op dat adres staat het word 5. Wat staat er in t0 na lw t0, 0(a0)?', juist: 0, uitleg: 'Een load haalt de inhoud op.', opties: [['5'], ['0x20010', 'Dat is het adres, en dat staat in a0.'], ['0']] },
       { v: 'Hoe tel je 1 op bij een word in het geheugen?', juist: 2, uitleg: 'Rekenen kan enkel in registers.', opties: [['Met één addi', 'addi werkt enkel op registers.'], ['Met addi en dan sw', 'Je moet de oude waarde eerst ophalen.'], ['Met lw, addi en sw']] },
@@ -56,7 +59,7 @@ deel(2, 'bytevolgorde', 'Bytes in een word', {
     });
     tekst(root, `<p>Voor tekst gebruik je <code>lbu</code>, omdat tekens als unsigned bytes bewaard worden. Bij een store speelt die keuze niet. De instructie <code>sb</code> schrijft de laagste byte van het register en laat de rest vallen, en daarom bestaat er geen <code>sbu</code>. In het programma hieronder komt alles samen: je bewaart een word en leest er daarna losse bytes uit.</p>`);
     stop.push(programma(root, 'Bewaar een word, lees losse bytes', { bron: '.data\nplek: .zero 4\n.text\nmain:\n  la  a0, plek\n  li  t0, 0x123456F8\n  sw  t0, 0(a0)\n  lb  t1, 0(a0)     # signed\n  lbu t2, 0(a0)     # unsigned\n  lb  t3, 3(a0)', regs: ['a0', 't0', 't1', 't2', 't3'], mem: [{ naam: 'Geheugen (bytes)', adres: 'plek', n: 4, maat: 1, hex: true }] }, 'Voorspel wat er in t1, t2 en t3 komt.'));
-    uitgewerkt(root, 'Een word samenstellen', 'Een debugger toont vanaf adres 0x10000 de bytes 7F 45 4C 46. Welk word laadt lw van dat adres op RISC-V?', ['RISC-V is little-endian, dus de eerste byte is de minst belangrijke. Die komt rechts.', 'Zet de bytes in omgekeerde volgorde: 46 4C 45 7F.', 'Het word is <code>0x464C457F</code>.', 'Op een big-endian machine zou het 0x7F454C46 zijn.']);
+    tekst(root, `<p>De volgorde van de bytes merk je wanneer je geheugen byte per byte bekijkt. Stel dat een debugger vanaf adres 0x10000 de bytes 7F 45 4C 46 toont. RISC-V is little-endian, dus de eerste byte is de minst belangrijke en komt rechts. <code>lw</code> laadt van dat adres daarom <code>0x464C457F</code>. Op een big-endian machine zou het 0x7F454C46 zijn.</p>`);
     quiz(root, 'Even controleren', [
       { v: 'Op adres 0x100 staat het word 0xAABBCCDD (little-endian). Wat laadt lbu t0, 1(a0) als a0 = 0x100?', juist: 1, uitleg: 'Op 0x100 staat DD, op 0x101 staat CC.', opties: [['0xBB', 'Dat krijg je bij big-endian.'], ['0xCC'], ['0xDD', 'Dat staat op offset 0.']] },
       { v: 'Een byte bevat 0x80. Wat staat er na lb in het register?', juist: 0, uitleg: 'De hoogste bit is 1, dus sign extension vult aan met enen: −128.', opties: [['−128'], ['128', 'Dat geeft lbu.'], ['0']] },
@@ -81,7 +84,8 @@ deel(2, 'arrays', 'Arrays', {
     keuze(d, 'Soort element', [[1, 'byte'], [2, 'halfword'], [4, 'word'], [8, 'doubleword']], 4, v => { soort = +v; vers(); });
     regelaars(d, [['i', 'Index i', 0, 5, 1, 3]], v => { stand = v; vers(); }, 0);
     tekst(root, `<p>Ken je de index al wanneer je het programma schrijft, dan reken je de offset zelf uit en zet je die in de instructie. Voor a[2] in een array van words wordt dat <code>lw t0, 8(a0)</code>.</p>`);
-    uitgewerkt(root, 'Vertaal a[5] = h + a[3]', 'De array bevat words. Het beginadres staat in a0 en h in a1.', ['a[3] staat 3 · 4 = 12 bytes ver, a[5] staat 5 · 4 = 20 bytes ver.', code('lw  t0, 12(a0)    # a[3]\nadd t0, a1, t0    # h + a[3]\nsw  t0, 20(a0)    # a[5]'), 'Let op: 12 en 20, niet 3 en 5.']);
+    tekst(root, `<p>Neem <code>a[5] = h + a[3]</code>, met een array van words. Het beginadres staat in a0 en h in a1. a[3] staat 3 · 4 = 12 bytes ver, en a[5] staat 5 · 4 = 20 bytes ver. In de instructies staan dus 12 en 20, niet 3 en 5.</p>
+      ${code('lw  t0, 12(a0)    # a[3]\nadd t0, a1, t0    # h + a[3]\nsw  t0, 20(a0)    # a[5]')}`);
     tekst(root, `<p>Vaak ligt i niet vast, bijvoorbeeld omdat het in een lus telkens verandert. Dan moet het programma het adres zelf berekenen, want de offset moet een constante zijn en <code>lw t0, a1(a0)</code> bestaat niet. Je telt dus eerst i · 4 bij het beginadres op. Maal 4 doe je door 2 plaatsen naar links te schuiven.</p>`);
     const stop = programma(root, 'Lees a[i]', { bron: '.data\na: .word 10, 20, 30, 40\n.text\nmain:\n  la   a0, a\n  li   a1, 3        # i = 3\n  slli t0, a1, 2    # i * 4\n  add  t0, a0, t0   # adres van a[i]\n  lw   t1, 0(t0)    # a[i]', regs: ['a0', 'a1', 't0', 't1'], mem: [{ naam: 'Array a', adres: 'a', n: 4, namen: ['a[0]', 'a[1]', 'a[2]', 'a[3]'] }] });
     tekst(root, `<p>De klassieke fout is 1 optellen om bij het volgende element te komen. Het volgende word staat <b>4</b> adressen verder. C en Python verbergen dat voor je, maar in assembly moet je er zelf aan denken. Dezelfde formule werkt voor elementen van elke grootte. Is een element zelf weer een array, dan krijg je een tabel met rijen en kolommen.</p>

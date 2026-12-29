@@ -16,7 +16,7 @@
 - De repository is openbaar: zet er geen slides, pdf’s, video’s, sleutels of persoonlijke gegevens in.
 - Afdrukken moet blijven werken: `src/print.css` geldt enkel op papier, en `build.js` beperkt regels voor kleine schermen tot het scherm.
 - De leerstof is wat in het boek (leeslijst) én in de les staat. Transcripties van de lessen staan naast deze map in `../Lesopnames/*.txt`. Ze zijn automatisch gemaakt: controleer namen en cijfers met slides en boek, en zet ze niet in de repository.
-- Een deel is opgebouwd als een handboek: een vraag, een herkenbaar voorbeeld, uitleg met een figuur of demo, `uitgewerkt` (stap voor stap), een controlevraag en `kern`.
+- Een deel is opgebouwd als een handboek: een vraag, een herkenbaar voorbeeld, uitleg met een figuur of demo, een voorbeeld in gewone, doorlopende tekst (niet interactief, geen ‘Toon stap’-knop), een controlevraag en `kern`.
 - Elke module met huiswerk heeft daarvoor een deel (`src/m*/80-huiswerk.js`, helper `huiswerk` in `src/les.js`). Zeg wat de student maakt en nodig heeft; neem geen opgavetekst of oplossingen over uit de oefeningenrepository.
 - `huiswerk/` is een kopie van de opgaven uit de oefeningenrepository van het vak, om lokaal in de container te maken. Zet er geen modeloplossingen, slides of cheat sheets bij.
 - Alle pagina’s lezen als een boek (klasse `boek`, onderaan src/vak.css): schreefletter voor de tekst, gewone letter voor figuren en bediening, genummerde paragrafen.

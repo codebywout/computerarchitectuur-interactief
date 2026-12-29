@@ -60,13 +60,6 @@ const wissel = (d, label, opties, begin, vul) => { let u; keuze(d, label, opties
 const check = (root, v, opties, juist, uitleg) => quiz(root, 'Even controleren', [{ v, opties, juist, uitleg }]);
 /* Waar of onwaar. lijst: [[bewering, waar?, uitleg]] */
 const waarOnwaar = (root, lijst) => quiz(root, 'Waar of onwaar?', lijst.map(([v, w, uitleg]) => ({ v, juist: w ? 0 : 1, uitleg, opties: [['Waar'], ['Onwaar']] })));
-/* Uitgewerkt voorbeeld: de student denkt eerst zelf na en toont dan stap per stap. De plaats is al vrij, dus niets verspringt. */
-function uitgewerkt(root, titel, opgave, stappen) {
-  const el = add(root, `<section class="uitgewerkt"><h3>Voorbeeld: ${titel[0].toLowerCase()}${titel.slice(1)}</h3><p>${opgave}</p><ol>${stappen.map(s => `<li class="dicht">${s}</li>`).join('')}</ol><button type="button" data-st>Toon stap 1</button></section>`);
-  const b = $('[data-st]', el); let i = 0;
-  b.addEventListener('click', () => { const l = [...el.querySelectorAll('li')]; if (i === l.length) { l.forEach(x => x.classList.add('dicht')); i = 0; } else l[i++].classList.remove('dicht'); b.textContent = i === l.length ? 'Verberg de oplossing' : `Toon stap ${i + 1}`; });
-  return el;
-}
 /* Zet één begrip tegelijk bij de juiste groep. items: [[tekst, groep, uitleg]] */
 function sorteer(root, titel, groepen, items, opdracht = 'Kies een laag.') {
   const el = add(root, `<section class="vak sorteer">${spelkop(titel, '<span class="zacht" data-tel></span>')}<p class="kaartje"></p><div class="rij">${groepen.map((g, i) => `<button type="button" data-g="${i}">${g}</button>`).join('')}</div><div class="bericht" role="status"></div><div class="rij"><button type="button" class="p" data-verder>Volgende</button></div></section>`);

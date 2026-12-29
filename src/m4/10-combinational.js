@@ -34,7 +34,7 @@ deel(4, 'poorten', 'Digitale circuits en poorten', {
         <circle class="knoopje" cx="90" cy="60" r="4"/><circle class="knoopje" cx="90" cy="160" r="4"/><circle class="knoopje" cx="204" cy="110" r="4"/>
         ${poort('NAND', 124, 110, w1)}${poort('NAND', 234, 50, w2)}${poort('NAND', 234, 170, w3)}${poort('NAND', 354, 110, o)}${ingang('A', 50, 60, s.A)}${ingang('B', 50, 160, s.B)}${uitgang(420, 110, o, 'Y')}<text class="as" x="194" y="98">w1</text><text class="as" x="304" y="40">w2</text><text class="as" x="304" y="184">w3</text>`;
     });
-    uitgewerkt(root, 'Is dit echt een XOR?', 'Reken na wat er uit het circuit komt als A = 1 en B = 0.', ['w1 = NAND(A, B) = NAND(1, 0) = 1.', 'w2 = NAND(A, w1) = NAND(1, 1) = 0.', 'w3 = NAND(w1, B) = NAND(1, 0) = 1.', 'Y = NAND(w2, w3) = NAND(0, 1) = <b>1</b>. Dat klopt, want precies één ingang is 1. De drie andere gevallen reken je op dezelfde manier na.']);
+    tekst(root, `<p>Je kan nagaan dat dit circuit echt een XOR is. Neem A = 1 en B = 0. Dan is w1 = NAND(1, 0) = 1. Daarna is w2 = NAND(1, 1) = 0 en w3 = NAND(1, 0) = 1. De uitgang is Y = NAND(0, 1) = <b>1</b>, en dat klopt, want precies één ingang is 1. De drie andere gevallen reken je op dezelfde manier na.</p>`);
     check(root, 'Hoe maak je een NOT met één NAND-poort?', [['Verbind beide ingangen met A', ''], ['Zet één ingang vast op 0', 'Dan is de uitgang altijd 1.'], ['Dat kan niet', '']], 0, 'NAND(A, A) is het omgekeerde van A·A, en dat is het omgekeerde van A.');
   },
 });

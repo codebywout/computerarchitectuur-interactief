@@ -15,6 +15,5 @@
   /* Een kaart blijft heel als ze op een blad past. Een lijst vragen mag wel tussen twee vragen breken. */
   .vak:not(:has(.vraagje+.vraagje,details)){break-inside:avoid}.vak,.code{box-decoration-break:clone;-webkit-box-decoration-break:clone}
   .code,.uitvoer,#app .schuif{max-height:none!important}textarea{field-sizing:content;height:auto!important;max-height:none;overflow:visible;resize:none}
-  .uitgewerkt{break-inside:avoid}.uitgewerkt .dicht{visibility:visible}.uitgewerkt button{display:none}
   p{orphans:3;widows:3}
 }
