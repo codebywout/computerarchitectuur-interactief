@@ -165,8 +165,24 @@ deel(2, 'overflow', 'Overflow en breder maken', {
       <p><b>RISC-V waarschuwt je niet.</b> De instructie <code>add</code> geeft gewoon de laagste bits, en het is aan de programmeertaal of het programma om te beslissen wat er dan moet gebeuren. Python merkt het bijvoorbeeld op en gebruikt meer geheugen, zodat een getal onbeperkt kan groeien. Omdat dat in software gebeurt, is het wel trager.</p>`);
     uitgewerkt(root, 'Tel 100 en 50 op in signed bytes', 'Een signed byte gaat van −128 tot 127.', [`100 = <code>${perVier(tweeB(100, 8))}</code> en 50 = <code>${perVier(tweeB(50, 8))}</code>.`, `De som van de bits is <code>${perVier(tweeB(150, 8))}</code>.`, 'De hoogste bit is 1, dus je leest een negatief getal: −128 + 22 = −106.', 'Twee positieve getallen gaven een negatief resultaat. Dat is <b>overflow</b>.', 'Als unsigned byte staat er 150, en dat is juist.']);
     tekst(root, `<p>Naast te weinig bits kom je ook het omgekeerde tegen: een getal van 8 bits moet in een register van 64 bits, en je moet beslissen wat er in de lege plaatsen links komt. Kijk wat er gebeurt als je 4 bits tot 8 bits uitbreidt.</p>`);
-    const e = demo(root, 'Maak 4 bits breder', '<p>Klik op de 4 bits. De nieuwe bits staan vet.</p>'), toonE = vulvak(e);
-    bitveld(e, 4, 0b1011, v => { const t = v >> 3; toonE(tabel(['Manier', 'Nieuwe bits', 'Signed gelezen', 'Unsigned gelezen'], [['<b>Zero extension</b>: vul aan met 0', `<code><b>0000</b> ${tweeB(v, 4)}</code>`, `${v}${t ? ' <span class="nee">fout</span>' : ' <span class="ja">juist</span>'}`, `${v} <span class="ja">juist</span>`], ['<b>Sign extension</b>: herhaal de hoogste bit', `<code><b>${`${t}`.repeat(4)}</b> ${tweeB(v, 4)}</code>`, `${komma(signedVan(v, 4))} <span class="ja">juist</span>`, `${t ? v + 240 : v}${t ? ' <span class="nee">fout</span>' : ' <span class="ja">juist</span>'}`]])); }, { kop: i => i === 3 ? '±8' : 2 ** i });
+    const e = demo(root, 'Maak 4 bits breder', '<p>Klik op de bits om een getal te kiezen. Daaronder wordt hetzelfde getal op twee manieren 8 bits lang gemaakt.</p>');
+    let toonE;
+    const tekenBreed = v => {
+      const t = v >> 3, sg = signedVan(v, 4);
+      /* Eén manier: de vier nieuwe bits (gekleurd) voor de vier oude, en wat je dan leest */
+      const manier = (naam, voor, nieuw) => {
+        const w = nieuw * 240 + v, u = w === v, g = signedVan(w, 8) === sg;
+        const vak = (b, k) => [...b].map(x => `<span class="${k}">${x}</span>`).join('');
+        return `<p class="codetitel">${naam}</p><div class="breder" role="img" aria-label="${naam}: ${tweeB(w, 8)}">${vak(`${nieuw}`.repeat(4), 'nieuw')}${vak(tweeB(v, 4), '')}</div>
+          <p>Unsigned gelezen: <b class="${u ? 'ja' : 'nee'}">${w}</b>${u ? ', zoals voordien' : `, niet meer ${v}`}. Signed gelezen: <b class="${g ? 'ja' : 'nee'}">${komma(signedVan(w, 8))}</b>${g ? ', zoals voordien' : `, niet meer ${komma(sg)}`}. ${voor}</p>`;
+      };
+      toonE(`<p>Deze 4 bits zijn <b>${v}</b> als unsigned getal en <b>${komma(sg)}</b> als signed getal.</p>
+        ${manier('Zero extension: vul links aan met nullen', 'Dit gebruik je voor unsigned.', 0)}
+        ${manier('Sign extension: herhaal de hoogste bit', 'Dit gebruik je voor signed.', t)}
+        ${t ? '' : '<p class="zacht">De hoogste bit is 0, dus hier geven beide manieren hetzelfde. Zet de linkse bit op 1 om het verschil te zien.</p>'}`);
+    };
+    let klaar = false; const bitsBreed = bitveld(e, 4, 0b1011, v => { if (klaar) tekenBreed(v); }, { kop: i => 2 ** i });
+    toonE = vulvak(e); klaar = true; tekenBreed(bitsBreed.v);
     tekst(root, `<p>Welke manier juist is, hangt weer af van hoe je leest. Voor een <b>unsigned</b> getal vul je aan met nullen, wat <b>zero extension</b> heet. Voor een <b>signed</b> getal herhaal je de hoogste bit in alle nieuwe plaatsen, en dat heet <b>sign extension</b>. Dat mag omdat links van een negatief getal eigenlijk oneindig veel enen staan, net zoals links van 5 oneindig veel nullen staan die je niet opschrijft. Je ziet het aan −1, dat in 4 bits 1111 is en in 8 bits 1111 1111.</p>
       <p>Nu je weet hoe getallen in bits staan, kunnen we kijken waar die bits in een RISC-V-computer zitten.</p>`);
     quiz(root, 'Even controleren', [
