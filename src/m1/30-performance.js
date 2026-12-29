@@ -13,8 +13,8 @@ deel(1, 'performance', 'Wat is snel?', {
     tekst(root, `<p class="zacht">Vereenvoudigd: 3700 mijl per vlucht, zonder tijd om in en uit te stappen.</p>
       <h2>Twee maten voor computers</h2>
       <p>Bij computers is het net zo. Er bestaat niet één getal voor “snel”.</p>
-      ${kader('Execution time (response time)', '<p>De totale tijd tussen de start en het einde van één taak. Alles telt mee: rekenen, wachten op input en output, en het werk van het operating system.</p>')}
-      ${kader('Throughput', '<p>Het aantal taken dat klaar is per tijdseenheid.</p>')}
+      ${kader('Execution time (response time, elapsed time, wall clock time)', '<p>De totale tijd tussen de start en het einde van één taak. Alles telt mee: rekenen, wachten op input en output, en het werk van het operating system.</p>')}
+      ${kader('Throughput (bandwidth)', '<p>Het aantal taken dat klaar is per tijdseenheid.</p>')}
       <p>Sorteer je één lijst op je laptop, dan telt de execution time. Een webserver krijgt duizenden kleine aanvragen per seconde. Of één aanvraag 1 of 2 milliseconden duurt, merkt niemand. Daar telt de throughput.</p>`);
     const e = demo(root, 'Twee webservers', '<p>Server A heeft één snelle processor: 1 ms per aanvraag. Server B heeft tien tragere processoren: 2 ms per aanvraag, maar tien tegelijk.</p>');
     regelaars(e, [['n', 'Aantal aanvragen', 1, 30, 1, 20]], ({ n }) => {
@@ -32,7 +32,11 @@ deel(1, 'performance', 'Wat is snel?', {
       <div class="tijdstrook" role="img" aria-label="6 seconden user CPU time, 1 seconde system CPU time, 3 seconden wachten"><span class="u" style="flex:6">6 s</span><span class="s" style="flex:1">1 s</span><span class="w" style="flex:3">3 s</span></div>
       <ul class="sleutels"><li class="u"><b>User CPU time</b>: de processor rekent aan het programma zelf.</li><li class="s"><b>System CPU time</b>: het operating system werkt voor dit programma.</li><li class="w"><b>Wachten</b>: op een schijf, het netwerk, of een ander programma.</li></ul>
       ${kader('CPU execution time (CPU time)', '<p>De tijd die de processor echt aan een taak rekent: user CPU time plus system CPU time. Wachten telt niet mee.</p>')}
-      <p>Hier is de execution time 10 s en de CPU time 7 s.</p>`);
+      <p>Hier is de execution time 10 s en de CPU time 7 s. In dit hoofdstuk betekent <b>CPU performance</b> de user CPU time. Het boek noemt de totale tijd op een computer die verder niets doet <b>system performance</b>.</p>
+      <h2>Waar zit de bottleneck?</h2>
+      <p>De <b>bottleneck</b> is het deel dat je programma het meest vertraagt. Meet eerst, en zoek dan op de juiste plaats:</p>
+      ${tabel(['Onderdeel', 'Bepaalt'], [['<b>Algoritme</b>', 'hoeveel stappen en hoeveel input en output er nodig zijn'], ['<b>Programmeertaal, compiler en ISA</b>', 'hoeveel instructies elke stap wordt'], ['<b>Processor en geheugen</b>', 'hoe snel die instructies uitgevoerd worden'], ['<b>I/O-systeem en operating system</b>', 'hoe snel input en output verlopen']])}`);
+    vragen(root, 'Denk na', [['Een app op je telefoon wordt vooral vertraagd door het netwerk naar de cloud. Je voegt een tweede netwerkkanaal toe. Wat verbetert er?', '<p>Throughput én response time. Er kan meer tegelijk door, en je moet minder lang wachten tot een kanaal vrij is.</p>'], ['Je steekt extra geheugen in de computer van die app. Wat verbetert er?', '<p>Geen van beide. Het netwerk is de bottleneck, niet het geheugen.</p>'], ['Computer C is 4 keer zo snel als B. B doet er 28 s over. Hoelang doet C erover?', '<p>28 / 4 = 7 s.</p>']]);
     quiz(root, 'Even controleren', [
       { v: 'Je vervangt de processor door een snellere. Wat verbetert er?', juist: 2, uitleg: 'Elke taak is sneller klaar, dus er raken ook meer taken klaar per seconde.', opties: [['Enkel de execution time', 'Er raken ook meer taken klaar.'], ['Enkel de throughput', 'Elke taak wordt ook zelf sneller.'], ['Allebei']] },
       { v: 'Je vervangt één processor door vier gelijke processoren, die elk een andere taak uitvoeren. Wat verbetert er zeker?', juist: 1, uitleg: 'Er raken meer taken klaar per seconde. Eén taak loopt nog altijd op één processor. Stonden taken in een rij te wachten, dan daalt ook hun wachttijd.', opties: [['De CPU time van één taak', 'Eén taak loopt nog altijd op één processor.'], ['De throughput'], ['De clock rate', 'De processoren zijn gelijk.']] },
@@ -45,7 +49,7 @@ deel(1, 'cputime', 'Waar komt CPU time vandaan?', {
   lead: 'Een processor van 4 GHz kan trager zijn dan een van 2 GHz. <b>Hoe kan dat?</b>',
   bron: 'Les 1 · slides 1 · boek §1.6',
   bouw(root) {
-    tekst(root, `<p>Een programma is een lijst instructies. De processor voert ze uit op het ritme van een <b>klok</b>. De tijd tussen twee tikken heet een <b>clock cycle</b>. Je stelt dus drie vragen:</p>
+    tekst(root, `<p>Een programma is een lijst instructies. De processor voert ze uit op het ritme van een <b>klok</b>. De tijd tussen twee tikken heet een <b>clock cycle</b>. Je ziet ook de namen tick, cycle en clock period. Je stelt dus drie vragen:</p>
       <ol><li>Hoeveel instructies voer je uit?</li><li>Hoeveel clock cycles kost een instructie?</li><li>Hoelang duurt één clock cycle?</li></ol>`);
     const d = demo(root, 'Bouw de tijd op', '<p>Elk blokje is één clock cycle. Elke kleur is één instructie. Verander telkens één schuif.</p>');
     regelaars(d, [['i', 'Instructies', 1, 8, 1, 4], ['c', 'Cycli per instructie', 1, 4, 1, 2], ['t', 'Duur van een cyclus (ns)', 1, 4, 1, 2]], ({ i, c, t }) => { const w = $('[data-u]', d) || add(d, '<div data-u style="margin-top:12px"></div>'), S = 620 / 128; w.innerHTML = `<svg class="beeld cores" style="max-width:720px" viewBox="0 0 640 62" role="img" aria-label="${i * c * t} nanoseconden">${Array.from({ length: i * c }, (_, k) => `<rect class="${Math.floor(k / c) % 2 ? 'b' : ''}" x="${5 + k * t * S}" y="6" width="${t * S - 2}" height="26"/>`).join('')}<path class="eind" d="M${5 + i * c * t * S} 2V40"/><text class="as" x="${Math.min(610, Math.max(20, 5 + i * c * t * S))}" y="52">${i * c * t} ns</text></svg><p style="margin-top:4px">${aantal(i, 'instructie', 'instructies')} × ${c} cycli × ${t} ns = <b>${i * c * t} ns</b></p>`; }, 0);
@@ -61,12 +65,16 @@ deel(1, 'cputime', 'Waar komt CPU time vandaan?', {
     const e = demo(root, 'Vergelijk twee computers', '<p>Beide computers voeren hetzelfde programma van 1 miljard instructies uit. Computer A blijft vast op CPI 2 en 4 GHz. Probeer B van 2 GHz sneller te maken dan A.</p>');
     regelaars(e, [['cpi', 'CPI van B', .5, 4, .1, 1.2], ['ghz', 'Clock rate van B (GHz)', 1, 5, .1, 2]], v => { const A = 2 / 4, B = v.cpi / v.ghz, m = Math.max(A, B, 1), w = $('[data-u]', e) || add(e, '<div data-u style="margin-top:12px"></div>');
       w.innerHTML = `${kansbalken([['A', A / m, `${komma(A, 2)} s`], ['B', B / m, `${komma(B, 2)} s`]])}<p style="margin-top:12px">B: 10⁹ × ${komma(v.cpi, 1)} / (${komma(v.ghz, 1)}·10⁹) = ${komma(B, 2)} s. ${Math.abs(A - B) < .005 ? '<b>Even snel.</b>' : `<b>${A < B ? 'A' : 'B'} is ${komma(Math.max(A, B) / Math.min(A, B), 2)} keer zo snel.</b>`}</p>`; }, 1);
-    tekst(root, `<p>Hier is het antwoord op de vraag bovenaan. Met een CPI onder 1 wint B van A, hoewel zijn klok half zo snel tikt. Een CPI onder 1 kan als een processor meerdere instructies tegelijk uitvoert.</p>
+    tekst(root, `<p>Hier is het antwoord op de vraag bovenaan. Met een CPI onder 1 wint B van A, hoewel zijn klok half zo snel tikt. Een CPI onder 1 kan als een processor meerdere instructies tegelijk uitvoert. Men gebruikt dan vaak het omgekeerde: <b>IPC</b>, instructions per clock cycle. Een IPC van 2 is een CPI van 0,5.</p>
+      <p>De clock rate ligt vandaag niet helemaal vast. Een processor kan even sneller tikken tot hij te warm wordt. Intel noemt dat <b>Turbo mode</b>. Reken dan met de gemiddelde clock rate.</p>
       <h2>CPI is een gemiddelde</h2>
-      <p>Niet elke soort instructie duurt even lang. Een deling kost bijvoorbeeld meer cycli dan een optelling. De CPI hangt dus af van de <b>mix</b> van instructies in een programma.</p>
+      <p>Niet elke soort instructie duurt even lang. Een deling kost bijvoorbeeld meer cycli dan een optelling. De CPI hangt dus af van de <b>instruction mix</b>: hoe vaak elke soort instructie voorkomt.</p>
+      <p class="formule">aantal cycli = som over alle soorten van (CPI van de soort × aantal van de soort)</p>
       <p>Stel: soort X kost 1 cyclus, Y kost 2 en Z kost 3. Een compiler kan voor dezelfde C-regel kiezen uit twee versies:</p>
       ${tabel(['', 'X', 'Y', 'Z', 'Instructies', 'Cycli', 'CPI'], [['<b>Versie 1</b>', 2, 1, 2], ['<b>Versie 2</b>', 4, 1, 1]].map(([n, x, y, z]) => { const i = x + y + z, c = x + 2 * y + 3 * z; return [n, x, y, z, i, `${x}·1 + ${y}·2 + ${z}·3 = <b>${c}</b>`, `${c} / ${i} = ${komma(c / i, 2)}`]; }))}
       <p>Versie 2 voert <b>meer</b> instructies uit en is toch <b>sneller</b>: 9 cycli tegen 10. Enkel het aantal instructies vergelijken is dus gevaarlijk.</p>
+      <h2>Hoe meet je de factoren?</h2>
+      ${tabel(['Factor', 'Hoe kom je eraan?'], [['<b>CPU time</b>', 'Voer het programma uit en meet de tijd.'], ['<b>Clock cycle time</b>', 'Staat in de documentatie van de processor.'], ['<b>Instruction count</b>', 'Gebruik een profiler, een simulator, of de <b>hardware counters</b>: tellers in de processor zelf. Dit aantal hangt af van de ISA, niet van de microarchitecture.'], ['<b>CPI</b>', 'Reken ze uit als je de andere drie kent. Ze hangt af van de processor, het geheugen en de instruction mix.']])}
       <h2>Wie beïnvloedt welke factor?</h2>
       ${tabel(['Keuze', 'Instruction count', 'CPI', 'Clock rate', 'Waarom?'], [
         ['<b>Algoritme</b>', 'ja', 'soms', '–', 'Een beter algoritme doet minder stappen. Gebruikt het veel delingen, dan stijgt de CPI.'],
@@ -89,7 +97,8 @@ deel(1, 'amdahl', 'De wet van Amdahl en valkuilen', {
   bouw(root) {
     tekst(root, `<p>Je reist naar zee: 1 uur met de trein en 1 uur te voet. Een trein die 100 keer sneller rijdt, bespaart je bijna een uur. Je bent toch nog altijd meer dan een uur onderweg, want je wandelt even lang.</p>
       <p>Bij programma’s geldt hetzelfde. Enkel het deel dat je verbetert, wordt korter.</p>
-      ${kader('Amdahl’s Law', '<p>nieuwe tijd = tijd van het verbeterde deel / verbetering + tijd van de rest</p>')}`);
+      ${kader('Amdahl’s Law', '<p>nieuwe tijd = tijd van het verbeterde deel / verbetering + tijd van de rest</p>')}
+      <p>De winst wordt dus begrensd door hoeveel je het verbeterde deel gebruikt. Elke extra verbetering levert minder op. In het dagelijkse leven heet dat de <b>wet van de afnemende meeropbrengst</b>.</p>`);
     const d = demo(root, 'Hoeveel win je?', '<p>Het programma duurt eerst 100 s. Blauw is het deel dat je verbetert, oranje is de rest. Zet de tweede schuif zo ver je kan.</p>');
     regelaars(d, [['f', 'Deel dat verbetert (%)', 0, 100, 5, 80], ['n', 'Hoeveel keer sneller', 1, 100, 1, 4]], v => {
       const t = v.f / v.n + 100 - v.f, w = $('[data-u]', d) || add(d, '<div data-u style="margin-top:12px"></div>'), r = (y, f, rest, naam) => `<text class="as" x="50" y="${y + 13}" style="text-anchor:end">${naam}</text><rect x="60" y="${y}" width="${f * 5}" height="26"/><rect class="vast" x="${60 + f * 5}" y="${y}" width="${rest * 5}" height="26"/>`;
@@ -98,12 +107,14 @@ deel(1, 'amdahl', 'De wet van Amdahl en valkuilen', {
     uitgewerkt(root, 'Een onmogelijke vraag', 'Een programma duurt 100 s, waarvan 80 s vermenigvuldigen. Hoeveel sneller moet vermenigvuldigen worden om het hele programma 5 keer zo snel te maken?', ['5 keer zo snel betekent 100 / 5 = 20 s.', 'Volgens Amdahl: 20 = 80 / n + 20.', 'Dan moet 80 / n gelijk zijn aan 0. Dat kan niet, hoe groot n ook is.', 'Het lukt dus nooit met enkel vermenigvuldigen.']);
     tekst(root, `<p>De les: meet eerst waar de tijd naartoe gaat, en verbeter wat het <b>meest</b> kost. Dat heet <b>make the common case fast</b>.</p>
       <h2>Valkuil: MIPS als maat</h2>
-      <p><b>MIPS</b> is het aantal miljoen instructies per seconde. Een hoger getal lijkt beter. Bekijk hetzelfde programma op twee computers van 4 GHz:</p>
+      <p><b>MIPS</b> is het aantal miljoen instructies per seconde. Een hoger getal lijkt beter.</p>
+      <p class="formule">MIPS = instruction count / (execution time × 10⁶) = clock rate / (CPI × 10⁶)</p>
+      <p>In de laatste vorm is de instruction count verdwenen. MIPS gebruikt dus maar twee van de drie factoren. Bekijk hetzelfde programma op twee computers van 4 GHz:</p>
       ${tabel(['', 'Instructies', 'CPI', 'Tijd', 'MIPS'], [['<b>A</b>', 10, 1], ['<b>B</b>', 8, 1.1]].map(([n, i, c]) => { const t = i * c / 4; return [n, `${i} miljard`, komma(c, 1), `${i}·10⁹ × ${komma(c, 1)} / 4·10⁹ = <b>${komma(t, 2)} s</b>`, `<b>${duizend(komma(4000 / c, 0))}</b>`]; }))}
       <p>A heeft meer MIPS, maar B is sneller klaar. Er zijn drie problemen met MIPS:</p>
-      <ul><li>Het zegt niet hoeveel werk één instructie doet.</li><li>Het verschilt per programma, zelfs op één computer.</li><li>Het kan stijgen terwijl het programma trager wordt.</li></ul>
+      <ul><li>Het zegt niet hoeveel werk één instructie doet. Computers met een andere ISA kan je er dus niet mee vergelijken.</li><li>Het verschilt per programma, zelfs op één computer.</li><li>Het kan stijgen terwijl het programma trager wordt.</li></ul>
       <h2>Twee misverstanden over energie</h2>
-      <ul><li><b>“Een computer die weinig doet, verbruikt weinig.”</b> Zelfs een heel zuinige server verbruikte in 2020 bij 10 % werk nog 33 % van zijn maximale vermogen.</li>
+      <ul><li><b>“Een computer die weinig doet, verbruikt weinig.”</b> Zelfs een heel zuinige server verbruikte in 2020 bij 10 % werk nog 33 % van zijn maximale vermogen. Servers in datacenters van Google zijn meestal maar voor 10 tot 50 % bezet, dus dat telt. Het ideaal is <b>energy-proportional computing</b>: 10 % werk voor 10 % vermogen.</li>
       <li><b>“Snelheid en energie hebben niets met elkaar te maken.”</b> Is een programma vlugger klaar, dan kan de hele computer vlugger rusten. Sneller is dus vaak ook zuiniger.</li></ul>`);
     quiz(root, 'Even controleren', [
       { v: 'De helft van een programma wordt 10 keer sneller. Hoeveel keer zo snel is het geheel?', juist: 0, uitleg: '50 / 10 + 50 = 55 s in plaats van 100 s. 100 / 55 ≈ 1,82.', opties: [['1,82 keer'], ['5 keer', 'De andere helft wordt niet sneller.'], ['10 keer', 'Dat geldt enkel voor het verbeterde deel.']] },

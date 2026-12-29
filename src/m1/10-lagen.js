@@ -50,6 +50,42 @@ deel(1, 'digitaal', 'Eén machine voor alles', {
   },
 });
 
+deel(1, 'soorten', 'Soorten computers', {
+  lead: 'Hoeveel computers heb je thuis? Tel ook de <b>wasmachine</b>, de tv en de auto mee.',
+  bron: 'Aanvulling uit het boek §1.1',
+  bouw(root) {
+    tekst(root, `<p>De meeste computers zie je niet. Ze zitten in een ander toestel. Alle computers gebruiken dezelfde technologie, maar ze zijn gebouwd voor een ander <b>doel</b>. Daarom kiezen ontwerpers telkens iets anders.</p>
+      ${tabel(['Soort', 'Waarvoor?', 'Wat telt het meest?'], [
+        ['<b>Personal computer (PC)</b>', 'één gebruiker, met programma’s van anderen', 'goede performance voor een lage prijs'],
+        ['<b>Server</b>', 'grote programma’s of veel kleine taken, voor veel gebruikers, via een netwerk', 'veel werk aankunnen en niet uitvallen (dependability)'],
+        ['<b>Supercomputer</b>', 'de krachtigste servers, voor zware wetenschap zoals het weer voorspellen', 'de hoogste performance, voor tientallen tot honderden miljoenen dollars'],
+        ['<b>Embedded computer</b>', 'één vaste taak binnen een ander toestel: auto, tv, vliegtuig', 'net snel genoeg, goedkoop, zuinig, en vaak heel betrouwbaar']])}
+      <p>Embedded computers zijn de <b>grootste groep</b>. Hangen veel van die kleine toestellen draadloos aan het internet, dan spreekt men van het <b>Internet of Things</b> (IoT).</p>`);
+    sorteer(root, 'Welke soort computer is dit?', ['PC', 'Server', 'Supercomputer', 'Embedded'], [
+      ['De computer die de airbag van een auto bedient', 3, 'Hij doet één vaste taak binnen een ander toestel. Een fout is hier gevaarlijk, dus hij moet heel betrouwbaar zijn.'],
+      ['Je laptop', 0, 'Eén gebruiker, veel verschillende programma’s.'],
+      ['De computer die een website naar duizenden bezoekers stuurt', 1, 'Veel kleine taken voor veel gebruikers, via een netwerk.'],
+      ['Een zaal met honderdduizenden processoren die het klimaat berekent', 2, 'Eén enorme wetenschappelijke berekening.'],
+      ['De processor in een muziekspeler', 3, 'Hij moet net snel genoeg zijn. Daarna tellen enkel prijs en verbruik.'],
+    ], 'Kies een soort.');
+    tekst(root, `<h2>Het post-PC-tijdperk</h2>
+      <p>Veertig jaar geleden verdrong de PC de grote computers. Nu is er weer zo’n verschuiving. Sinds 2011 maakt men meer smartphones dan PC’s.</p>
+      <ul><li>De plaats van de PC wordt ingenomen door het <b>personal mobile device (PMD)</b>: een smartphone of tablet. Het werkt op een batterij, is draadloos verbonden, en je installeert apps.</li>
+      <li>De plaats van de gewone server wordt ingenomen door <b>cloud computing</b>: grote verzamelingen servers die diensten leveren via het internet. Ze staan in reusachtige datacenters, <b>Warehouse Scale Computers</b>, met bijvoorbeeld 50 000 servers.</li></ul>
+      <p>Die twee werken samen. Bij een kaartenapp toont je telefoon de kaart, maar de route wordt in de cloud berekend:</p>
+      ${keten([['PMD', 'toont en leest je vinger'], ['Netwerk', 'stuurt de vraag door'], ['Cloud', 'rekent en bewaart']])}
+      ${kader('Software as a Service (SaaS)', '<p>Software die je via het internet gebruikt, meestal in een browser, in plaats van ze volledig op je eigen toestel te installeren. Voorbeelden: een zoekmachine en een sociaal netwerk.</p>')}
+      <h2>Waarom kan dit nu pas?</h2>
+      <p>Telkens als rekenen tien keer goedkoper wordt, worden nieuwe toepassingen haalbaar. Computers in auto’s, mobiele telefoons, het uitlezen van DNA, het web en zoekmachines waren ooit sciencefiction. Het boek noemt de informatierevolutie daarom de derde grote revolutie, na die van de landbouw en de industrie.</p>
+      <h2>Hoe groot is een terabyte?</h2>
+      <p>Geheugens worden zo groot dat je voorvoegsels nodig hebt. Daar zit een valkuil. Vroeger betekende kilobyte soms 1000 bytes en soms 1024 bytes (2¹⁰). Nu zijn er twee reeksen namen:</p>`);
+    const d = demo(root, 'Decimaal of binair', '<p>Schuif naar grotere eenheden. Hoe evolueert het verschil?</p>'), N = [['kilobyte', 'KB', 'kibibyte', 'KiB'], ['megabyte', 'MB', 'mebibyte', 'MiB'], ['gigabyte', 'GB', 'gibibyte', 'GiB'], ['terabyte', 'TB', 'tebibyte', 'TiB'], ['petabyte', 'PB', 'pebibyte', 'PiB'], ['exabyte', 'EB', 'exbibyte', 'EiB']], sup = n => `<sup>${n}</sup>`;
+    regelaars(d, [['n', 'Stap', 1, 6, 1, 4]], ({ n }) => { const w = $('[data-u]', d) || add(d, '<div data-u style="margin-top:12px"></div>'), [a, b, c, e] = N[n - 1]; w.innerHTML = `${tabel(['', 'Naam', 'Aantal bytes'], [['<b>Decimaal</b>', `${a} (${b})`, `10${sup(3 * n)} = 1000${sup(n)}`], ['<b>Binair</b>', `${c} (${e})`, `2${sup(10 * n)} = 1024${sup(n)}`]])}<p style="margin-top:8px">Een ${c} is <b>${komma((1.024 ** n - 1) * 100, 0)} %</b> groter dan een ${a}.</p>`; }, 0);
+    uitgewerkt(root, 'De verdwenen gigabytes', 'Je koopt een schijf van 1 TB. Een programma dat in GiB telt, toont maar 931. Is de schijf kapot?', ['1 TB is 10¹² bytes.', '1 GiB is 2³⁰ = 1 073 741 824 bytes.', `10¹² / 2³⁰ ≈ ${komma(1e12 / 2 ** 30, 0)} GiB. De schijf is in orde, enkel de eenheid verschilt.`]);
+    kern(root, ['Er zijn <b>PC’s, servers (met supercomputers als top) en embedded computers</b>. Embedded computers zijn de grootste groep.', 'In het <b>post-PC-tijdperk</b> werken personal mobile devices samen met de <b>cloud</b>.', '1 KB = 10³ bytes, 1 KiB = 2¹⁰ bytes. Het verschil groeit bij grotere eenheden.']);
+  },
+});
+
 /* Schema van een computer. aan = onderdelen die oplichten */
 function computerSchema(aan = []) {
   const D = { input: [10, 20, 'Input', 'toetsenbord, muis'], processor: [230, 20, 'Processor (CPU)', ''], output: [450, 20, 'Output', 'scherm, luidspreker'], memory: [120, 210, 'Primary memory', 'DRAM'], opslag: [340, 210, 'Secondary memory', 'flash, schijf'] }, a = k => aan.includes(k) ? 'aan' : '';
@@ -73,7 +109,13 @@ deel(1, 'computer', 'Wat zit er in een computer?', {
       <p>Hoe groot is het verschil in snelheid? Een toegang tot DRAM duurt ongeveer 50 ns. Stel je voor dat dat <b>1 seconde</b> was. Dan zou één toegang zo lang duren:</p>
       ${kansbalken([['DRAM', .02, '1 seconde'], ['Flash', .3, `${komma(5e-6 / 50e-9 / 60, 1)} tot ${komma(50e-6 / 50e-9 / 60, 0)} minuten`], ['Schijf', 1, `${komma(5e-3 / 50e-9 / 86400, 1)} tot ${komma(20e-3 / 50e-9 / 86400, 1)} dagen`]])}
       <p class="zacht">De balken tonen enkel de volgorde. Op schaal zou de balk van DRAM onzichtbaar zijn.</p>
-      <p>In de processor zit nog een derde soort: <b>cache</b>, een klein en heel snel geheugen. Daarover gaat module 6.</p>`);
+      ${tabel(['Technologie', 'Toegangstijd', 'Prijs per gigabyte'], [['<b>DRAM</b>', '50 ns', '$ 5 tot 10 (2012)'], ['<b>Flash</b>', '5 tot 50 µs', '$ 0,06 tot 0,12 (2020)'], ['<b>Magnetische schijf</b>', '5 tot 20 ms', '$ 0,01 tot 0,02 (2020)']])}
+      <ul><li><b>DRAM</b> is <i>dynamic random access memory</i>. Random access betekent: elke plaats is ongeveer even snel bereikbaar. Bij een band moet je eerst doorspoelen.</li>
+      <li>Een <b>magnetische schijf</b> heeft draaiende platen. Door die beweging is ze zo traag. Je vindt ze vooral in servers.</li>
+      <li><b>Flash</b> heeft geen bewegende delen, is klein, stevig en zuinig. Daarom zit het in elke smartphone. Het verslijt wel: een bit gaat stuk na 100 000 tot 1 000 000 keer schrijven. Het systeem spreidt het schrijven dus over het hele geheugen.</li></ul>
+      <h2>Een derde soort, in de processor zelf</h2>
+      ${kader('Cache', '<p>Een klein en snel geheugen dat een buffer vormt voor een groter en trager geheugen, zoals DRAM.</p>')}
+      <p>Een cache is gemaakt van <b>SRAM</b> (static random access memory). Dat is sneller dan DRAM, maar er past minder op een chip en het is duurder. Module 6 gaat er volledig over.</p>`);
     sorteer(root, 'Welk onderdeel is dit?', ['Input', 'Output', 'Memory', 'Datapath', 'Control'], [
       ['Een microfoon', 0, 'Geluid gaat van de gebruiker naar de computer.'],
       ['De schakeling die 5 + 3 uitrekent', 3, 'Het datapath voert berekeningen uit.'],
@@ -118,6 +160,39 @@ function laagreis(root) {
   v.addEventListener('click', e => { const b = e.target.closest('[data-l]'); if (b) stop.naar(+b.dataset.l); });
   return stop;
 }
+
+deel(1, 'scherm', 'Scherm en netwerk', {
+  lead: 'Hoe worden bits een <b>beeld</b>? En hoe geraken ze bij een andere computer?',
+  bron: 'Aanvulling uit het boek §1.4',
+  bouw(root) {
+    tekst(root, `<h2>Van bits naar kleur</h2>
+      <p>Een scherm is een rooster van honderdduizenden tot miljoenen <b>pixels</b>. Bij een kleurenscherm krijgt elke pixel drie getallen: rood, groen en blauw. Vaak telt elk getal 8 bits, samen dus 24 bits.</p>`);
+    const d = demo(root, 'Meng een pixel', '<p>Welke drie getallen geven geel? En wit?</p>');
+    regelaars(d, [['r', 'Rood', 0, 255, 1, 255], ['g', 'Groen', 0, 255, 1, 140], ['b', 'Blauw', 0, 255, 1, 0]], ({ r, g, b }) => { const w = $('[data-u]', d) || add(d, '<div data-u class="mengsel"></div>'); w.innerHTML = `<span style="background:rgb(${r},${g},${b})"></span><p>Bits van deze pixel:<br><code>${bits8(r)} ${bits8(g)} ${bits8(b)}</code></p>`; }, 0);
+    tekst(root, `<p>Met 24 bits kan je 2²⁴, dus ruim 16 miljoen kleuren maken.</p>
+      ${kader('Frame buffer', '<p>Het stuk geheugen waarin het hele beeld staat, pixel per pixel. Het scherm leest het telkens opnieuw uit. Een programma verandert het beeld door bits in de frame buffer te veranderen.</p>')}`);
+    uitgewerkt(root, 'Hoe groot is één beeld?', 'Een tablet heeft 2048 × 1536 pixels van 24 bits. Hoeveel geheugen kost één beeld?', [`2048 × 1536 = ${duizend(`${2048 * 1536}`)} pixels.`, '24 bits per pixel is 3 bytes.', `${duizend(`${2048 * 1536}`)} × 3 = ${duizend(`${2048 * 1536 * 3}`)} bytes, dus ongeveer ${komma(2048 * 1536 * 3 / 1e6, 1)} MB.`]);
+    tekst(root, `<h2>Hoe werkt een LCD?</h2>
+      <p>Een <b>liquid crystal display (LCD)</b> maakt zelf geen licht. Achter het scherm zit een lamp. Elke pixel is een poortje dat licht doorlaat of tegenhoudt.</p>
+      <p>De truc zit in twee filters. Het eerste laat enkel licht door dat verticaal trilt, het tweede enkel licht dat horizontaal trilt. Zonder hulp komt er dus niets door. Tussen de filters zitten vloeibare kristallen.</p>`);
+    const e = demo(root, 'Eén pixel van een LCD', '<p>Zet stroom op de kristallen. Voorspel eerst: wordt de pixel licht of donker?</p>');
+    wissel(e, 'Stroom', [['uit', 'Geen stroom'], ['aan', 'Stroom']], 'uit', (u, v) => { const o = v === 'uit', p = (x, t, h) => `<rect class="filter" x="${x}" y="30" width="40" height="110"/>${[0, 1, 2].map(k => h ? `<path class="spleet" d="M${x + 6} ${55 + k * 30}H${x + 34}"/>` : `<path class="spleet" d="M${x + 10 + k * 10} 38V132"/>`).join('')}<text class="as" x="${x + 20}" y="158">${t}</text>`;
+      u.innerHTML = `<div class="schuif"><svg class="beeld lcd" style="max-width:660px;--min:600px" viewBox="0 0 640 172" role="img" aria-label="${o ? 'Zonder stroom gaat het licht door' : 'Met stroom wordt het licht tegengehouden'}"><path class="licht" d="M60 85H150M190 85H250M390 85H450${o ? 'M490 85H570' : ''}"/><circle class="lamp" cx="40" cy="85" r="20"/><text class="as" x="40" y="158">lamp</text>${p(150, 'filter 1: verticaal', 0)}${p(450, 'filter 2: horizontaal', 1)}<rect class="kristal" x="250" y="30" width="140" height="110"/>${Array.from({ length: 6 }, (_, k) => { const h = o ? k * 18 * Math.PI / 180 : 0, x = 268 + k * 21, s = Math.sin(h) * 9, c = Math.cos(h) * 28; return `<path class="staaf" d="M${x - s} ${85 - c}L${x + s} ${85 + c}"/>`; }).join('')}<text class="as" x="320" y="158">kristallen</text><rect class="pix ${o ? 'aan' : ''}" x="570" y="50" width="60" height="70"/><text class="as" x="600" y="158">pixel</text></svg></div><p>${o ? '<b>Geen stroom:</b> de kristallen vormen een spiraal. Die draait het licht een kwartslag, van verticaal naar horizontaal. Het geraakt door filter 2. De pixel is licht.' : '<b>Stroom:</b> de kristallen gaan recht staan en draaien het licht niet meer. Filter 2 houdt het tegen. De pixel is donker.'}</p>`; });
+    tekst(root, `<p>In een <b>active matrix display</b> heeft elke pixel een eigen transistor die de stroom precies regelt. Dat geeft een scherper beeld. Bij kleur zijn het er drie per pixel.</p>
+      <h2>En een touchscreen?</h2>
+      <p>De meeste touchscreens werken <b>capacitief</b>. Op het glas ligt een doorzichtige geleider met een elektrisch veld. Je vinger geleidt ook stroom, dus een aanraking verstoort dat veld. Het scherm meet waar. Dat kan op meerdere plaatsen tegelijk, en zo herkent het gebaren.</p>
+      <h2>Netwerken</h2>
+      <p>Bijna elke computer hangt aan een netwerk. Dat geeft drie voordelen:</p>
+      <ul><li><b>Communication</b>: computers wisselen snel informatie uit.</li><li><b>Resource sharing</b>: ze delen toestellen, bijvoorbeeld één printer.</li><li><b>Nonlocal access</b>: je kan een computer gebruiken die ver weg staat.</li></ul>
+      ${tabel(['', 'Local area network (LAN)', 'Wide area network (WAN)'], [['<b>Afstand</b>', 'meestal één gebouw', 'honderden kilometers, tot een heel continent'], ['<b>Voorbeeld</b>', 'Ethernet: tot 1 km ver en tot 100 gigabit per seconde', 'de grote verbindingen van het internet, vaak met glasvezel'], ['<b>Van wie?</b>', 'meestal van jezelf', 'meestal gehuurd van een telecombedrijf']])}
+      <p>Wifi is draadloos. Iedereen in de buurt deelt dan dezelfde lucht, en dus ook de capaciteit. Goedkope radiochips maakten het post-PC-tijdperk mogelijk.</p>
+      <p>De snelheid van een netwerk staat in <b>bits</b> per seconde, een bestand in <b>bytes</b>. Vergeet de factor 8 niet.</p>`);
+    const f = demo(root, 'Verstuur een bestand', '<p>Het eerste Ethernet haalde 10 megabit per seconde. Vergelijk met vandaag.</p>'), tijd = s => s >= 3600 ? `${komma(s / 3600, 1)} uur` : s >= 60 ? `${komma(s / 60, 1)} minuten` : `${komma(s, 2)} s`;
+    regelaars(f, [['g', 'Bestand (GB)', 1, 20, 1, 4]], ({ g }) => { const w = $('[data-u]', f) || add(f, '<div data-u style="margin-top:12px"></div>'); w.innerHTML = `${tabel(['Netwerk', 'Snelheid', 'Tijd'], [['Eerste Ethernet', '10 Mbit/s', 1e7], ['Snel LAN', '1 Gbit/s', 1e9], ['Snelste LAN', '100 Gbit/s', 1e11]].map(([a, b, s]) => [a, b, `<b>${tijd(g * 8e9 / s)}</b>`]))}<p style="margin-top:8px">${g} GB = ${g * 8} gigabit. Dit is de kortst mogelijke tijd, bij volle snelheid.</p>`; }, 0);
+    check(root, 'Een LCD-pixel krijgt geen stroom meer. Wat zie je?', [['Een donkere pixel', 'Zonder stroom staan de kristallen in een spiraal en draaien ze het licht.'], ['Een lichte pixel', ''], ['Dat hangt af van de frame buffer', 'De frame buffer bepaalt of er stroom komt. Hier weet je al dat er geen stroom is.']], 1, 'De spiraal draait het licht, zodat het door het tweede filter geraakt.');
+    kern(root, ['Een beeld is een rooster van <b>pixels</b>, vaak met 24 bits per pixel. Het staat in de <b>frame buffer</b>.', 'Een <b>LCD</b> maakt geen licht, maar laat licht door of houdt het tegen.', 'Een <b>LAN</b> verbindt computers dichtbij, een <b>WAN</b> over grote afstand.']);
+  },
+});
 
 deel(1, 'lagen', 'Abstractielagen', {
   lead: 'Een processor heeft miljarden onderdelen. Niemand overziet dat. Hoe kan je hem dan toch <b>begrijpen</b>?',
@@ -182,9 +257,11 @@ deel(1, 'talen', 'Van C naar nullen en enen', {
       ${keten([['C', 'high-level language'], ['Compiler', '', 'prog'], ['Assembly', 'instructies met een naam'], ['Assembler', '', 'prog'], ['Machine language', 'bits']])}
       ${kader('Compiler', '<p>Een programma dat code in een high-level language vertaalt naar assembly language.</p>')}
       ${kader('Assembler', '<p>Een programma dat assembly language omzet in machine language: elke instructie wordt een rij bits.</p>')}
-      <p>De eerste programmeurs schreven zelf bits. Dat was zo vervelend dat ze de assembler uitvonden. Later kwam de compiler. Hij geeft drie voordelen: je denkt in een taal die op je probleem lijkt, je schrijft minder regels, en je programma hangt niet vast aan één soort processor.</p>
+      <p>De eerste programmeurs schreven zelf bits. Dat was zo vervelend dat ze de assembler uitvonden. Later kwam de compiler. Een high-level language geeft drie voordelen:</p>
+      <ol><li><b>Natuurlijker denken.</b> Je gebruikt woorden en formules. Een taal kan ook gemaakt zijn voor één doel, zoals Fortran voor wetenschappelijk rekenen.</li><li><b>Sneller werken.</b> Je hebt minder regels nodig voor hetzelfde idee.</li><li><b>Onafhankelijk van de computer.</b> Met een andere compiler werkt je programma op een andere processor.</li></ol>
+      <p>Sommige compilers slaan assembly over en maken meteen machine language.</p>
       <h2>En het besturingssysteem?</h2>
-      <p>Tussen jouw programma en de hardware zit nog meer software. Het <b>operating system</b> (Windows, Linux, Android) regelt drie dingen voor alle programma’s: input en output, het verdelen van geheugen, en het veilig delen van de computer. Compilers, assemblers en operating systems heten samen <b>systems software</b>.</p>
+      <p>Tussen jouw programma en de hardware zit nog meer software. Het <b>operating system</b> (Windows, Linux, iOS, Android) regelt drie dingen voor alle programma’s: input en output, het verdelen van geheugen, en het veilig delen van de computer. Compilers, assemblers, loaders (die een programma in het geheugen laden) en operating systems heten samen <b>systems software</b>.</p>
       <svg class="beeld ringen" style="max-width:420px" viewBox="0 0 400 230" role="img" aria-label="Hardware in het midden, daarrond systems software, daarrond application software"><ellipse cx="200" cy="115" rx="195" ry="110"/><ellipse class="m" cx="200" cy="125" rx="140" ry="78"/><ellipse class="k" cx="200" cy="140" rx="75" ry="38"/><text x="200" y="26">Application software</text><text x="200" y="74">Systems software</text><text class="vet" x="200" y="140">Hardware</text></svg>
       <p>Lees de figuur van buiten naar binnen. Een toepassing steunt op systems software, en die steunt op de hardware.</p>`);
     quiz(root, 'Even controleren', [
@@ -205,6 +282,8 @@ deel(1, 'isa', 'ISA en microarchitecture', {
       <ul><li><b>Wat</b> de processor kan: welke instructies hij begrijpt en wat ze doen. Dat is de ISA.</li><li><b>Hoe</b> hij dat vanbinnen doet. Dat is de microarchitecture.</li></ul>
       ${kader('Instruction Set Architecture (ISA)', '<p>De afspraak tussen software en hardware: welke toestand de computer heeft (registers en geheugen), welke instructies er zijn, en wat elke instructie met die toestand doet.</p>')}
       <p>Bekende ISA’s zijn x86 (de meeste laptops), ARM (smartphones) en RISC-V (deze cursus). Volgens de les zijn het eerder dialecten van één taal dan verschillende talen: ken je er één, dan leer je de andere snel.</p>
+      <p>De ISA bevat dus alles wat je moet weten om een correct programma in machine language te schrijven. Gewone programma’s hebben ook het operating system nodig, bijvoorbeeld om een bestand te openen. Neem je die afspraken erbij, dan krijg je de <b>application binary interface</b>:</p>
+      ${kader('Application binary interface (ABI)', '<p>Het deel van de ISA dat gewone programma’s mogen gebruiken, samen met de interface van het operating system. Computers met dezelfde ABI kunnen hetzelfde vertaalde programma uitvoeren.</p>')}
       <h2>Twee processoren, één ISA</h2>
       <p>Hieronder staan twee processoren met <b>dezelfde ISA</b>. Ze voeren hetzelfde programma uit en geven hetzelfde resultaat. Binnenin werken ze anders:</p>
       <ul><li><b>Processor A</b> werkt een instructie volledig af voor hij aan de volgende begint.</li><li><b>Processor B</b> werkt als een lopende band. Elke instructie gaat door vijf stappen. Zodra de eerste instructie naar stap 2 gaat, begint de volgende aan stap 1. Dat heet een <b>pipeline</b>.</li></ul>
@@ -227,7 +306,7 @@ deel(1, 'isa', 'ISA en microarchitecture', {
         ['<b>Voorbeelden</b>', 'registers x0–x31, <code>add</code>, <code>lw</code>, de codering in bits', 'pipeline, forwarding, caches, branch prediction'],
         ['<b>Zichtbaar voor een programma?</b>', 'ja', 'enkel in de tijd die het duurt'],
         ['<b>In de formule voor CPU time</b>', 'beïnvloedt alle drie de factoren', 'beïnvloedt CPI en clock cycle time']])}
-      <p>Eén ISA kan dus veel microarchitectures hebben: een kleine en zuinige, en een grote en snelle.</p>`);
+      <p>Eén ISA kan dus veel microarchitectures hebben: een kleine en zuinige, en een grote en snelle. Er is ook een nadeel. Omdat oude programma’s moeten blijven werken, kan je een vernieuwing die de ISA zelf verandert moeilijk invoeren.</p>`);
     quiz(root, 'Voorspel wat er gebeurt', [
       { v: 'Je vervangt processor A door processor B, met dezelfde ISA. Moet je je programma opnieuw compileren?', juist: 1, uitleg: 'De instructies en hun gedrag blijven gelijk. Enkel de tijd verandert.', opties: [['Ja', 'De compiler vertaalt naar de ISA, en die is niet veranderd.'], ['Nee']] },
       { v: 'Je wil een C-programma van een RISC-V- naar een x86-processor verhuizen. Wat heb je nodig?', juist: 0, uitleg: 'De ISA is anders, dus de instructies moeten anders zijn. De broncode kan meestal blijven.', opties: [['Een compiler voor x86'], ['Niets, de machine code werkt overal', 'Een x86-processor geeft die bits een andere betekenis.'], ['Een andere programmeertaal', 'C hangt niet vast aan één ISA.']] },
