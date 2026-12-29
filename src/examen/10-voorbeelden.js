@@ -1,12 +1,17 @@
 /* Examen · opbouw, voorbeeldvragen uit de slides en begrippen */
 deel(7, 'opbouw', 'Hoe ziet het examen eruit?', {
   lead: 'Een schriftelijk examen, gesloten boek, met <b>4 vragen</b>.',
-  bron: 'Slides 7',
+  bron: 'Slides 7 · les 6.1',
   bouw(root) {
-    tekst(root, `<ul><li><b>Eén vraag</b> laat je korte definities geven van begrippen, bijvoorbeeld calling conventions, throughput, pipelining, doubleword, activation record of object module. Geef een zo volledig mogelijke definitie binnen de beschikbare ruimte. Volgens de les zijn dat ongeveer zes regels per term. Een voorbeeld mag erbij, maar een voorbeeld alleen is geen definitie.</li><li><b>Drie vragen</b> zijn oefeningen of theorievragen.</li></ul>
-      <p>Oefeningen met C, RISC-V of SystemVerilog testen je begrip, niet je kennis van de syntax. De cheat sheets van Toledo krijg je erbij als je ze nodig hebt.</p>
+    tekst(root, `<p>Het examen is schriftelijk en gesloten boek. Er is geen apart examen op de computer. Je krijgt vier vragen, eventueel met deelvragen, die over verschillende delen van de cursus gespreid zijn.</p>
+      <p><b>Eén vraag</b> ziet er altijd hetzelfde uit: je geeft korte definities van begrippen uit de cursus, bijvoorbeeld calling conventions, throughput, pipelining, doubleword, activation record of object module. Per term krijg je beperkte plaats, volgens de les ongeveer zes regels. Beschrijf het begrip zo volledig als daarin past. Een voorbeeld mag erbij, maar een voorbeeld alleen is geen definitie. Kleiner schrijven om meer kwijt te kunnen, helpt niet.</p>
+      <p>De <b>drie andere vragen</b> zijn oefeningen of theorievragen, in een verhouding die niet vastligt. Een theorievraag kan over een heel hoofdstuk of een hele les gaan. Je krijgt er meer plaats voor, en de bedoeling is een volledig en geordend antwoord, niet alles opschrijven wat je weet.</p>
+      <h2>Code lezen</h2>
+      <p>Oefeningen met C, RISC-V of SystemVerilog testen of je de begrippen snapt, niet of je de syntax vanbuiten kent. Je zal dan ook eerder code moeten lezen dan zelf schrijven. Waar nodig krijg je de cheat sheets van Toledo als bijlage. Voor vragen over de single-cycle processor krijg je de code van die processor mee. Kijk op Toledo hoe die bijlage eruitziet.</p>
+      <p>Let op de details, want daar zitten de fouten: gaat het over RV32 of RV64, wordt elke instructie juist gebruikt, worden registers bewaard en teruggezet. Lees ook in welke vorm het antwoord gevraagd wordt, bijvoorbeeld hexadecimaal.</p>
+      <p>Het vak is nieuw: het voegt twee vroegere vakken samen. Oude examenvragen zijn daarom niet zomaar een goed beeld van wat je mag verwachten.</p>
       <h2>Wat vind je hier?</h2>
-      <p>De volgende delen werken de voorbeeldvragen uit de slides uit. De slides geven <b>geen modeloplossing</b>. De oplossingen op deze site zijn dus eigen uitwerkingen. Daarna volgt een lijst met begrippen om te oefenen.</p>
+      <p>De volgende delen werken de voorbeeldvragen uit de slides uit. De slides geven <b>geen modeloplossing</b>. De oplossingen op deze site zijn dus eigen uitwerkingen. Daarna volgt een lijst met begrippen om te oefenen. Voor de cacheoefening kan je met de <a href="#sim-cache">cache-simulator</a> zelf nieuwe opgaven maken, en voor hazards is er de <a href="#sim-pipeline">pipeline-simulator</a>.</p>
       <h2>Welke paragrafen van het boek?</h2>
       ${tabel(['Module', 'Boek (Patterson en Hennessy, RISC-V)', 'Opmerking'], [
         ['1', '§1.1–1.8, §1.11–1.12', 'komt maar ruw overeen met de les'],

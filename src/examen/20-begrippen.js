@@ -120,6 +120,49 @@ const BEGRIPPEN = [
   [5, 'Antidependence', 'Een instructie schrijft een register dat een eerdere instructie nog moet lezen. Er stroomt geen data tussen, dus een ander register lost het op.', 'aanvulling'],
   [6, 'AMAT', 'Average memory access time: hit time + miss rate × miss penalty.', 'amat'],
   [6, 'Split cache', 'Twee aparte caches op hetzelfde niveau: één voor instructies en één voor data.', 'amat'],
+  [2, 'Logical en arithmetic shift', 'Bij een shift schuiven de bits op. Een logical shift vult met nullen aan. Een arithmetic shift naar rechts herhaalt de sign bit, zodat een signed getal zijn teken behoudt.', 'bitwise'],
+  [2, 'Leaf procedure', 'Een functie die zelf geen andere functie oproept. Ze moet ra daarom niet bewaren.', 'functies'],
+  [2, 'Heap', 'Het deel van het geheugen voor data die je tijdens de uitvoering aanvraagt, bijvoorbeeld met malloc. Die data blijft bestaan tot ze wordt vrijgegeven.', 'functies'],
+  [3, 'Toolchain', 'De programma’s die broncode tot een lopend programma maken: compiler, assembler, linker en loader.', 'toolchain'],
+  [3, 'Compilation unit', 'Eén bronbestand met alles wat de preprocessor erin invoegt. De compiler vertaalt elke unit apart.', 'toolchain'],
+  [3, 'Declaration en definition', 'Een declaration zegt dat iets bestaat en welk type het heeft. Een definition maakt het ook echt: ze reserveert het geheugen of geeft de code van de functie.', 'toolchain'],
+  [3, 'Frame pointer', 'Register (s0) dat naar een vaste plaats in het stack frame wijst, zodat lokale variabelen op een vaste offset staan, ook als sp verandert.', 'frames'],
+  [3, 'Prologue en epilogue', 'De instructies aan het begin van een functie die het stack frame opzetten en registers bewaren, en die op het einde alles terugzetten.', 'frames'],
+  [3, 'Executable', 'Bestand met machine code en data waarin alle adressen ingevuld zijn, zodat de loader het kan starten.', 'linker'],
+  [3, 'Static linking', 'De linker kopieert alle gebruikte bibliotheken in de executable. Eenvoudig, maar elk programma heeft zijn eigen kopie.', 'linker'],
+  [3, 'Abstract syntax tree', 'Boom die de structuur van een programma voorstelt. De parser bouwt hem, en de code generator loopt erdoor om instructies te maken.', 'didactisch'],
+  [3, 'Interpreter', 'Programma dat een ander programma instructie per instructie uitvoert, zonder het eerst naar machine code te vertalen.', 'java'],
+  [4, 'Logic gate', 'Een kleine schakeling van transistoren die een eenvoudige logische functie uitrekent, zoals AND, OR of NOT.', 'poorten'],
+  [4, 'Truth table', 'Tabel die voor elke combinatie van ingangen de waarde van de uitgangen geeft. Ze legt een combinational circuit volledig vast.', 'combinational'],
+  [4, 'Decoder', 'Combinational circuit dat van een n-bits getal precies één van 2ⁿ uitgangen op 1 zet.', 'bouwstenen'],
+  [4, 'ALU', 'Arithmetic logic unit: het circuit dat rekent en logische bewerkingen doet. Stuursignalen kiezen welke bewerking.', 'bouwstenen'],
+  [4, 'Clock', 'Signaal dat regelmatig tussen 0 en 1 wisselt en bepaalt wanneer de toestand van een synchroon circuit verandert.', 'flipflop'],
+  [4, 'Latch', 'Geheugenelement dat zijn waarde kan veranderen zolang een stuursignaal actief is (transparent), niet enkel op een flank zoals een flip-flop.', 'latches'],
+  [4, 'Testbench', 'Code die een ontwerp in simulatie aanstuurt met ingangen en de uitgangen controleert. Ze wordt niet gesynthetiseerd.', 'testbench'],
+  [4, 'Hold time', 'De tijd dat de ingang van een flip-flop stabiel moet blijven na de klokflank.', 'timing'],
+  [5, 'Single-cycle processor', 'Processor die elke instructie in één klokcyclus afwerkt. De CPI is 1, maar de cyclus moet lang genoeg zijn voor de traagste instructie.', 'onderdelen'],
+  [5, 'Pipeline register', 'Register tussen twee stages dat alles bewaart wat een instructie later nog nodig heeft, zoals IF/ID of EX/MEM.', 'registers'],
+  [5, 'Structural hazard', 'Twee instructies hebben in dezelfde cyclus hetzelfde onderdeel nodig.', 'hazards'],
+  [5, 'Data hazard', 'Een instructie heeft een resultaat nodig dat een eerdere instructie nog niet weggeschreven heeft.', 'hazards'],
+  [5, 'Control hazard', 'Het is nog niet bekend welke instructie opgehaald moet worden, bijvoorbeeld na een branch.', 'branches'],
+  [5, 'Load-use hazard', 'Een instructie gebruikt het resultaat van de load vlak ervoor. Ook met forwarding is dan één stall nodig.', 'loaduse'],
+  [5, 'Flush', 'Verkeerd opgehaalde instructies ongedaan maken door hun stuursignalen op 0 te zetten, zodat ze niets veranderen.', 'branches'],
+  [5, 'Exception en interrupt', 'Een onverwachte gebeurtenis die het programma onderbreekt en naar een handler springt. Een synchronous exception komt van een instructie zelf, een interrupt van buitenaf.', 'exceptions'],
+  [5, 'Multiple issue', 'Per klokcyclus meerdere instructies starten, zodat de CPI onder 1 kan zakken.', 'ilp'],
+  [5, 'Speculation', 'Instructies al uitvoeren op basis van een gok, bijvoorbeeld over een branch, met een manier om het ongedaan te maken als de gok fout was.', 'ilp'],
+  [5, 'Loop unrolling', 'Het lichaam van een lus meerdere keren kopiëren, zodat er minder geteld en gesprongen wordt en er meer instructies tegelijk kunnen.', 'ilp'],
+  [5, 'Register renaming', 'Instructies andere registers geven om afhankelijkheden weg te nemen die enkel door een gedeelde naam komen.', 'ilp'],
+  [5, 'Out-of-order execution', 'De processor voert instructies uit zodra hun operanden klaar zijn, ook in een andere volgorde dan in het programma, en legt de resultaten in volgorde vast.', 'ilp'],
+  [6, 'Memory hierarchy', 'Meerdere niveaus geheugen, van klein, snel en duur tot groot, traag en goedkoop, zodat het geheel groot en snel lijkt.', 'locality'],
+  [6, 'Block (cache line)', 'De kleinste hoeveelheid data die tussen twee niveaus gekopieerd wordt.', 'locality'],
+  [6, 'Hit rate en miss rate', 'Het deel van de toegangen dat wel, respectievelijk niet, in een niveau gevonden wordt. Samen zijn ze 1.', 'locality'],
+  [6, 'Hit time', 'De tijd van een toegang die een hit is, inclusief nagaan of het een hit is.', 'locality'],
+  [6, 'Direct-mapped cache', 'Cache waarin elk block maar op één plaats kan staan, gekozen met de index uit het adres.', 'directmapped'],
+  [6, 'Fully associative cache', 'Cache waarin een block op elke plaats kan staan. Alle tags moeten vergeleken worden.', 'associativity'],
+  [6, 'Valid bit', 'Bit per block in de cache dat zegt of de inhoud betekenis heeft.', 'directmapped'],
+  [6, 'Write-through', 'Elke store schrijft naar de cache én naar het niveau eronder, meestal via een write buffer.', 'misses'],
+  [6, 'Compulsory miss', 'Miss bij de allereerste toegang tot een block. Ook cold-start miss.', 'framework'],
+  [6, 'Capacity miss', 'Miss doordat de cache te klein is voor alle blocks die het programma nodig heeft.', 'framework'],
 ];
 deel(7, 'begrippen', 'Begrippen oefenen', {
   lead: 'Eén examenvraag vraagt definities. Schrijf je eigen antwoord op en <b>klap dan open</b>.',
@@ -127,9 +170,10 @@ deel(7, 'begrippen', 'Begrippen oefenen', {
   bouw(root) {
     const d = demo(root, 'Trek een begrip', '<div data-t style="min-height:150px"></div><div class="rij"><button type="button" class="p" data-n>Volgend begrip</button><button type="button" data-a>Toon definitie</button></div>'); let i = 0, open = false, stapel = [];
     const link = b => `<a href="#m${b[0]}-${b[3]}">Module ${b[0]}</a>`;
-    const vers = () => { const b = BEGRIPPEN[i]; $('[data-t]', d).innerHTML = `<p style="font-size:20px;font-weight:600">${b[1]}</p>${open ? `<p>${b[2]}</p><p class="zacht">${link(b)}</p>` : '<p class="zacht">Geef een definitie in één of twee zinnen.</p>'}`; $('[data-a]', d).disabled = open; };
+    const vers = () => { const b = BEGRIPPEN[i]; $('[data-t]', d).innerHTML = `<p style="font-size:20px;font-weight:600">${b[1]}</p>${open ? `<p>${b[2]}</p><p class="zacht">${link(b)}</p>` : '<p class="zacht">Geef een zo volledig mogelijke definitie in ongeveer zes regels.</p>'}`; $('[data-a]', d).disabled = open; };
     const volgend = () => { if (!stapel.length) stapel = BEGRIPPEN.map((_, k) => k).sort(() => Math.random() - .5); i = stapel.pop(); open = false; vers(); };
     $('[data-n]', d).addEventListener('click', volgend); $('[data-a]', d).addEventListener('click', () => { open = true; vers(); }); volgend();
+    tekst(root, '<p>De definities geven de kern. Op het examen heb je plaats voor iets meer: zet er een voorbeeld of een verschil met een verwant begrip bij.</p>');
     for (let m = 1; m < 7; m++) vragen(root, `Module ${m}: ${COURSE[m - 1][1]}`, BEGRIPPEN.filter(b => b[0] === m).map(b => [`<b>${b[1]}</b>`, `<p>${b[2]} ${link(b).replace(`Module ${m}`, 'Lees meer')}</p>`]));
   },
 });
