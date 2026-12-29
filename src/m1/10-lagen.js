@@ -1,7 +1,5 @@
 /* Module 1 · wat een computer is, en waarom je hem in lagen bekijkt */
 const bits8 = v => (v & 255).toString(2).padStart(8, '0');
-/* Demo die een vak telkens opnieuw vult */
-const wissel = (d, label, opties, begin, vul) => { let u; keuze(d, label, opties, begin, v => { u ??= add(d, '<div style="margin-top:12px"></div>'); u.innerHTML = ''; vul(u, String(v)); }); };
 
 deel(1, 'digitaal', 'Eén machine voor alles', {
   lead: 'Je smartphone is telefoon, kaart, camera en spelconsole tegelijk. Hoe kan <b>één toestel</b> dat allemaal?',

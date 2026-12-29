@@ -44,6 +44,8 @@ const kader = (naam, html, soort = '') => `<div class="kader ${soort}"><b>${naam
 const kern = (root, punten) => add(root, `<section class="kern"><h2>Te onthouden</h2><ul>${punten.map(p => `<li>${p}</li>`).join('')}</ul></section>`);
 /* Kaart met een figuur of demo, met een korte opdracht erboven */
 const demo = (root, titel, html = '') => add(root, `<section class="vak"><h2>${titel}</h2>${html}</section>`);
+/* Demo die een vak telkens opnieuw vult */
+const wissel = (d, label, opties, begin, vul) => { let u; keuze(d, label, opties, begin, v => { u ??= add(d, '<div style="margin-top:12px"></div>'); u.innerHTML = ''; vul(u, String(v)); }); };
 /* Eén controlevraag. opties: [[tekst, uitleg]] */
 const check = (root, v, opties, juist, uitleg) => quiz(root, 'Even controleren', [{ v, opties, juist, uitleg }]);
 /* Waar of onwaar. lijst: [[bewering, waar?, uitleg]] */

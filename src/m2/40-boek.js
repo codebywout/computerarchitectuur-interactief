@@ -1,43 +1,63 @@
 /* Module 2 · aanvullingen uit het boek */
-deel(2, 'technieken', 'Maskers, grenzen en adressering', {
-  lead: 'Een paar vaste <b>technieken</b> komen in veel assembly terug.',
-  bron: 'Aanvulling uit het boek §2.6, §2.7, §2.10 en §2.22',
+deel(2, 'locks', 'Synchronisatie', {
+  lead: 'Twee processoren tellen elk 1 op bij dezelfde teller. Hij stond op 5. Nu staat er <b>6</b>. Waar is de andere 1 gebleven?',
+  bron: 'Aanvulling uit het boek §2.11 · slides 2 (kort)',
   bouw(root) {
-    tekst(root, `<h2>Bits kiezen met een masker</h2>
-      ${tabel(['Doel', 'Bewerking', 'Voorbeeld met 1010 1100'], [['bits op 0 zetten', 'AND met 0 op die plaatsen', 'and 0000 1111 geeft 0000 1100'], ['bits op 1 zetten', 'OR met 1 op die plaatsen', 'or 0000 0011 geeft 1010 1111'], ['alle bits omkeren (NOT)', 'XOR met alleen enen', '<code>xori t0, t0, -1</code>'], ['een veld uitlezen', 'schuif naar rechts, dan AND', 'bits 5–2: srli 2, andi 15 geeft 1011']])}
-      <h2>Twee grenzen met één vergelijking</h2>
-      <p>Je wil weten of 0 ≤ i &lt; n. Vergelijk i en n als <b>unsigned</b> getallen. Een negatieve i ziet er dan uit als een heel groot getal, en valt dus ook buiten de grens:</p>
-      ${code('bgeu a0, a1, fout    # springt als i >= n of i < 0')}
-      <h2>Switch</h2>
-      <p>Een <code>switch</code> kan je vertalen als een rij if-tests. Met veel gevallen is een <b>branch address table</b> beter: een array met het adres van de code van elk geval. Laad het juiste adres en spring ernaar met <code>jalr zero, 0(t0)</code>.</p>
-      <h2>Basic block</h2>
-      <p>Een <b>basic block</b> is een rij instructies zonder branch (behalve eventueel de laatste) en zonder label (behalve eventueel bij de eerste). Begin je eraan, dan voer je hem helemaal uit. Compilers werken daarom per basic block.</p>
-      <h2>Vier manieren om een operand aan te duiden</h2>
-      ${tabel(['Addressing mode', 'Waar zit de operand?', 'Voorbeeld'], [['Immediate', 'in de instructie zelf', '<code>addi t0, t0, 4</code>'], ['Register', 'in een register', '<code>add t0, t1, t2</code>'], ['Base', 'in het geheugen, op register + constante', '<code>lw t0, 8(a0)</code>'], ['PC-relative', 'op PC + constante', '<code>beq t0, t1, L</code>']])}
-      <h2>Een branch die te ver is</h2>
-      <p>Een branch geraakt 4 KiB ver. Ligt L verder, dan keert de assembler de voorwaarde om en gebruikt hij een <code>jal</code>, die 1 MiB ver geraakt:</p>
-      ${naast('beq t0, zero, L', 'bne t0, zero, L2\njal zero, L\nL2:', 'Te ver', 'Vervanging')}
-      <h2>Machine code terug lezen</h2>
-      <p>Wat betekent <code>0x00578833</code>? Lees eerst de opcode, de laagste 7 bits: 0110011, dus R-type. Splits dan de velden:</p>
-      ${velden('R', 0x00578833)}
-      <p>funct7 en funct3 zijn 0, dus het is add. rs1 = 15, rs2 = 5 en rd = 16: <code>add x16, x15, x5</code>.</p>
-      ${kader('Valkuilen', '<ul><li>Het volgende word staat 4 bytes verder, niet 1.</li><li>Gebruik geen pointer naar een lokale variabele nadat de functie terug is.</li><li>Krachtigere instructies zijn niet vanzelf sneller, en zelf assembly schrijven is meestal niet sneller dan een goede compiler.</li></ul>', 'let')}`);
+    tekst(root, `<p>Dit onderwerp komt uitgebreid terug in het vak besturingssystemen. Hier zie je enkel welk probleem er is, en welke instructies RISC-V ervoor heeft.</p>
+      <h2>Het probleem</h2>
+      <p>Je weet dat 1 optellen bij een getal in het geheugen <b>drie</b> instructies kost: load, add en store. Doen twee processoren dat tegelijk, dan kunnen hun stappen door elkaar lopen.</p>`);
+    const d = demo(root, 'Een verloren optelling', '<p>De teller staat in het geheugen op 5. Beide processoren willen er 1 bij optellen.</p>'), balk = add(d, '<div></div>'), v = add(d, '<div style="margin-top:12px"><div class="bericht" aria-live="polite"></div><div data-m style="margin-top:12px"></div></div>');
+    const R = [['lw t0, 0(a0)', '', 5, '–', 5, 'Processor A leest de teller: 5.'], ['', 'lw t0, 0(a0)', 5, 5, 5, 'Processor B leest ook. A heeft nog niets geschreven, dus B ziet ook 5.'], ['addi t0, t0, 1', '', 6, 5, 5, 'A telt 1 op in zijn eigen register.'], ['sw t0, 0(a0)', '', 6, 5, 6, 'A bewaart 6.'], ['', 'addi t0, t0, 1', 6, 6, 6, 'B rekent verder met zijn oude 5, en krijgt ook 6.'], ['', 'sw t0, 0(a0)', 6, 6, 6, 'B schrijft 6 over de 6 van A. Er zijn twee optellingen gebeurd, maar de teller ging maar 1 omhoog.']];
+    const stop = speler(balk, R.length, i => { $('.bericht', v).innerHTML = `<div>${R[i][5]}</div>`; $('[data-m]', v).innerHTML = tabel(['Tijd', 'Processor A', 't0 van A', 'Processor B', 't0 van B', 'Teller in het geheugen'], R.map((r, k) => k > i ? [k + 1, '', '', '', '', ''] : [k + 1, r[0] ? `<code>${r[0]}</code>` : '', r[2], r[1] ? `<code>${r[1]}</code>` : '', r[3], `<b>${r[4]}</b>`]), { rij: k => k === i ? 'hier' : '' }); }, 3200);
+    tekst(root, `${kader('Data race', '<p>Twee threads gebruiken dezelfde plaats in het geheugen, minstens één schrijft, en de volgorde ligt niet vast. Het resultaat hangt dan af van wie toevallig eerst is.</p>')}
+      <p>Een <b>thread</b> is een stuk programma dat tegelijk met andere stukken loopt. Het gemene is dat het meestal goed gaat, en soms niet.</p>
+      <h2>De oplossing: een slot op de deur</h2>
+      <p>Denk aan een toilet met een slot. Is het vrij, dan ga je binnen en doe je het slot dicht. Is het bezet, dan wacht je. In het geheugen is zo’n <b>lock</b> gewoon een getal: 0 is vrij, 1 is bezet. Wie de lock heeft, mag als enige aan de gedeelde data. Dat heet <b>mutual exclusion</b>.</p>
+      <p>Maar de lock zelf nemen is ook lezen en dan schrijven. Twee processoren kunnen allebei 0 lezen, en allebei denken dat ze binnen mogen. Je hebt dus hulp van de hardware nodig: lezen en schrijven als <b>één ondeelbaar geheel</b>. Zo’n bewerking heet <b>atomic</b>.</p>
+      <h2>lr en sc: probeer, en kijk of het gelukt is</h2>
+      <p>RISC-V doet dit met twee instructies uit de A-extensie:</p>
+      <ul><li><b>lr.w rd, (rs1)</b> (load-reserved): laad een word, en onthoud dat je dit adres in de gaten houdt.</li><li><b>sc.w rd, rs2, (rs1)</b> (store-conditional): schrijf <b>enkel</b> als niemand intussen naar dat adres schreef. In rd komt 0 als het gelukt is, en iets anders dan 0 als het mislukte.</li></ul>
+      <p>Mislukt het, dan begin je gewoon opnieuw:</p>
+      ${code('      addi t2, zero, 1       # de waarde voor "bezet"\nopnieuw:\n      lr.w t0, (a0)          # lees de lock\n      bne  t0, zero, opnieuw # nog bezet: wacht\n      sc.w t1, t2, (a0)      # probeer 1 te schrijven\n      bne  t1, zero, opnieuw # iemand was eerst\n      # ... hier heb je de lock ...\n      sw   zero, 0(a0)       # geef de lock vrij')}
+      <p>Zet tussen lr en sc zo weinig mogelijk instructies. Hoe langer het duurt, hoe groter de kans dat iemand ertussen komt. De <a href="#sim-riscv">simulator</a> op deze site ondersteunt lr en sc niet.</p>`);
+    uitgewerkt(root, 'Verwissel een register en het geheugen in één geheel', 'Het adres staat in a0 en de nieuwe waarde in a1. Op het einde moet de oude waarde in a1 staan. Dit heet een atomic exchange.', ['Lees de oude waarde met een reservatie: <code>lr.w t0, (a0)</code>.', 'Probeer de nieuwe waarde te schrijven: <code>sc.w t1, a1, (a0)</code>.', 'Mislukt? Ga terug naar de lr: <code>bne t1, zero, opnieuw</code>.', 'Gelukt? Zet de oude waarde in a1: <code>mv a1, t0</code>.', 'Niemand kon tussen de lr en de sc schrijven, anders was de sc mislukt.']);
     quiz(root, 'Even controleren', [
-      { v: 'Welke instructie houdt enkel de laagste byte van t0 over?', juist: 0, uitleg: '0xff heeft enkel enen in de laagste 8 bits.', opties: [['andi t0, t0, 0xff'], ['ori t0, t0, 0xff'], ['srli t0, t0, 8']] },
-      { v: 'i = −1 en n = 10. Springt bgeu i, n, fout?', juist: 0, uitleg: '−1 is als unsigned getal het grootste getal dat er is.', opties: [['Ja'], ['Nee']] },
+      { v: 'Twee processoren voeren lr.w uit op dezelfde vrije lock. Processor A doet eerst zijn sc.w. Wat gebeurt er bij B?', juist: 1, uitleg: 'A schreef naar het adres, dus de reservatie van B is ongeldig.', opties: [['Ook B krijgt de lock'], ['De sc.w van B mislukt en B probeert opnieuw'], ['Beide sc.w mislukken']] },
+      { v: 'Twee threads lezen dezelfde variabele, en niemand schrijft. Is dat een data race?', juist: 1, uitleg: 'Er moet minstens één thread schrijven.', opties: [['Ja'], ['Nee']] },
     ]);
+    kern(root, ['<b>Data race</b>: gedeelde plaats, minstens één schrijft, volgorde niet vastgelegd.', 'Een <b>lock</b> laat maar één processor tegelijk toe (mutual exclusion).', '<b>Atomic</b>: lezen en schrijven zonder dat er iets tussen kan komen.', '<code>lr.w</code> leest en reserveert. <code>sc.w</code> schrijft enkel als niemand tussenkwam, en geeft dan 0.']);
+    return stop;
   },
 });
 
-deel(2, 'locks', 'Synchronisatie met lr en sc', {
-  lead: 'Twee processoren delen geheugen. Een <b>lock</b> zorgt dat ze elkaar niet storen.',
-  bron: 'Aanvulling uit het boek §2.11',
+deel(2, 'technieken', 'Misverstanden en ontwerpprincipes', {
+  lead: 'Is een programma in assembly altijd sneller dan in C? <b>Meestal niet.</b>',
+  bron: 'Aanvulling uit het boek §2.22 en §2.23',
   bouw(root) {
-    tekst(root, `${kader('Data race', '<p>Twee threads gebruiken dezelfde plaats in het geheugen, minstens één schrijft, en de volgorde ligt niet vast. Het resultaat hangt dan af van wie toevallig eerst is.</p>')}
-      <p>Een <b>lock</b> is een plaats in het geheugen: 0 is vrij, 1 is bezet. Eerst lezen en dan schrijven volstaat niet, want een andere processor kan ertussen komen. RISC-V heeft daarvoor twee instructies die samenwerken:</p>
-      <ul><li><b>lr.w rd, (rs1)</b> (load-reserved): laad een word en onthoud het adres.</li><li><b>sc.w rd, rs2, (rs1)</b> (store-conditional): schrijf enkel als niemand intussen naar dat adres schreef. rd wordt 0 als het lukte, en anders niet 0.</li></ul>
-      ${code('      addi t2, zero, 1      # waarde voor "bezet"\nopnieuw:\n      lr.w t0, (a0)         # lees de lock\n      bne  t0, zero, opnieuw # nog bezet: wacht\n      sc.w t1, t2, (a0)     # probeer 1 te schrijven\n      bne  t1, zero, opnieuw # iemand was eerst\n      # ... hier heb je de lock ...\n      sw   zero, 0(a0)      # geef de lock vrij')}
-      <p>Houd het aantal instructies tussen lr en sc klein. Anders mislukt de sc te vaak. De <a href="#sim-riscv">simulator</a> op deze site ondersteunt lr en sc niet.</p>`);
-    check(root, 'Twee processoren voeren lr.w uit op dezelfde vrije lock. Processor A doet eerst zijn sc.w. Wat gebeurt er bij B?', [['Ook B krijgt de lock', ''], ['De sc.w van B mislukt en B probeert opnieuw', ''], ['Beide sc.w mislukken', '']], 1, 'A schreef naar het adres, dus de reservatie van B is ongeldig.');
+    tekst(root, `<h2>Drie misverstanden</h2>
+      <h3>“Krachtigere instructies zijn sneller”</h3>
+      <p>x86 heeft één instructie die een heel blok geheugen kopieert. Toch is een lus met gewone loads en stores ongeveer <b>1,5 keer sneller</b>, en met grotere registers zelfs 2 keer. Eén instructie zegt niets over de tijd die ze kost. Je kent dat uit module 1: ook CPI en kloktijd tellen mee.</p>
+      <h3>“Assembly schrijven geeft het snelste programma”</h3>
+      <p>Compilers zijn heel goed geworden. Om het beter te doen moet je veel weten over de processor en zijn geheugen. Bovendien kost assembly meer tijd om te schrijven en te verbeteren, en werkt het maar op één ISA. Je leert hier assembly om te <b>begrijpen</b> wat een computer doet.</p>
+      <h3>“Een succesvolle ISA verandert niet”</h3>
+      <p>Oude programma’s moeten blijven werken, dus er mag niets verdwijnen. Maar er komt wel steeds bij. x86 kreeg over 40 jaar gemiddeld meer dan <b>één nieuwe instructie per maand</b>.</p>
+      <h2>Twee valkuilen</h2>
+      ${kader('Words liggen 4 bytes uit elkaar', '<p>Een pointer naar words verhoog je met 4, niet met 1.</p>', 'let')}
+      ${kader('Een pointer naar iets dat weg is', '<p>Geef nooit het adres van een lokale array terug uit een functie. Die array stond op de stack. Na de return wordt die plaats opnieuw gebruikt, en wijst je pointer naar iets anders.</p>', 'let')}
+      <h2>De drie principes, nu met voorbeelden</h2>
+      <p>De ontwerpers van een ISA zoeken een evenwicht tussen het aantal instructies, het aantal klokcycli per instructie, en de snelheid van de klok. Deze principes kwam je onderweg tegen:</p>
+      ${tabel(['Principe', 'Waar zag je het?'], [['<b>Simplicity favors regularity</b>', 'alle instructies zijn 32 bits, rekenen gebeurt altijd met registers, en de registervelden staan op vaste plaatsen'], ['<b>Smaller is faster</b>', '32 registers, en niet veel meer'], ['<b>Good design demands good compromises</b>', 'even lange instructies, maar wel een paar verschillende formaten']])}
+      <p>Ook een idee uit module 1 komt terug: <b>make the common case fast</b>. Constanten zijn meestal klein, dus passen ze in de instructie. Sprongen zijn meestal kort, dus volstaat een kleine afstand.</p>
+      <h2>Van programmeertaal naar soort instructie</h2>
+      ${tabel(['In je programma', 'In RISC-V'], [['een toekenning zoals <code>x = a + b</code>', 'rekeninstructies'], ['arrays en andere datastructuren', 'loads en stores'], ['<code>if</code>, <code>while</code> en <code>for</code>', 'conditional branches'], ['een functie oproepen of terugkeren, en <code>switch</code>', '<code>jal</code> en <code>jalr</code>']])}
+      <p>Niet alle instructies komen even vaak voor. Een klein aantal doet het meeste werk. Voor de performance van een processor tellen die dus het meest.</p>`);
+    sorteer(root, 'Welk principe zit hierachter?', ['Regularity', 'Smaller is faster', 'Compromises', 'Common case fast'], [
+      ['Een rekeninstructie heeft altijd precies drie operanden', 0, 'Een vast aantal houdt de hardware eenvoudig.'],
+      ['Er zijn 32 registers en geen 1000', 1, 'In een grote groep reizen signalen verder, en een nummer kost meer bits.'],
+      ['Er zijn verschillende instruction formats, zodat er plaats is voor een constante', 2, 'Eén formaat zou regelmatiger zijn, maar dan past de constante niet.'],
+      ['addi bestaat, zodat je een kleine constante niet uit het geheugen moet halen', 3, 'Constanten komen heel vaak voor.'],
+      ['rs1 staat in elk formaat op dezelfde plaats', 0, 'Regelmaat: de hardware kan het register meteen lezen.'],
+    ], 'Kies een principe.');
+    kern(root, ['Krachtigere instructies zijn <b>niet vanzelf sneller</b>, en assembly is dat ook niet.', 'Een ISA groeit, want oude programma’s moeten blijven werken.', 'Drie principes: <b>simplicity favors regularity, smaller is faster, good design demands good compromises</b>.']);
   },
 });
