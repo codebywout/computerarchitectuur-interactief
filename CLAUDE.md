@@ -13,3 +13,4 @@
 - Kleuren komen uit de variabelen in `src/ontwerp.css`, zodat licht en donker kloppen.
 - Draai na elke wijziging `node build.js` en `node test/paginas.js`, en bekijk gewijzigde figuren op 1280 en 390 pixels.
 - De repository is openbaar: zet er geen slides, pdf’s, video’s, sleutels of persoonlijke gegevens in.
+- Afdrukken moet blijven werken: `src/print.css` geldt enkel op papier, en `build.js` beperkt regels voor kleine schermen tot het scherm.

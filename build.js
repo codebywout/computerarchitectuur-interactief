@@ -21,7 +21,9 @@ function moduleScript(dir) {
 const js = [...GEDEELD.map(f => read(`${f}.js`)), ...MODULES.filter(d => fs.existsSync(path.join(SRC, d)) && fs.readdirSync(path.join(SRC, d)).length).map(moduleScript), 'App.init();'].join('\n\n');
 if (js.includes('</script')) throw new Error('Een bronbestand bevat "</script": dat breekt de pagina.');
 
-const html = read('shell.html').replace('/*STYLES*/', () => read('ontwerp.css') + read('styles.css') + read('vak.css')).replace('/*SCRIPTS*/', () => js);
+/* Afdrukken gebruikt altijd de brede indeling: regels voor kleine schermen gelden dus enkel op een scherm */
+const css = ['ontwerp', 'styles', 'vak'].map(f => read(`${f}.css`)).join('').replace(/@media\s*\((max-width|max-height|pointer)/g, '@media screen and ($1').replace(/(@media[^{]*),\s*\(max-/g, '$1,screen and (max-') + read('print.css');
+const html = read('shell.html').replace('/*STYLES*/', () => css).replace('/*SCRIPTS*/', () => js);
 
 fs.mkdirSync(path.join(__dirname, 'dist'), { recursive: true });
 fs.writeFileSync(path.join(__dirname, 'dist', 'index.html'), html);

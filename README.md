@@ -57,3 +57,5 @@ De test gebruikt Chrome. De site zelf heeft geen afhankelijkheden.
 Zet `deel(module, id, titel, { lead, bron, bouw(root) { … } })` in een bestand in `src/mN/`. De nummering volgt vanzelf uit de volgorde. De pagina krijgt het adres `#mN-id`.
 
 Welke delen je als klaar markeert, blijft in je eigen browser (`localStorage`). Er wordt niets doorgestuurd.
+
+Afdrukken (Ctrl+P) toont de hele pagina in de brede indeling, zonder menu en zoekveld. De regels staan in `src/print.css`.
