@@ -1,43 +1,45 @@
 /* Module 5 · single-cycle processor */
 deel(5, 'onderdelen', 'De onderdelen', {
-  lead: 'We bouwen een kleine RISC-V-processor die <b>elke klokcyclus één instructie</b> uitvoert.',
-  bron: 'Slides 5 · boek §4.1–4.3',
+  lead: 'Een processor is een <b>synchroon digitaal circuit</b> dat machine code uitvoert. We bouwen er een die elke klokcyclus precies één instructie afwerkt.',
+  bron: 'Slides 5 · les 5.1 · boek §4.1–4.4',
   bouw(root) {
-    tekst(root, `<h2>Vereenvoudigingen</h2>
-      <ul><li>Hij kent enkel <code>lw</code>, <code>sw</code>, <code>add</code>, <code>sub</code>, <code>and</code>, <code>or</code> en <code>beq</code>.</li><li>Er zijn twee aparte geheugens: één voor instructies en één voor data.</li><li>Elke instructie duurt precies één cyclus.</li></ul>
-      <h2>Wat heeft een instructie nodig?</h2>
-      <p>Elke instructie begint hetzelfde: haal ze op met de PC en lees een of twee registers. Daarna gebruiken ze bijna allemaal de ALU: rekeninstructies voor het resultaat, <code>lw</code> en <code>sw</code> voor het adres, en <code>beq</code> om te vergelijken.</p>
-      ${kader('Datapath en control', '<p>Het <b>datapath</b> bestaat uit de onderdelen die data bewaren of verwerken, en de verbindingen ertussen. De <b>control</b> stuurt het datapath: ze stelt voor elke instructie de muxen, de ALU en de schrijfsignalen in.</p>')}
-      ${tabel(['Onderdeel', 'Soort', 'Wat het doet'], [
-        ['<b>PC</b>', 'register', 'bewaart het adres van de huidige instructie; krijgt op elke flank een nieuwe waarde'],
-        ['<b>Instruction memory</b>', 'gedraagt zich combinational', 'geeft het word op adres PC'],
-        ['<b>Adders</b>', 'combinational', 'een voor PC + 4, een voor het doel van een branch'],
-        ['<b>Register file</b>', 'lezen combinational, schrijven op de flank', 'leest twee registers en schrijft er één als RegWrite = 1'],
-        ['<b>ALU</b>', 'combinational', 'berekent; isZero is 1 als het resultaat 0 is'],
-        ['<b>Data memory</b>', 'lezen combinational, schrijven op de flank', 'leest op een adres, en schrijft als MemWrite = 1'],
-        ['<b>Imm Gen</b>', 'combinational', 'haalt de immediate uit de instructie en doet sign extension']])}
-      <h2>In SystemVerilog</h2>
-      ${naast('module PC(input logic clk, rst,\n  input  logic [31:0] inPC,\n  output logic [31:0] outPC);\n  always_ff @(posedge clk)\n    if (rst) outPC <= 0;\n    else     outPC <= inPC;\nendmodule', "module Alu(...);\n  always_comb\n    case (aluControl)\n      4'b0000: aluOut = op1 & op2;\n      4'b0001: aluOut = op1 | op2;\n      4'b0010: aluOut = op1 + op2;\n      4'b0110: aluOut = op1 - op2;\n      default: aluOut = 32'b0;\n    endcase\n  assign isZero = aluOut == 0;\nendmodule", 'Program Counter', 'ALU')}
-      <p>In het instruction memory staat <code>ROM[a &gt;&gt; 2]</code>. Een adres telt bytes, de tabel telt words van 4 bytes. Delen door 4 is 2 plaatsen naar rechts schuiven.</p>
-      <p>De register file geeft 0 terug als je x0 leest, wat er ook in werd geschreven.</p>
-      <h2>De Imm Gen</h2>
-      <p>De immediate zit bij elk formaat op een andere plaats. De Imm Gen kiest op basis van de opcode. Bij een S-type plakt hij bit 31–25 en bit 11–7 aan elkaar. Bij een B-type voegt hij achteraan een 0 toe. Het teken staat altijd in bit 31, dus sign extension kan meteen.</p>`);
-    check(root, 'Waarom moeten instructies en data hier in aparte geheugens zitten?', [['Instructies zijn groter dan data', ''], ['Een lw leest in dezelfde cyclus een instructie én data', ''], ['Anders kan je geen branches uitvoeren', '']], 1, 'Een geheugen met één leespoort kan maar één adres per cyclus lezen.');
+    tekst(root, `<p>Neem de instructie <code>add x3, x7, x11</code>. Ze staat als 32 bits in het geheugen. Om ze uit te voeren moet er iets die bits ophalen, x7 en x11 lezen, de twee waarden optellen en de som in x3 zetten. Met de bouwstenen van module 4 kan je dat al. Wat nog ontbreekt, is ze op de juiste manier aan elkaar hangen. Daarmee is de toren van lagen uit module 1 compleet: van C naar machine code, en van machine code naar een circuit van transistoren.</p>
+      <p>Om het overzichtelijk te houden kent onze processor maar zeven instructies: <code>lw</code> en <code>sw</code>, <code>add</code>, <code>sub</code>, <code>and</code> en <code>or</code>, en <code>beq</code>. Van elke soort is er minstens één, en de andere lijken er sterk op. Instructies en data krijgen elk een eigen geheugen. En elke instructie duurt exact één klokcyclus, wat het circuit eenvoudig maar traag maakt.</p>
+      <h2>Waar zit de toestand?</h2>
+      <p>Toen je in assembly programmeerde, bestond de toestand van je programma uit de registers, de program counter en het geheugen. In het circuit komen die drie terug als onderdelen die iets onthouden: de <b>register file</b>, de <b>PC</b> en het <b>data memory</b>. Al de rest is combinational logic. Eén instructie uitvoeren komt dus altijd op hetzelfde neer: de oude toestand lezen, daar iets mee uitrekenen, en op de volgende klokflank de nieuwe toestand wegschrijven. Al die onderdelen en de verbindingen ertussen heten samen het <b>datapath</b>.</p>
+      <p>Hieronder staan de onderdelen één voor één in SystemVerilog. Elk is klein, en de bedoeling is dat je elke regel begrijpt. De PC is gewoon een register van 32 bits met een reset, zodat de computer op adres 0 begint:</p>
+      ${code('module PC(\n  input  logic clk, rst,\n  input  logic [31:0] inPC,\n  output logic [31:0] outPC\n);\n  always_ff @(posedge clk)\n    if (rst) outPC <= 0;\n    else     outPC <= inPC;\nendmodule')}
+      <p>Het <b>instruction memory</b> wordt enkel gelezen. Bij hetzelfde adres geeft het dus altijd dezelfde instructie, en daarom gedraagt het zich als combinational logic. Een <b>adder</b> telt twee getallen op, en daar zijn er twee van: een voor PC + 4 en een voor het doel van een branch.</p>
+      ${naast('module IMemory(\n  input  logic [31:0] a,\n  output logic [31:0] rd\n);\n  logic [31:0] ROM[0:31];\n  assign rd = ROM[a >> 2];\nendmodule', 'module Adder(\n  input  logic [31:0] a, b,\n  output logic [31:0] y\n);\n  assign y = a + b;\nendmodule', 'Instruction memory', 'Adder')}
+      <p>Het geheugen telt hier 32 words, genoeg voor onze voorbeelden. Een RISC-V-adres telt bytes en de tabel telt words van 4 bytes, dus deelt <code>a &gt;&gt; 2</code> het adres door 4: adres 8 is element 2.</p>
+      <h2>De register file</h2>
+      <p>De register file heeft drie nummers van 5 bits als ingang. <code>ra1</code> en <code>ra2</code> kiezen de twee registers die je leest, en die waarden verschijnen meteen op <code>rd1</code> en <code>rd2</code>. <code>wa3</code> kiest het register dat op de klokflank de waarde <code>wd3</code> krijgt. Omdat niet elke instructie een register schrijft, gebeurt dat enkel als het signaal <code>RegWrite</code> 1 is.</p>
+      ${code("module RegisterFile(\n  input  logic clk, rst, RegWrite,\n  input  logic [4:0] ra1, ra2, wa3,\n  input  logic [31:0] wd3,\n  output logic [31:0] rd1, rd2\n);\n  logic [31:0] rf[31:0];\n  always_ff @(posedge clk)\n    if (rst)\n      for (int v = 0; v < 32; v++) rf[v] <= 0;\n    else if (RegWrite) rf[wa3] <= wd3;\n  assign rd1 = (ra1 != 5'b0) ? rf[ra1] : 32'b0;\n  assign rd2 = (ra2 != 5'b0) ? rf[ra2] : 32'b0;\nendmodule")}
+      <p>De laatste twee regels zorgen dat x0 altijd 0 is, wat er ook in geschreven werd.</p>
+      <h2>ALU en data memory</h2>
+      <p>De <b>ALU</b> kiest met <code>aluControl</code> een van vier bewerkingen, met dezelfde codes als de ALU uit module 4. Daarnaast meldt <code>isZero</code> of het resultaat 0 is, want zo test <code>beq</code> straks of twee registers gelijk zijn. Het data memory lijkt op de register file, maar heeft één adres voor lezen en schrijven, en wordt bij een reset niet gewist.</p>
+      ${naast("module Alu(\n  input  logic [3:0] aluControl,\n  input  logic [31:0] op1, op2,\n  output logic [31:0] aluOut,\n  output logic isZero\n);\n  always_comb\n    case (aluControl)\n      4'b0000: aluOut = op1 & op2;\n      4'b0001: aluOut = op1 | op2;\n      4'b0010: aluOut = op1 + op2;\n      4'b0110: aluOut = op1 - op2;\n      default: aluOut = 32'b0;\n    endcase\n  assign isZero = aluOut == 0;\nendmodule", 'module DataMemory(\n  input  logic clk, MemWrite,\n  input  logic [31:0] a, wd,\n  output logic [31:0] rd\n);\n  logic [31:0] RAM[0:255];\n  always_ff @(posedge clk)\n    if (MemWrite) RAM[a >> 2] <= wd;\n  assign rd = RAM[a >> 2];\nendmodule', 'ALU', 'Data memory')}
+      <h2>De immediate eruit halen</h2>
+      <p>Welke registers een instructie gebruikt, lees je rechtstreeks af: rs1, rs2 en rd staan altijd op dezelfde bits. Voor de immediate ligt dat moeilijker, want die zit bij elk formaat op een andere plaats en is korter dan 32 bits. Daarvoor dient de <b>Imm Gen</b>. Ze kijkt naar de opcode, zet de juiste bits bij elkaar en herhaalt de linkse bit <code>i[31]</code> tot er 32 zijn (sign extension).</p>
+      ${code("module ImmGen(\n  input  logic [31:0] i,\n  output logic [31:0] imm\n);\n  logic [31:0] I_imm, S_imm, SB_imm;\n  assign I_imm  = {{21{i[31]}}, i[30:20]};\n  assign S_imm  = {{21{i[31]}}, i[30:25], i[11:7]};\n  assign SB_imm = {{20{i[31]}}, i[7], i[30:25], i[11:8], 1'b0};\n  always_comb\n    case (i[6:0])\n      7'b0000011: imm = I_imm;   // lw\n      7'b0100011: imm = S_imm;   // sw\n      7'b1100011: imm = SB_imm;  // beq\n      default:    imm = 0;\n    endcase\nendmodule")}
+      <p>Bij een branch plakt de Imm Gen er ook meteen de 0 achter die niet in de instructie staat. De vreemde volgorde van de bits in dat formaat is bewust gekozen: daardoor komen de meeste bits van de immediate in elk formaat van dezelfde plaats, en zijn er minder muxen nodig.</p>`);
+    check(root, 'Waarom moeten instructies en data hier in aparte geheugens zitten?', [['Instructies zijn groter dan data', 'Beide zijn words van 32 bits.'], ['Een lw leest in dezelfde cyclus een instructie én data', ''], ['Anders kan je geen branches uitvoeren', 'Een branch gebruikt het data memory niet.']], 1, 'Een geheugen met één leespoort kan per cyclus maar één adres lezen.');
   },
 });
 
 deel(5, 'datapath', 'Het datapath in werking', {
-  lead: 'Elke soort instructie gebruikt een ander <b>deel</b> van dezelfde schakeling.',
-  bron: 'Slides 5 · boek §4.3–4.4',
+  lead: 'Elke soort instructie laat de gegevens langs een andere <b>weg</b> door dezelfde schakeling stromen.',
+  bron: 'Slides 5 · les 5.1 · boek §4.3–4.4',
   bouw(root) {
     const V = {
-      R: { t: 'add x9, x20, x21', uit: 'x20 = 10 en x21 = 3', w: { pc4: 44, rs1: 'x20', rs2: 'x21', rd: 'x9', a: 10, b: 3, alu2: 3, alu: 13, wb: 13, npc: 44 }, s: ['<b>Fetch.</b> De PC is 40. Het instruction memory geeft de instructie. Een adder berekent ondertussen PC + 4 = 44.', '<b>Registers lezen.</b> De velden rs1 en rs2 kiezen x20 en x21. Hun waarden zijn 10 en 3.', '<b>ALU.</b> ALUSrc = 0, dus de tweede operand komt uit een register. 10 + 3 = 13.', '<b>Schrijven.</b> memToReg = 0, dus het ALU-resultaat gaat naar x9. Op de volgende flank wordt x9 = 13 en PC = 44.'] },
+      R: { t: 'add x9, x20, x21', uit: 'x20 = 10 en x21 = 3', w: { pc4: 44, rs1: 'x20', rs2: 'x21', rd: 'x9', a: 10, b: 3, alu2: 3, alu: 13, wb: 13, npc: 44 }, s: ['<b>Fetch.</b> De PC is 40. Het instruction memory geeft de instructie op dat adres, en een adder berekent ondertussen 44.', '<b>Registers lezen.</b> De velden rs1 en rs2 kiezen x20 en x21. Hun waarden zijn 10 en 3.', '<b>ALU.</b> ALUSrc = 0, dus de tweede operand komt uit een register. 10 + 3 = 13.', '<b>Schrijven.</b> memToReg = 0, dus het resultaat van de ALU gaat naar x9. Op de volgende flank wordt x9 = 13 en PC = 44.'] },
       lw: { t: 'lw x9, 8(x20)', uit: 'x20 = 100 en op adres 108 staat 42', w: { pc4: 44, rs1: 'x20', rd: 'x9', a: 100, imm: 8, alu2: 8, alu: 108, mem: 42, wb: 42, npc: 44 }, s: ['<b>Fetch.</b> Haal de instructie op adres 40 op en bereken PC + 4.', '<b>Decode.</b> Lees x20 = 100. De Imm Gen haalt 8 uit de instructie.', '<b>ALU.</b> ALUSrc = 1, dus de tweede operand is de immediate. Het adres is 100 + 8 = 108.', '<b>Geheugen.</b> Het data memory geeft de waarde op adres 108: 42.', '<b>Schrijven.</b> memToReg = 1, dus de waarde uit het geheugen gaat naar x9.'] },
       sw: { t: 'sw x9, 8(x20)', uit: 'x20 = 100 en x9 = 7', w: { pc4: 44, rs1: 'x20', rs2: 'x9', a: 100, b: 7, wd: 7, imm: 8, alu2: 8, alu: 108, npc: 44 }, s: ['<b>Fetch.</b> Haal de instructie op adres 40 op en bereken PC + 4.', '<b>Decode.</b> Lees x20 = 100 en x9 = 7. De Imm Gen geeft 8.', '<b>ALU.</b> ALUSrc = 1. Het adres is 100 + 8 = 108.', '<b>Geheugen.</b> MemWrite = 1, dus op de flank komt 7 op adres 108. RegWrite = 0: er wordt geen register geschreven.'] },
       beq: { t: 'beq x20, x21, 16', uit: 'x20 = 7 en x21 = 7', w: { rs1: 'x20', rs2: 'x21', a: 7, b: 7, alu2: 7, imm: 16, npc: 56 }, s: ['<b>Fetch.</b> Haal de instructie op adres 40 op.', '<b>Decode.</b> Lees x20 = 7 en x21 = 7. De Imm Gen geeft de afstand 16.', '<b>ALU.</b> De ALU berekent 7 − 7 = 0, dus isZero = 1. De tweede adder berekent het doel: 40 + 16 = 56.', '<b>Kiezen.</b> Branch = 1 en isZero = 1, dus PCSrc = 1. De PC wordt 56. Er wordt niets geschreven.'] },
     };
     const FASE = { R: [['pc', 'instr', 'pcadd', 'vier', 'pc4', 'op'], ['rs1', 'rs2', 'rd', 'a', 'b', 'funct'], ['alu2', 'alu'], ['aluwb', 'wb', 'npc']], lw: [['pc', 'instr', 'pcadd', 'vier', 'pc4', 'op'], ['rs1', 'rd', 'inimm', 'a', 'imm', 'funct'], ['alu2', 'alu'], ['mem'], ['wb', 'npc']], sw: [['pc', 'instr', 'pcadd', 'vier', 'pc4', 'op'], ['rs1', 'rs2', 'inimm', 'a', 'b', 'imm', 'funct'], ['alu2', 'alu'], ['wd', 'bmem', 'npc']], beq: [['pc', 'instr', 'op'], ['rs1', 'rs2', 'inimm', 'a', 'b', 'imm', 'funct'], ['alu2', 'nul', 'pcbr', 'immbr', 'br'], ['sel', 'npc']] };
-    tekst(root, '<p>Kies een instructie en volg ze door het datapath. Elke stap toont wat erbij komt. In werkelijkheid gebeurt alles binnen één cyclus: de signalen lopen vanzelf door de combinational logic.</p>');
+    tekst(root, `<p>Volg <code>add x9, x20, x21</code>. De PC gaat naar het instruction memory, en de instructie komt eruit. Haar velden rs1 en rs2 wijzen twee registers aan, de ALU telt de waarden op, en de som gaat terug naar de register file, naar het register uit het veld rd. Ondertussen telt een adder 4 bij de PC op. Op de klokflank worden x9 en de PC samen aangepast.</p>
+      <p>Een <code>lw</code> gebruikt dezelfde onderdelen anders: de ALU telt een register op bij de immediate, en wat in x9 komt, komt uit het data memory. Waar twee bronnen kunnen aankomen, staat daarom een <b>mux</b>. Er zijn er drie: de tweede ingang van de ALU (register of immediate), de waarde die naar rd gaat (ALU of geheugen) en de nieuwe PC (PC + 4 of het doel van de branch). Kies een instructie en volg ze stap voor stap. In het echte circuit gebeurt dit allemaal binnen één cyclus, want de signalen lopen vanzelf door de logica.</p>`);
     const d = demo(root, 'Volg een instructie'), k = add(d, '<div style="margin-bottom:12px"></div>'), houder = add(d, '<div></div>'); let stop;
     keuze(k, 'Instructie', Object.entries(V).map(([s, o]) => [s, o.t]), 'R', s => {
       stop?.(); houder.innerHTML = ''; const o = V[s], balk = add(houder, '<div></div>'), z = add(houder, '<div class="toestand" style="margin-top:12px"><div class="bericht" aria-live="polite"></div><div data-f></div></div>');
@@ -47,40 +49,70 @@ deel(5, 'datapath', 'Het datapath in werking', {
         $('[data-f]', z).innerHTML = Datapath.teken({ aan: new Set(FASE[s].slice(0, i + 1).flat()), w: o.w, ctl: i ? ctl : {}, aria: `Datapath tijdens ${o.t}` });
       }, 4500);
     });
-    tekst(root, `<p>De twee grote muxen rechts en in het midden beslissen dus veel. De ALUSrc-mux kiest tussen register en immediate. De memToReg-mux kiest tussen ALU en geheugen.</p>
-      <h2>Alles rekent altijd</h2><p>Ook onderdelen die een instructie niet nodig heeft, berekenen iets. Bij een <code>add</code> berekent de tweede adder toch een doeladres. Dat is niet erg: een mux negeert het. Enkel de <b>schrijfsignalen</b> RegWrite en MemWrite moeten juist staan, want schrijven kan je niet ongedaan maken.</p>`);
+    tekst(root, `<p>Ook onderdelen die een instructie niet nodig heeft, rekenen gewoon mee. Bij een <code>add</code> berekent de tweede adder toch een doeladres, en een <code>lw</code> leest toch een tweede register. Dat kost geen tijd, omdat alles tegelijk gebeurt, want een mux negeert het resultaat. Enkel de <b>schrijfsignalen</b> <code>RegWrite</code> en <code>MemWrite</code> moeten altijd juist staan: wat eenmaal geschreven is, is weg. Wie die signalen en de muxen instelt, is het onderwerp van het volgende deel.</p>`);
     quiz(root, 'Even controleren', [
       { v: 'Wat doet de ALU bij een sw?', juist: 1, uitleg: 'Adres = register + immediate.', opties: [['Niets'], ['Het adres berekenen'], ['De te bewaren waarde berekenen', 'Die komt rechtstreeks uit de register file.']] },
-      { v: 'Waarom vermenigvuldigt niemand de offset van beq met 2 in dit datapath?', juist: 0, uitleg: 'In de cursus plakt de Imm Gen de 0 er al achter.', opties: [['De Imm Gen voegt bit 0 al toe'], ['De offset telt words'], ['De ALU doet het']] },
+      { v: 'Waarom vermenigvuldigt niemand de offset van beq met 2 in dit datapath?', juist: 0, uitleg: 'De Imm Gen plakt de 0 er al achter.', opties: [['De Imm Gen voegt bit 0 al toe'], ['De offset telt words'], ['De ALU doet het']] },
     ]);
     return () => stop?.();
   },
 });
 
 deel(5, 'control', 'Control', {
-  lead: 'De control leest de <b>opcode</b> en stelt daarmee het hele datapath in.',
-  bron: 'Slides 5 · boek §4.4',
+  lead: 'De <b>control</b> kijkt naar de instructie en stelt daarmee het hele datapath in.',
+  bron: 'Slides 5 · les 5.1 · boek §4.4',
   bouw(root) {
-    const C = Datapath.CTL, r = (n, o, k) => [`<b>${n}</b>`, `<code>${o}</code>`, `<code>${C[k].ALUOp}</code>`, C[k].RegWrite, C[k].ALUSrc, ['R', 'lw'].includes(k) ? C[k].memToReg : `${C[k].memToReg} (–)`, C[k].Branch, C[k].MemWrite];
-    tekst(root, `<h2>De stuursignalen</h2>
-      ${tabel(['Signaal', 'Als het 0 is', 'Als het 1 is'], [['<b>RegWrite</b>', 'geen register schrijven', 'schrijf rd'], ['<b>ALUSrc</b>', 'tweede operand uit een register', 'tweede operand is de immediate'], ['<b>MemWrite</b>', 'niets bewaren', 'schrijf in het data memory'], ['<b>memToReg</b>', 'ALU-resultaat naar rd', 'waarde uit het geheugen naar rd'], ['<b>Branch</b>', 'geen branch', 'wel een branch'], ['<b>PCSrc</b>', 'PC wordt PC + 4', 'PC wordt het doel van de branch']])}
-      <p>PCSrc komt niet rechtstreeks van de control. Het is <code>Branch &amp; isZero</code>: spring enkel als het een branch is én de registers gelijk zijn.</p>
-      <h2>Per soort instructie</h2>
+    const C = Datapath.CTL, r = (n, o, k) => [`<b>${n}</b>`, `<code>${o}</code>`, `<code>${C[k].ALUOp}</code>`, C[k].RegWrite, C[k].ALUSrc, C[k].memToReg, C[k].Branch, C[k].MemWrite];
+    tekst(root, `<p>Het datapath kan alles, maar weet uit zichzelf niet wat het moet doen. Bij <code>add</code> moet de tweede operand uit een register komen, bij <code>lw</code> uit de immediate. Een <code>sw</code> moet het geheugen schrijven en zeker geen register. Die keuzes zijn een handvol bits die je enkel uit de instructie zelf kan afleiden. De control is dus een stuk combinational logic met de instructie als ingang en die bits als uitgang.</p>
+      ${tabel(['Signaal', 'Als het 0 is', 'Als het 1 is'], [['<b>RegWrite</b>', 'geen register schrijven', 'schrijf rd'], ['<b>ALUSrc</b>', 'tweede operand uit een register', 'tweede operand is de immediate'], ['<b>memToReg</b>', 'resultaat van de ALU naar rd', 'waarde uit het geheugen naar rd'], ['<b>MemWrite</b>', 'niets bewaren', 'schrijf in het data memory'], ['<b>Branch</b>', 'geen branch', 'wel een branch']])}
+      <p>Welke nieuwe PC gekozen wordt, hangt niet alleen van de instructie af. Een <code>beq</code> springt enkel als de registers gelijk zijn, dus geldt <code>PCSrc = Branch &amp; isZero</code>.</p>
+      <h2>De ALU apart</h2>
+      <p>De ALU wordt voor drie heel verschillende dingen gebruikt: een adres berekenen (<code>lw</code>, <code>sw</code>: optellen), gelijkheid testen (<code>beq</code>: aftrekken) en de eigenlijke bewerking van een R-type instructie. Welke van de drie het is, zie je aan de opcode. Welke bewerking een R-type vraagt niet, want <code>add</code>, <code>sub</code>, <code>and</code> en <code>or</code> hebben dezelfde opcode. Daarom splitst men de control in twee. De hoofdcontrol kijkt enkel naar de opcode en geeft een grove code van 2 bits, <b>ALUOp</b>. Een kleine <b>ALU control</b> combineert die met vier bits uit de instructie: bit 30 (uit funct7) en funct3.</p>
+      ${tabel(['ALUOp', 'Instructie', 'bit 30', 'funct3', 'ALU doet', 'aluControl'], [['00', 'lw of sw', 'X', 'XXX', 'optellen', '0010'], ['01', 'beq', 'X', 'XXX', 'aftrekken', '0110'], ['10', 'add', 0, '000', 'optellen', '0010'], ['10', 'sub', 1, '000', 'aftrekken', '0110'], ['10', 'and', 0, '111', 'AND', '0000'], ['10', 'or', 0, '110', 'OR', '0001']])}
+      <p>De X betekent don’t care: bij een adres of een vergelijking maken die bits niet uit. In SystemVerilog wordt de tabel een <code>casez</code>, waarin <code>?</code> hetzelfde zegt:</p>
+      ${code("module AluControl(\n  input  logic [3:0] in,     // bits 30, 14, 13, 12\n  input  logic [1:0] ALUOp,\n  output logic [3:0] aluControl\n);\n  always_comb\n    casez ({ALUOp, in})\n      6'b00????: aluControl = 4'b0010;\n      6'b01????: aluControl = 4'b0110;\n      6'b100000: aluControl = 4'b0010;\n      6'b101000: aluControl = 4'b0110;\n      6'b100111: aluControl = 4'b0000;\n      6'b100110: aluControl = 4'b0001;\n      default:   aluControl = 4'b1111;\n    endcase\nendmodule")}
+      <h2>De hoofdcontrol</h2>
+      <p>Wat overblijft, is per soort instructie een rij in te vullen. Er is niets moeilijks aan, zolang je weet wat de instructie doet en wat elk signaal betekent:</p>
       ${tabel(['', 'Opcode', 'ALUOp', 'RegWrite', 'ALUSrc', 'memToReg', 'Branch', 'MemWrite'], [r('R-type', '0110011', 'R'), r('lw', '0000011', 'lw'), r('sw', '0100011', 'sw'), r('beq', '1100011', 'beq')])}
-      <p>Een streepje betekent dat de waarde niet uitmaakt: er wordt toch geen register geschreven.</p>
-      <h2>De ALU in twee stappen</h2>
-      <p>De opcode alleen volstaat niet voor de ALU, want add, sub, and en or hebben dezelfde. Daarom werkt men in twee niveaus. De control geeft een grove code van 2 bits, <b>ALUOp</b>. De <b>ALU control</b> combineert die met funct3 en bit 30 (uit funct7):</p>
-      ${tabel(['ALUOp', 'Betekenis', 'bit 30', 'funct3', 'ALU doet', 'aluControl'], [['00', 'lw of sw', '–', '–', 'optellen', '0010'], ['01', 'beq', '–', '–', 'aftrekken', '0110'], ['10', 'R-type: add', 0, '000', 'optellen', '0010'], ['10', 'R-type: sub', 1, '000', 'aftrekken', '0110'], ['10', 'R-type: and', 0, '111', 'AND', '0000'], ['10', 'R-type: or', 0, '110', 'OR', '0001']])}`);
+      <p>Bij <code>sw</code> en <code>beq</code> maakt memToReg niet uit, want er wordt geen register geschreven. In de code is het een <code>case</code> over de opcode, waarvan hier de eerste twee gevallen staan. De <code>default</code> zet alles op 0. Voer je dus een instructie uit die de processor niet kent, dan schrijft hij niets en gaat hij gewoon naar PC + 4.</p>
+      ${code("always_comb\n  case (opcode)\n    7'b0110011: begin  // R-type\n      ALUOp = 2'b10; RegWrite = 1; ALUSrc = 0;\n      memToReg = 0;  Branch = 0;   MemWrite = 0; end\n    7'b0000011: begin  // lw\n      ALUOp = 2'b00; RegWrite = 1; ALUSrc = 1;\n      memToReg = 1;  Branch = 0;   MemWrite = 0; end\n    // sw en beq op dezelfde manier\n    default: begin\n      ALUOp = 2'b00; RegWrite = 0; ALUSrc = 0;\n      memToReg = 0;  Branch = 0;   MemWrite = 0; end\n  endcase")}
+      <p>Het boek tekent nog een signaal <code>MemRead</code>. Ons data memory leest combinational en altijd, dus is het hier niet nodig.</p>
+      <h2>Alles samen</h2>
+      <p>De processor zelf bevat bijna geen nieuwe logica meer. Ze plaatst de modules, verbindt hun draden en beschrijft de muxen. Eén regel is eigen aan deze cursus: <code>add x0, x0, x0</code>, die niets doet, geldt als teken om te stoppen.</p>
+      ${code("assign done  = instruction == 32'h00000033;  // add x0, x0, x0\nassign PCSrc = Branch & isZero;\nassign newPC = PCSrc ? branchPC : normalPC;\nassign wd3   = memToReg ? memOut : ALUout;\nassign alu2  = ALUSrc ? imm : rd2;\nassign ra1   = instruction[19:15];\nassign ra2   = instruction[24:20];\nassign wa3   = instruction[11:7];\n\nPC           PC(clk, rst, newPC, outPC);\nAdder        Add4(4, outPC, normalPC);\nAdder        PCAdd(imm, outPC, branchPC);\nIMemory      IMemory(outPC, instruction);\nRegisterFile Registers(clk, rst, RegWrite, ra1, ra2, wa3, wd3, rd1, rd2);\nAluControl   AluControl({instruction[30], instruction[14:12]}, ALUOp, aluCntrl);\nAlu          Alu(aluCntrl, rd1, alu2, ALUout, isZero);\nControl      Control(instruction[6:0], ALUOp, RegWrite, ALUSrc,\n                     memToReg, Branch, MemWrite);\nImmGen       ImmGen(instruction, imm);\nDataMemory   DataMemory(clk, MemWrite, ALUout, rd2, memOut);")}
+      <p>Nu zie je waarom rs1, rs2 en rd in elk formaat op dezelfde bits staan. De processor kan de registers al lezen zonder te weten over welke instructie het gaat.</p>`);
     const q = [['ALUSrc', 'lw x5, 0(x6)', 'lw'], ['RegWrite', 'sw x5, 0(x6)', 'sw'], ['memToReg', 'and x5, x6, x7', 'R'], ['MemWrite', 'beq x5, x6, L', 'beq'], ['ALUSrc', 'beq x5, x6, L', 'beq']];
     quiz(root, 'Stel het signaal in', q.map(([s, t, k]) => ({ v: `${s} bij ${t}?`, juist: C[k][s], uitleg: { ALUSrclw: 'Het adres is register + immediate.', RegWritesw: 'Een store schrijft geen register.', memToRegR: 'Het resultaat komt van de ALU.', MemWritebeq: 'Een branch schrijft niets.', ALUSrcbeq: 'De ALU vergelijkt twee registers.' }[s + k], opties: [['0'], ['1']] })));
-    tekst(root, `<h2>Een instructie toevoegen</h2>
-      <p>Wat is er nodig voor <code>addi</code>? Het datapath kan alles al: een register lezen, de immediate kiezen, optellen en schrijven. Je hoeft enkel:</p>
-      <ul><li>in de Imm Gen de opcode 0010011 als I-type te behandelen;</li><li>in de control een rij toe te voegen: ALUOp = 00 (optellen), RegWrite = 1, ALUSrc = 1, en de rest 0.</li></ul>
-      <p>Voor <code>jal</code> is er nieuwe hardware nodig: rd moet PC + 4 kunnen krijgen, dus de laatste mux krijgt een extra ingang. De Imm Gen moet het J-type kennen, en PCSrc moet ook 1 worden bij een jump.</p>
-      ${kader('Onbekende instructies', '<p>Voor een onbekende opcode zet de control alle signalen op 0. Er wordt dan niets geschreven en de PC gaat naar PC + 4. De processor slaat de instructie dus stil over. Een echte processor geeft een exception.</p>', 'let')}
-      <h2>Waarom gebruikt men dit niet echt?</h2>
-      <p>De klokcyclus moet lang genoeg zijn voor de traagste instructie. Stel: geheugen en ALU 200 ps, registers 100 ps.</p>
-      ${tabel(['Instructie', 'Instr. mem.', 'Reg. lezen', 'ALU', 'Data mem.', 'Reg. schrijven', 'Totaal'], [['lw', 200, 100, 200, 200, 100, '<b>800 ps</b>'], ['sw', 200, 100, 200, 200, '', '700 ps'], ['R-type', 200, 100, 200, '', 100, '600 ps'], ['beq', 200, 100, 200, '', '', '500 ps']])}
-      <p>Elke cyclus duurt 800 ps, ook voor een <code>beq</code> die na 500 ps klaar is. De CPI is wel perfect 1, maar de klok is traag. Pipelining lost dat op.</p>`);
+  },
+});
+
+deel(5, 'programma', 'Een programma uitvoeren', {
+  lead: 'Met zeven instructies kan je al een <b>programma</b> draaien. Volg het klokcyclus per klokcyclus.',
+  bron: 'Slides 5 · les 5.1 · boek §4.4',
+  bouw(root) {
+    const P = [['lw x1, 0(x3)', 'x1 = 1'], ['add x2, x1, x1', 'x2 = 2'], ['add x4, x2, x2', 'x4 = 4'], ['add x8, x4, x4', 'x8 = 8'], ['add x16, x8, x8', 'x16 = 16'], ['add x31, x16, x16', 'x31 = 32'], ['add x31, x31, x3', 'einde van de array'], ['add x5, x3, x4', 'x5 wijst naar adres 4'], ['add x6, x1, x0', 'x6 = 1'], ['add x7, x1, x0', 'x7 = 1'], ['add x9, x7, x6', 'lus: volgend getal'], ['add x6, x7, x0', ''], ['add x7, x9, x0', ''], ['sw x9, 0(x5)', 'bewaar het'], ['add x5, x5, x4', 'schuif 4 bytes op'], ['beq x31, x5, exit', 'aan het einde?'], ['beq x0, x0, loop', 'spring altijd terug'], ['add x0, x0, x0', 'exit: stop']];
+    /* Voer het programma uit: elke toestand bevat de PC, de registers en de woorden op adres 4 tot 28 */
+    const R = [1, 2, 3, 4, 5, 6, 7, 8, 9, 16, 31], x = Array(32).fill(0), m = { 0: 1 }, S = [{ pc: 0, x: [...x], m: { ...m } }];
+    for (let pc = 0, n = 0; pc < P.length * 4 && n < 200; n++) {
+      const [naam, a, b, c] = P[pc / 4][0].split(/[\s,()]+/), g = t => +t.slice(1); let volgende = pc + 4, reg = 0, adres = -1, tekstje;
+      if (naam === 'add') { reg = g(a); if (reg) x[reg] = x[g(b)] + x[g(c)]; tekstje = reg ? `x${reg} wordt ${x[g(b)]} + ${x[g(c)]} = <b>${x[reg]}</b>.` : 'Dit is <code>add x0, x0, x0</code>: de processor meldt <code>done</code>.'; }
+      else if (naam === 'lw') { reg = g(a); x[reg] = m[x[g(c)] + +b] ?? 0; tekstje = `x${reg} krijgt de waarde op adres ${x[g(c)] + +b}: <b>${x[reg]}</b>.`; }
+      else if (naam === 'sw') { adres = x[g(c)] + +b; m[adres] = x[g(a)]; tekstje = `<b>${x[g(a)]}</b> gaat naar adres ${adres}.`; }
+      else { const gelijk = x[g(a)] === x[g(b)]; if (gelijk) volgende = c === 'exit' ? 68 : 40; tekstje = gelijk ? `${x[g(a)]} en ${x[g(b)]} zijn gelijk, dus de branch springt naar adres ${volgende}.` : `${x[g(a)]} en ${x[g(b)]} zijn verschillend, dus de PC gaat gewoon naar ${volgende}.`; }
+      S.push({ pc: volgende, vorige: pc, x: [...x], m: { ...m }, reg, adres, tekstje, klaar: pc === 68 }); if (pc === 68) break; pc = volgende;
+    }
+    tekst(root, `<p>Omdat er geen <code>addi</code> is, moet dit programma zijn constanten zelf opbouwen. Het leest de waarde 1 uit het data memory en telt ze telkens bij zichzelf op. Daarna zet het de rij van Fibonacci (2, 3, 5, 8, …) in het geheugen, op de adressen 4 tot en met 28. <code>x3</code> bevat het begin van het data memory, hier 0.</p>`);
+    const d = demo(root, 'Fibonacci op de processor'), balk = add(d, '<div></div>'), v = add(d, '<div class="toestand" style="margin-top:12px"><div class="bericht" aria-live="polite" style="min-height:3.6em"></div><div data-t></div></div>');
+    const stop = speler(balk, S.length, i => {
+      const s = S[i], nu = s.klaar ? 17 : s.pc / 4;
+      $('.bericht', v).innerHTML = `<div>${i ? `Cyclus ${i}, adres ${s.vorige}: ${s.tekstje}` : 'Na de reset: de PC en alle registers zijn 0. De pijl wijst naar de instructie die nu wordt uitgevoerd.'}</div>`;
+      $('[data-t]', v).innerHTML = `${code(P.map(([t, c], k) => `${k === nu ? '→' : ' '} ${String(k * 4).padStart(2)}  ${t.padEnd(20)}${c ? `# ${c}` : ''}`).join('\n'), { merk: [nu] })}
+        <p class="codetitel">Registers</p><div class="schuif"><table class="regs"><tr><th scope="row">PC</th>${R.map(r => `<th scope="col">x${r}</th>`).join('')}</tr><tr><td>${s.pc}</td>${R.map(r => `<td style="min-width:3.2em;${r === s.reg ? 'background:var(--goed-l);color:var(--goed)' : ''}">${s.x[r]}</td>`).join('')}</tr></table></div>
+        <p class="codetitel">Data memory</p><div class="schuif"><table class="regs"><tr><th scope="row">adres</th>${[0, 4, 8, 12, 16, 20, 24, 28].map(a => `<th scope="col">${a}</th>`).join('')}</tr><tr><th scope="row">waarde</th>${[0, 4, 8, 12, 16, 20, 24, 28].map(a => `<td style="min-width:3.2em;${a === s.adres ? 'background:var(--goed-l);color:var(--goed)' : ''}">${s.m[a] ?? '?'}</td>`).join('')}</tr></table></div>`;
+    }, 1200);
+    tekst(root, `<p>De twee branches onderaan vormen samen de lus. <code>beq x31, x5, exit</code> springt pas als x5 bij adres 32 is, en <code>beq x0, x0, loop</code> vergelijkt x0 met zichzelf en springt dus altijd: zo maak je een onvoorwaardelijke sprong zonder <code>j</code>. Een vraagteken in het geheugen betekent dat er nog niets geschreven is, want de reset wist het data memory niet.</p>
+      <p>In de huiswerken laat je de processor zo’n programma uitvoeren in een simulator. Een klein Python-programma, de <b>driver</b>, laadt de twee geheugens, geeft een reset, laat de klok tikken en stopt als <code>done</code> 1 wordt. Je hoeft zo’n driver niet zelf te schrijven, maar wel te kunnen lezen en aanpassen. Loopt er iets mis, dan zoek je de fout in de <b>waveform</b>: daarin zie je per klokcyclus de PC, de instructie en elk signaal.</p>`);
+    check(root, 'Waarom wordt de eerste constante met lw uit het geheugen gelezen?', [['Met add alleen kan je van nullen nooit iets anders dan 0 maken', ''], ['lw is sneller dan add', 'Elke instructie duurt hier één cyclus.'], ['x1 kan enkel met lw geschreven worden', 'Elk register behalve x0 kan je met add schrijven.']], 0, 'Na de reset zijn alle registers 0, en 0 + 0 blijft 0.');
+    return stop;
   },
 });
