@@ -30,11 +30,11 @@ const BEGRIPPEN = [
   [1, 'IPC', 'Instructions per clock cycle: het omgekeerde van CPI.', 'cputime'],
   [1, 'MIPS', 'Million instructions per second: instruction count / (execution time × 10⁶). Geen goede maat voor performance, want ze houdt geen rekening met hoeveel werk een instructie doet.', 'amdahl'],
   [1, 'Execution time', 'De totale tijd die een computer nodig heeft om een taak af te werken, met I/O en het werk van het besturingssysteem erbij.', 'performance'],
-  [1, 'Throughput', 'Het aantal taken dat per tijdseenheid klaar is. Pipelining verhoogt de throughput, niet de snelheid van één instructie.', 'performance'],
+  [1, 'Throughput', 'Het aantal taken dat een systeem per tijdseenheid afwerkt, bijvoorbeeld instructies per seconde. Het verschilt van execution time, de tijd van begin tot einde van één taak. De throughput kan stijgen zonder dat één taak sneller klaar is, door taken overlappend of naast elkaar uit te voeren. Voorbeelden: pipelining laat elke cyclus een instructie klaarkomen, en een multicore processor werkt meerdere programma’s tegelijk af.', 'performance'],
   [1, 'CPU execution time', 'De tijd die de processor echt aan een taak rekent, zonder wachten op I/O. Gelijk aan instruction count × CPI × clock cycle time.', 'performance'],
   [1, 'CPI', 'Clock cycles per instruction: het gemiddelde aantal klokcycli per uitgevoerde instructie van een programma.', 'cputime'],
   [2, 'Instruction Set Architecture', 'De specificatie van de grens tussen hardware en software: welke toestand er is, welke instructies er zijn, en wat ze doen.', 'bits'],
-  [2, 'Word en doubleword', 'Een word is in RISC-V een groep van 32 bits (4 bytes), een doubleword 64 bits (8 bytes). De machine word is de registerbreedte: 32 bits op RV32 en 64 bits op RV64.', 'bits'],
+  [2, 'Word en doubleword', 'Groepen bits van een vaste grootte. In RISC-V is een word 32 bits (4 bytes) en een doubleword 64 bits (8 bytes), ongeacht de processor. De registerbreedte verschilt wel: 32 bits op RV32 en 64 bits op RV64. Een word lees en schrijf je met lw en sw, een doubleword op RV64 met ld en sd. Het geheugen wordt per byte geadresseerd, en RISC-V is little-endian: de minst belangrijke byte staat op het laagste adres.', 'bits'],
   [2, 'Two’s complement', 'Voorstelling van signed getallen waarbij de hoogste bit negatief telt (−2ⁿ⁻¹). Optellen en aftrekken werken daardoor hetzelfde als bij unsigned getallen.', 'signed'],
   [2, 'Overflow', 'Het echte resultaat van een bewerking past niet in het beschikbare aantal bits.', 'overflow'],
   [2, 'Sign extension', 'Een signed getal breder maken door de hoogste bit te herhalen. De waarde blijft gelijk.', 'overflow'],
@@ -69,10 +69,10 @@ const BEGRIPPEN = [
   [3, 'Pointer', 'Een variabele waarvan de waarde een geheugenadres is. Het type zegt wat er op dat adres staat.', 'pointers'],
   [3, 'Alignment en padding', 'Een waarde begint op een veelvoud van haar grootte. De compiler laat daarvoor soms bytes ongebruikt: padding.', 'structs'],
   [3, 'lvalue', 'Een uitdrukking die een plaats in het geheugen aanduidt, en dus links van een toekenning mag staan.', 'expressies'],
-  [3, 'Calling conventions', 'Afspraken over functieoproepen: waar argumenten, return address en resultaat staan, en welke registers behouden moeten blijven. Zo kan apart gecompileerde code samenwerken.', 'calling'],
+  [3, 'Calling conventions', 'Afspraken over functieoproepen, zodat apart gecompileerde code kan samenwerken. Bij RISC-V staan argumenten in a0–a7 (de rest op de stack), het resultaat in a0 en het return address in ra. Preserved registers (sp, s0–s11) hebben na een oproep nog dezelfde waarde, dus wie ze gebruikt, bewaart ze en zet ze terug. Non-preserved registers (a, t, ra) mag de opgeroepen functie overschrijven. De stack groeit naar lagere adressen en sp blijft een veelvoud van 16.', 'calling'],
   [3, 'Preserved register', 'Een callee-saved register (sp, s0–s11): na een functieoproep heeft het nog dezelfde waarde. Gebruikt de functie het, dan moet ze het bewaren en terugzetten.', 'calling'],
-  [3, 'Activation record', 'Ook stack frame: het deel van de stack dat bij één functieoproep hoort, met het return address, bewaarde registers en lokale variabelen.', 'frames'],
-  [3, 'Object module', 'De output van de assembler: machine code en data van één compilation unit, met een symbol table en relocations. Nog niet uitvoerbaar.', 'assembler'],
+  [3, 'Activation record', 'Ook stack frame: het blok op de stack dat bij één oproep van een functie hoort. Het bevat het return address, de bewaarde preserved registers en de lokale variabelen die niet in registers blijven. De prologue maakt het door sp te verlagen en de epilogue ruimt het weer op. Een frame pointer (s0) kan naar een vaste plaats erin wijzen. Omdat elke oproep een eigen frame heeft, werkt recursie.', 'frames'],
+  [3, 'Object module', 'Het bestand dat de assembler maakt van één compilation unit, bijvoorbeeld file.o. Het bevat machine code (text), gegevens (data), een symbol table die zegt welke labels waar staan en welke global zijn, en relocation entries die aanduiden waar nog een adres ontbreekt. Het is nog niet uitvoerbaar. De linker voegt object modules en libraries samen en vult de adressen in. Na een wijziging moet enkel die ene module opnieuw gemaakt worden.', 'assembler'],
   [3, 'Symbol table', 'Tabel van de assembler met voor elk label de sectie, de offset en of het global is.', 'assembler'],
   [3, 'Relocation entry', 'Notitie van de assembler dat op een bepaalde plaats nog een adres ontbreekt. De linker vult het in.', 'assembler'],
   [3, 'Linker', 'Programma dat object modules samenvoegt tot één executable: het kiest de plaats van code en data, berekent de adressen van symbolen en verwerkt de relocations.', 'linker'],
@@ -88,7 +88,7 @@ const BEGRIPPEN = [
   [4, 'Non-blocking assignment', 'De toekenning &lt;= in always_ff. Alle rechterkanten gebruiken de waarden van voor de flank, daarna veranderen alle linkerkanten tegelijk.', 'registers'],
   [4, 'Hardware description language', 'Taal om circuits te beschrijven, structureel of naar gedrag. De beschrijving kan je simuleren of synthetiseren. Voorbeeld: SystemVerilog.', 'sv'],
   [5, 'Datapath en control', 'Het datapath bevat de onderdelen die data bewaren en verwerken. De control stelt het datapath voor elke instructie in.', 'onderdelen'],
-  [5, 'Pipelining', 'Techniek waarbij de uitvoering van opeenvolgende instructies overlapt, elk in een andere stage. Verhoogt de throughput.', 'pipelining'],
+  [5, 'Pipelining', 'Techniek waarbij de uitvoering van opeenvolgende instructies overlapt, zoals aan een lopende band. Het werk is verdeeld in stages (IF, ID, EX, MEM, WB) met pipeline registers ertussen, en elke cyclus start een nieuwe instructie. De klokcyclus volgt de traagste stage. De throughput stijgt, maar één instructie wordt niet sneller. Hazards (structural, data, control) verstoren dit en vragen forwarding, stalls of branch prediction.', 'pipelining'],
   [5, 'Hazard', 'Situatie waarin de volgende instructie niet in de volgende cyclus kan worden uitgevoerd: structural, data of control.', 'hazards'],
   [5, 'Forwarding', 'Een resultaat rechtstreeks uit een pipeline register naar de ALU brengen, voor het in de register file staat.', 'hazards'],
   [5, 'Pipeline stall', 'Een ingevoegde lege cyclus (bubble) om een hazard op te lossen.', 'loaduse'],
@@ -173,7 +173,7 @@ deel(7, 'begrippen', 'Begrippen oefenen', {
     const vers = () => { const b = BEGRIPPEN[i]; $('[data-t]', d).innerHTML = `<p style="font-size:20px;font-weight:600">${b[1]}</p>${open ? `<p>${b[2]}</p><p class="zacht">${link(b)}</p>` : '<p class="zacht">Geef een zo volledig mogelijke definitie in ongeveer zes regels.</p>'}`; $('[data-a]', d).disabled = open; };
     const volgend = () => { if (!stapel.length) stapel = BEGRIPPEN.map((_, k) => k).sort(() => Math.random() - .5); i = stapel.pop(); open = false; vers(); };
     $('[data-n]', d).addEventListener('click', volgend); $('[data-a]', d).addEventListener('click', () => { open = true; vers(); }); volgend();
-    tekst(root, '<p>De definities geven de kern. Op het examen heb je plaats voor iets meer: zet er een voorbeeld of een verschil met een verwant begrip bij.</p>');
+    tekst(root, '<p>De zes termen die de slides als voorbeeld van een examenvraag noemen (calling conventions, throughput, pipelining, doubleword, activation record en object module) zijn uitgewerkt tot ongeveer de lengte die op het examen past. Het is een eigen uitwerking, geen modeloplossing. Bij de andere termen staat de kern: zet er op het examen een voorbeeld of een verschil met een verwant begrip bij.</p>');
     for (let m = 1; m < 7; m++) vragen(root, `Module ${m}: ${COURSE[m - 1][1]}`, BEGRIPPEN.filter(b => b[0] === m).map(b => [`<b>${b[1]}</b>`, `<p>${b[2]} ${link(b).replace(`Module ${m}`, 'Lees meer')}</p>`]));
   },
 });
