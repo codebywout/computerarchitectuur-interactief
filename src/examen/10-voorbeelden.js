@@ -3,7 +3,7 @@ deel(7, 'opbouw', 'Hoe ziet het examen eruit?', {
   lead: 'Een schriftelijk examen, gesloten boek, met <b>4 vragen</b>.',
   bron: 'Slides 7 · les 6.1',
   bouw(root) {
-    tekst(root, `<p>Het examen is schriftelijk en gesloten boek. Er is geen apart examen op de computer. Je krijgt vier vragen, eventueel met deelvragen, die over verschillende delen van de cursus gespreid zijn.</p>
+    tekst(root, `<p>Er is geen apart examen op de computer. De vier vragen hebben soms deelvragen, en ze zijn over verschillende delen van de cursus gespreid.</p>
       <p><b>Eén vraag</b> ziet er altijd hetzelfde uit: je geeft korte definities van begrippen uit de cursus, bijvoorbeeld calling conventions, throughput, pipelining, doubleword, activation record of object module. Per term krijg je beperkte plaats, volgens de les ongeveer zes regels. Beschrijf het begrip zo volledig als daarin past. Een voorbeeld mag erbij, maar een voorbeeld alleen is geen definitie. Kleiner schrijven om meer kwijt te kunnen, helpt niet.</p>
       <p>De <b>drie andere vragen</b> zijn oefeningen of theorievragen, in een verhouding die niet vastligt. Een theorievraag kan over een heel hoofdstuk of een hele les gaan. Je krijgt er meer plaats voor, en de bedoeling is een volledig en geordend antwoord, niet alles opschrijven wat je weet.</p>
       <h2>Code lezen</h2>
