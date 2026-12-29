@@ -222,7 +222,7 @@ deel(1, 'isa', 'ISA en microarchitecture', {
       ${tabel(['', 'ISA', 'Microarchitecture'], [
         ['Vraag', 'Wat doet een instructie?', 'Hoe voert deze processor ze uit?'],
         ['Voorbeelden', 'registers x0–x31, <code>add</code>, <code>lw</code>, de codering in bits', 'pipeline, caches en andere versnellingen (module 5 en 6)'],
-        ['Zichtbaar voor een programma?', 'ja', 'enkel in de tijd die het duurt'],
+        ['Verandert het wat een programma berekent?', 'ja', 'nee, je merkt alleen dat het programma sneller of trager is'],
         ['Invloed op de CPU time (verderop)', 'beïnvloedt alle drie de factoren', 'beïnvloedt CPI en clock cycle time']])}
       <p>Eén ISA kan daardoor veel microarchitectures hebben, van klein en zuinig tot groot en snel. Het nadeel van zo’n vaste afspraak is dat oude programma’s moeten blijven werken. Daarom is de ISA zelf moeilijk te veranderen.</p>`);
     quiz(root, 'Voorspel wat er gebeurt', [
