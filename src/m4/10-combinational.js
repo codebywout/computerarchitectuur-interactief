@@ -90,7 +90,7 @@ deel(4, 'bouwstenen', 'Mux, decoder, adder en ALU', {
 
 deel(4, 'sv', 'Circuits beschrijven in SystemVerilog', {
   lead: 'Een <b>hardware description language</b> beschrijft een circuit als tekst. Het is geen programma dat regel per regel loopt.',
-  bron: 'Slides 4 · boek §A.4',
+  bron: 'Slides 4 · gids over SystemVerilog',
   bouw(root) {
     tekst(root, `<h2>Een module</h2>
       ${code('module mux(input  logic i0, i1, sel,\n           output logic o);\n  logic not_sel, f1, f2;     // interne draden\n  not g4(not_sel, sel);      // de uitgang staat eerst\n  and g1(f1, i0, not_sel);\n  and g2(f2, i1, sel);\n  or  g3(o, f1, f2);\nendmodule')}

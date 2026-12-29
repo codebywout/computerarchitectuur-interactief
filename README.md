@@ -26,7 +26,7 @@ GitHub Actions bouwt de site dan automatisch en zet ze op GitHub Pages. De voort
 
 | Pad | Inhoud |
 |---|---|
-| `src/m1/` … `src/m6/` | de zes modules, in leesvolgorde |
+| `src/m1/` … `src/m6/` | de zes modules, in leesvolgorde; `*-boek.js` zijn aanvullingen uit het boek |
 | `src/examen/` | opbouw van het examen, uitgewerkte voorbeeldvragen en begrippenlijst |
 | `src/sim/` | simulators voor RISC-V, de pipeline en caches |
 | `src/core.js` | lijst van modules (`COURSE`), menu, navigatie, stappenbediening (`speler`) en keuzeknoppen (`keuze`) |

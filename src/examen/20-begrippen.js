@@ -57,6 +57,18 @@ const BEGRIPPEN = [
   [6, 'LRU', 'Least recently used: vervang het block dat het langst niet gebruikt is.', 'associativity'],
   [6, 'Write-back', 'Een store schrijft enkel naar de cache. Het geheugen wordt pas aangepast als het block vervangen wordt.', 'misses'],
   [6, 'Conflict miss', 'Miss doordat te veel blocks in dezelfde set horen, terwijl een fully associative cache van dezelfde grootte een hit zou geven.', 'framework'],
+  [1, 'Amdahl’s Law', 'Verbeter je één deel van een programma, dan is de winst beperkt door de tijd die gelijk blijft: nieuwe tijd = verbeterd deel / n + de rest.', 'amdahl'],
+  [1, 'Yield', 'Het deel van de dies op een wafer dat goed werkt.', 'computer'],
+  [2, 'Addressing mode', 'Een manier om een operand of adres aan te duiden. RISC-V heeft er vier: immediate, register, base en PC-relative.', 'technieken'],
+  [2, 'Basic block', 'Een rij instructies zonder branches (behalve eventueel op het einde) en zonder labels (behalve eventueel aan het begin).', 'technieken'],
+  [2, 'Data race', 'Twee threads gebruiken dezelfde geheugenplaats, minstens één schrijft, en de volgorde ligt niet vast.', 'locks'],
+  [3, 'Just In Time compiler', 'Compiler die tijdens de uitvoering veelgebruikte code vertaalt naar machine code van de computer zelf.', 'java'],
+  [4, 'Setup time', 'De tijd dat de ingang van een flip-flop stabiel moet zijn voor de klokflank.', 'timing'],
+  [4, 'Register file', 'Een verzameling registers die je leest en schrijft door een registernummer op te geven.', 'timing'],
+  [5, 'Branch target buffer', 'Een kleine cache die het doeladres van branches onthoudt, zodat een juist voorspelde sprong geen cyclus kost.', 'aanvulling'],
+  [5, 'Antidependence', 'Een instructie schrijft een register dat een eerdere instructie nog moet lezen. Er stroomt geen data tussen, dus een ander register lost het op.', 'aanvulling'],
+  [6, 'AMAT', 'Average memory access time: hit time + miss rate × miss penalty.', 'amat'],
+  [6, 'Split cache', 'Twee aparte caches op hetzelfde niveau: één voor instructies en één voor data.', 'amat'],
 ];
 deel(7, 'begrippen', 'Begrippen oefenen', {
   lead: 'Eén examenvraag vraagt definities. Schrijf je eigen antwoord op en <b>klap dan open</b>.',

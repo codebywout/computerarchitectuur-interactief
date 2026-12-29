@@ -7,6 +7,15 @@ deel(7, 'opbouw', 'Hoe ziet het examen eruit?', {
       <p>Oefeningen met C, RISC-V of SystemVerilog testen je begrip, niet je kennis van de syntax. De cheat sheets van Toledo krijg je erbij als je ze nodig hebt.</p>
       <h2>Wat vind je hier?</h2>
       <p>De volgende delen werken de voorbeeldvragen uit de slides uit. De slides geven <b>geen modeloplossing</b>. De oplossingen op deze site zijn dus eigen uitwerkingen. Daarna volgt een lijst met begrippen om te oefenen.</p>
+      <h2>Welke paragrafen van het boek?</h2>
+      ${tabel(['Module', 'Boek (Patterson en Hennessy, RISC-V)', 'Opmerking'], [
+        ['1', '§1.1–1.8, §1.11–1.12', 'komt maar ruw overeen met de les'],
+        ['2', '§2.1–2.11, §2.20, §2.22–2.23, §3.5', 'zonder de algoritmes voor optellen en vermenigvuldigen van floating point'],
+        ['3', '§2.12–2.14', 'de les behandelt ook een eigen toolchain, die niet in het boek staat'],
+        ['4', '§3.1–3.4, §A.1–A.3, §A.5, §A.7–A.8', 'SystemVerilog staat in een aparte gids'],
+        ['5', '§4.1–4.4, §4.6–4.11', 'de les bouwt de processor ook in SystemVerilog'],
+        ['6', '§5.1–5.4, §5.8', '']])}
+      <p>Op deze site staat bovenaan elk deel de bron. “Aanvulling uit het boek” betekent dat het onderwerp in deze paragrafen staat, maar niet of nauwelijks in de slides.</p>
       ${kader('Tip voor definities', '<p>Een goede definitie zegt wat iets is, waarvoor het dient, en geeft een kort voorbeeld of een contrast. Voorbeeld: “Throughput is het aantal taken dat een systeem per tijdseenheid afwerkt. Pipelining verhoogt de throughput, maar niet de execution time van één instructie.”</p>')}`);
   },
 });
