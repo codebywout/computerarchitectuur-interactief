@@ -13,7 +13,7 @@ const { chromium } = require('playwright-core'), path = require('url').pathToFil
         return out; });
       r.forEach(x => { n++; console.log(w, id, x); });
       if (w === 1280 || w === 390) { // alles aanklikken
-        await p.evaluate(() => { document.querySelectorAll('#app .speler').forEach(s => { const i = s.querySelector('input'); for (let k = 0; k <= +i.max; k++) { i.value = k; i.dispatchEvent(new Event('input')); } }); document.querySelectorAll('#app .seg button,#app .bits button,#app [data-j],#app td button').forEach(x => x.click()); document.querySelectorAll('#app [data-in]').forEach(x => x.dispatchEvent(new MouseEvent('click', { bubbles: true }))); });
+        await p.evaluate(() => { document.querySelectorAll('#app .speler').forEach(s => { const i = s.querySelector('input'); for (let k = 0; k <= +i.max; k++) { i.value = k; i.dispatchEvent(new Event('input')); } }); document.querySelectorAll('#app .seg button,#app .bits button,#app [data-j],#app [data-g],#app [data-verder],#app [data-st],#app [data-px],#app td button').forEach(x => x.click()); document.querySelectorAll('#app [data-in]').forEach(x => x.dispatchEvent(new MouseEvent('click', { bubbles: true }))); });
         const t = await p.evaluate(() => { const t = document.querySelector('#app').textContent; return ['undefined', '[object', 'NaN '].filter(x => t.includes(x)).join(); }); if (t) { n++; console.log(w, id, 'na klikken:', t); }
       }
     }

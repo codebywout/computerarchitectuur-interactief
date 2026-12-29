@@ -14,3 +14,5 @@
 - Draai na elke wijziging `node build.js` en `node test/paginas.js`, en bekijk gewijzigde figuren op 1280 en 390 pixels.
 - De repository is openbaar: zet er geen slides, pdf’s, video’s, sleutels of persoonlijke gegevens in.
 - Afdrukken moet blijven werken: `src/print.css` geldt enkel op papier, en `build.js` beperkt regels voor kleine schermen tot het scherm.
+- De leerstof is wat in het boek (leeslijst) én in de les staat. Transcripties van de lessen staan naast deze map in `../Lesopnames/*.txt`. Ze zijn automatisch gemaakt: controleer namen en cijfers met slides en boek, en zet ze niet in de repository.
+- Een deel is opgebouwd als een handboek: een vraag, een herkenbaar voorbeeld, uitleg met een figuur of demo, `uitgewerkt` (stap voor stap), een controlevraag en `kern`.

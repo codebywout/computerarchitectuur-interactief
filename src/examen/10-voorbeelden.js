@@ -3,7 +3,7 @@ deel(7, 'opbouw', 'Hoe ziet het examen eruit?', {
   lead: 'Een schriftelijk examen, gesloten boek, met <b>4 vragen</b>.',
   bron: 'Slides 7',
   bouw(root) {
-    tekst(root, `<ul><li><b>Eén vraag</b> laat je korte definities geven van begrippen, bijvoorbeeld calling conventions, throughput, pipelining, doubleword, activation record of object module. Geef een zo volledig mogelijke definitie binnen de beschikbare ruimte.</li><li><b>Drie vragen</b> zijn oefeningen of theorievragen.</li></ul>
+    tekst(root, `<ul><li><b>Eén vraag</b> laat je korte definities geven van begrippen, bijvoorbeeld calling conventions, throughput, pipelining, doubleword, activation record of object module. Geef een zo volledig mogelijke definitie binnen de beschikbare ruimte. Volgens de les zijn dat ongeveer zes regels per term. Een voorbeeld mag erbij, maar een voorbeeld alleen is geen definitie.</li><li><b>Drie vragen</b> zijn oefeningen of theorievragen.</li></ul>
       <p>Oefeningen met C, RISC-V of SystemVerilog testen je begrip, niet je kennis van de syntax. De cheat sheets van Toledo krijg je erbij als je ze nodig hebt.</p>
       <h2>Wat vind je hier?</h2>
       <p>De volgende delen werken de voorbeeldvragen uit de slides uit. De slides geven <b>geen modeloplossing</b>. De oplossingen op deze site zijn dus eigen uitwerkingen. Daarna volgt een lijst met begrippen om te oefenen.</p>

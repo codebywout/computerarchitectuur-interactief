@@ -48,20 +48,27 @@ const demo = (root, titel, html = '') => add(root, `<section class="vak"><h2>${t
 const check = (root, v, opties, juist, uitleg) => quiz(root, 'Even controleren', [{ v, opties, juist, uitleg }]);
 /* Waar of onwaar. lijst: [[bewering, waar?, uitleg]] */
 const waarOnwaar = (root, lijst) => quiz(root, 'Waar of onwaar?', lijst.map(([v, w, uitleg]) => ({ v, juist: w ? 0 : 1, uitleg, opties: [['Waar'], ['Onwaar']] })));
+/* Uitgewerkt voorbeeld: de student denkt eerst zelf na en toont dan stap per stap. De plaats is al vrij, dus niets verspringt. */
+function uitgewerkt(root, titel, opgave, stappen) {
+  const el = add(root, `<section class="uitgewerkt"><h3>Voorbeeld: ${titel[0].toLowerCase()}${titel.slice(1)}</h3><p>${opgave}</p><ol>${stappen.map(s => `<li class="dicht">${s}</li>`).join('')}</ol><button type="button" data-st>Toon stap 1</button></section>`);
+  const b = $('[data-st]', el); let i = 0;
+  b.addEventListener('click', () => { const l = [...el.querySelectorAll('li')]; if (i === l.length) { l.forEach(x => x.classList.add('dicht')); i = 0; } else l[i++].classList.remove('dicht'); b.textContent = i === l.length ? 'Verberg de oplossing' : `Toon stap ${i + 1}`; });
+  return el;
+}
 /* Zet één begrip tegelijk bij de juiste groep. items: [[tekst, groep, uitleg]] */
-function sorteer(root, titel, groepen, items) {
+function sorteer(root, titel, groepen, items, opdracht = 'Kies een laag.') {
   const el = add(root, `<section class="vak sorteer">${spelkop(titel, '<span class="zacht" data-tel></span>')}<p class="kaartje"></p><div class="rij">${groepen.map((g, i) => `<button type="button" data-g="${i}">${g}</button>`).join('')}</div><div class="bericht" role="status"></div><div class="rij"><button type="button" class="p" data-verder>Volgende</button></div></section>`);
   const b = $('.bericht', el), verder = $('[data-verder]', el), knoppen = [...el.querySelectorAll('[data-g]')]; let i, goed, eerst;
   const meldt = (k, t) => { b.className = `bericht ${k}`; b.innerHTML = `<div>${t}</div>`; };
   const uitleg = (it, g) => g === it[1] ? `<b>Juist.</b> ${it[2]}` : `<b>Niet bij ${groepen[g]}.</b> Probeer nog eens.`;
-  const toon = () => { eerst = true; $('.kaartje', el).textContent = items[i][0]; $('[data-tel]', el).textContent = `${i + 1} van ${items.length}`; knoppen.forEach(k => { k.className = ''; k.disabled = false; }); verder.disabled = true; verder.textContent = i === items.length - 1 ? 'Toon score' : 'Volgende'; meldt('', 'Kies een laag.'); };
+  const toon = () => { eerst = true; $('.kaartje', el).textContent = items[i][0]; $('[data-tel]', el).textContent = `${i + 1} van ${items.length}`; knoppen.forEach(k => { k.className = ''; k.disabled = false; }); verder.disabled = true; verder.textContent = i === items.length - 1 ? 'Toon score' : 'Volgende'; meldt('', opdracht); };
   const begin = () => { i = 0; goed = 0; toon(); };
   el.addEventListener('click', e => {
     const k = e.target.closest('[data-g]');
     if (k) { const g = +k.dataset.g, ok = g === items[i][1]; k.className = ok ? 'juist' : 'fout'; if (ok) { if (eerst) goed++; knoppen.forEach(x => { x.disabled = x !== k; }); verder.disabled = false; } eerst = false; if (ok) $('[data-tel]', el).textContent = `${i + 1} van ${items.length}`; meldt(ok ? 'goed' : 'laat', uitleg(items[i], g)); if (ok) knoppen.forEach(x => { x.disabled = true; }); }
-    else if (e.target.closest('[data-verder]')) { if (i === items.length) begin(); else if (++i < items.length) toon(); else { $('.kaartje', el).textContent = `${goed} van ${items.length} meteen juist`; knoppen.forEach(x => { x.className = ''; }); meldt('', goed === items.length ? 'Alles juist bij de eerste poging.' : 'Lees bij je fouten nog eens wat de laag doet, en probeer opnieuw.'); verder.textContent = 'Opnieuw'; } }
+    else if (e.target.closest('[data-verder]')) { if (i === items.length) begin(); else if (++i < items.length) toon(); else { $('.kaartje', el).textContent = `${goed} van ${items.length} meteen juist`; knoppen.forEach(x => { x.className = ''; }); meldt('', goed === items.length ? 'Alles juist bij de eerste poging.' : 'Lees de uitleg hierboven nog eens en probeer opnieuw.'); verder.textContent = 'Opnieuw'; } }
   });
   begin();
-  Vast.plan({ anker: el, n: items.length, doe: k => meldt('goed', uitleg(items[k], items[k][1])), herstel: () => meldt('', 'Kies een laag.') });
+  Vast.plan({ anker: el, n: items.length, doe: k => meldt('goed', uitleg(items[k], items[k][1])), herstel: () => meldt('', opdracht) });
   return el;
 }
