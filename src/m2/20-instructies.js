@@ -57,7 +57,7 @@ deel(2, 'rekenen', 'Rekenen met registers', {
 });
 
 deel(2, 'bitwise', 'Werken met losse bits', {
-  lead: 'Een register kan ook 64 <b>aparte schakelaars</b> zijn. Hoe zet je er één aan, zonder de andere te raken?',
+  lead: 'Een register hoeft geen getal voor te stellen: je kan de 64 bits ook zien als 64 losse <b>schakelaars</b>. Hoe zet je er één aan zonder de andere te veranderen?',
   bron: 'Les 2 · slides 2 · boek §2.6',
   bouw(root) {
     tekst(root, `<p>Neem de rechten van een bestand: lezen, schrijven en uitvoeren. Elk recht is ja of nee, dus drie bits volstaan, en 101 betekent dan dat je mag lezen en uitvoeren maar niet schrijven. Zo passen er acht ja-neevragen in één byte, op voorwaarde dat je één bit kan bekijken of veranderen zonder de andere te raken.</p>
