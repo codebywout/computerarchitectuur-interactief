@@ -1,0 +1,33 @@
+{
+    "latex-workshop.latex.outDir": "build",
+    "latex-workshop.view.pdf.zoom": "page-fit",
+    "python.defaultInterpreterPath": "/opt/ca-venv/bin/python",
+    "debug.allowBreakpointsEverywhere": true,
+    "debug.onTaskErrors": "abort",
+    // Don't restore/re-run the QEMU debug task after a window reload: reconnection
+    // can make F5 execute the task twice, and the duplicate fights over port 1234
+    "task.reconnection": false,
+    "git.confirmSync": false,
+    "extensions.ignoreRecommendations": true,
+    "remote.autoForwardPorts": false,
+    "prettier.proseWrap": "always",
+    "zenMode.centerLayout": false,
+    "python.testing.pytestArgs": [
+        "TESTS",
+    ],
+    "python.testing.unittestEnabled": false,
+    "python.testing.pytestEnabled": true,
+    "python.terminal.activateEnvironment": false,
+    "python.useEnvironmentsExtension": false,
+    "python.analysis.extraPaths": [
+        "./04-toolchain"
+    ], 
+    // Dark theme aligns better with defaults of Surfer plugin
+    "workbench.colorTheme": "Visual Studio Dark",
+    // Setting below silences some warnings from clangd for the test files
+    "clangd.fallbackFlags": [
+        "-I${workspaceFolder}/03-compilation-and-dynamic-data",
+        "-I${workspaceFolder}/TESTS/03-compilation-and-dynamic-data"
+    ],
+    "chat.disableAIFeatures": true
+}

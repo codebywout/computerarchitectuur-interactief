@@ -1,0 +1,9 @@
+STUDENT/
+__pycache__/
+.pytest_cache/
+*.egg-info/
+*.egg
+build/
+sim_build/
+lecture-slides/pdfs/
+.venv/

@@ -1,0 +1,114 @@
+{
+    // See https://go.microsoft.com/fwlink/?LinkId=733558
+    // for the documentation about the tasks.json format
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "_debug64",
+            "type": "shell",
+            "options": {
+                "cwd": "${fileDirname}"
+            },
+            "isBackground": true,
+            "problemMatcher": {
+                "owner": "external",
+                "source": "gcc",
+                "fileLocation": [
+                    "relative",
+                    "${fileDirname}"
+                ],
+                "pattern": {
+                    "regexp": "^(.+?):(\\d+)(?::\\d+)?:\\s+(warning|error|fatal error|Warning|Error):\\s+(.*)$",
+                    "file": 1,
+                    "line": 2,
+                    "severity": 3,
+                    "message": 4
+                },
+                "background": {
+                    "activeOnStart": true,
+                    "beginsPattern": ".",
+                    "endsPattern": "Running QEMU|failed to launch \\(exit code:"
+                }
+            },
+            "command": "/opt/ca-venv/bin/python",
+            "args": [
+                "${fileDirname}/vscode/build-task.py",
+                "${fileBasenameNoExtension}",
+                "riscv64"
+            ]
+        },
+        {
+            "label": "_debug32",
+            "type": "shell",
+            "options": {
+                "cwd": "${fileDirname}"
+            },
+            "isBackground": true,
+            "problemMatcher": {
+                "owner": "external",
+                "source": "gcc",
+                "fileLocation": [
+                    "relative",
+                    "${fileDirname}"
+                ],
+                "pattern": {
+                    "regexp": "^(.+?):(\\d+)(?::\\d+)?:\\s+(warning|error|fatal error|Warning|Error):\\s+(.*)$",
+                    "file": 1,
+                    "line": 2,
+                    "severity": 3,
+                    "message": 4
+                },
+                "background": {
+                    "activeOnStart": true,
+                    "beginsPattern": ".",
+                    "endsPattern": "Running QEMU|failed to launch \\(exit code:"
+                }
+            },
+            "command": "/opt/ca-venv/bin/python",
+            "args": [
+                "${fileDirname}/vscode/build-task.py",
+                "${fileBasenameNoExtension}",
+                "riscv32"
+            ]
+        },
+        {
+            "label": "test",
+            "type": "shell",
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "command": "/opt/ca-venv/bin/pytest",
+            "args": [
+                "${workspaceFolder}/TESTS/${fileDirnameBasename}"
+            ],
+            "problemMatcher": [],
+            "group": {
+                "kind": "test",
+                "isDefault": true
+            }
+        },
+        {
+            "label": "Simulate HDL",
+            "type": "shell",
+            "options": {
+                "cwd": "${fileDirname}"
+            },
+            "command": "/opt/ca-venv/bin/python",
+            "args": [
+                "${fileDirname}/vscode/sim-task.py",
+                "${fileBasenameNoExtension}"
+            ],
+            "problemMatcher": {
+                "owner": "iverilog",
+                "fileLocation": "absolute",
+                "pattern": {
+                    "regexp": "^(.+\\.sv):(\\d+):\\s+(?:(error|warning):\\s+)?(.+)$",
+                    "file": 1,
+                    "line": 2,
+                    "severity": 3,
+                    "message": 4
+                }
+            }
+        }
+    ]
+}

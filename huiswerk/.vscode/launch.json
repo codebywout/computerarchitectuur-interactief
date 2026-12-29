@@ -1,0 +1,40 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        { // This works for RISC-V 64
+            "name": "Debug 64",
+            "type": "lldb",
+            "request": "launch",
+            "expressions": "native",  // REQUIRED to look at code symbols in watch window
+            "program": "${fileDirname}/build/${fileBasenameNoExtension}-debug",
+            "targetCreateCommands": [
+                "target create --arch riscv64 ${fileDirname}/build/${fileBasenameNoExtension}-debug",
+            ],
+            "cwd": "${fileDirname}",
+            "processCreateCommands": [
+                "gdb-remote localhost:1234"
+            ],
+            "postRunCommands": ["continue"],
+            "internalConsoleOptions": "neverOpen",
+            "preLaunchTask": "_debug64"
+        },
+        { // This now works for RISC-V 32 too (with the additional platform select command)
+            "name": "Debug 32",
+            "type": "lldb",
+            "request": "launch",
+            "expressions": "native",  // REQUIRED to look at code symbols in watch window
+            "program": "${fileDirname}/build/${fileBasenameNoExtension}-debug",
+            "targetCreateCommands": [
+                "platform select remote-linux",
+                "target create --arch riscv32 ${fileDirname}/build/${fileBasenameNoExtension}-debug",
+            ],
+            "cwd": "${fileDirname}",
+            "processCreateCommands": [
+                "gdb-remote localhost:1234"
+            ],
+            "postRunCommands": ["continue"],
+            "internalConsoleOptions": "neverOpen",
+            "preLaunchTask": "_debug32"
+        },
+    ]
+}
