@@ -65,6 +65,8 @@ const BEGRIPPEN = [
   [3, 'Just In Time compiler', 'Compiler die tijdens de uitvoering veelgebruikte code vertaalt naar machine code van de computer zelf.', 'java'],
   [4, 'Setup time', 'De tijd dat de ingang van een flip-flop stabiel moet zijn voor de klokflank.', 'timing'],
   [4, 'Register file', 'Een verzameling registers die je leest en schrijft door een registernummer op te geven.', 'timing'],
+  [4, 'Finite state machine', 'Een sequential circuit met een vast aantal toestanden. De ingangen en de huidige toestand bepalen de volgende toestand. Bij Moore hangt de uitgang enkel af van de toestand, bij Mealy ook van de ingangen.', 'fsm'],
+  [4, 'Synthese en simulatie', 'Synthese zet een beschrijving in een HDL om in poorten en flip-flops. Simulatie rekent uit hoe het circuit zich gedraagt, zonder het te bouwen.', 'sv'],
   [5, 'Branch target buffer', 'Een kleine cache die het doeladres van branches onthoudt, zodat een juist voorspelde sprong geen cyclus kost.', 'aanvulling'],
   [5, 'Antidependence', 'Een instructie schrijft een register dat een eerdere instructie nog moet lezen. Er stroomt geen data tussen, dus een ander register lost het op.', 'aanvulling'],
   [6, 'AMAT', 'Average memory access time: hit time + miss rate × miss penalty.', 'amat'],

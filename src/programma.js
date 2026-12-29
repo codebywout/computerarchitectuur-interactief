@@ -1,6 +1,6 @@
 /* Code tonen en stap voor stap uitvoeren. */
 const veiligTekst = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
-const kleurCode = s => { const m = /(#(?!include).*|\/\/.*|\/\*.*?\*\/)$/.exec(s), a = m ? s.slice(0, m.index) : s; return veiligTekst(a).replace(/^(\s*)([\w.]+:)/, '$1<b>$2</b>') + (m ? `<i>${veiligTekst(m[0])}</i>` : ''); };
+const kleurCode = s => { const m = /(#(?!include|\().*|\/\/.*|\/\*.*?\*\/)$/.exec(s), a = m ? s.slice(0, m.index) : s; return veiligTekst(a).replace(/^(\s*)([\w.]+:)/, '$1<b>$2</b>') + (m ? `<i>${veiligTekst(m[0])}</i>` : ''); };
 /* Codeblok. merk = regels die oplichten (vanaf 0) */
 const code = (t, { merk = [], titel = '' } = {}) => `${titel ? `<p class="codetitel">${titel}</p>` : ''}<pre class="code" tabindex="0">${t.replace(/^\n|\s+$/g, '').split('\n').map((r, i) => `<span class="${merk.includes(i) ? 'nu' : ''}">${kleurCode(r) || ' '}</span>`).join('')}</pre>`;
 /* Twee codeblokken naast elkaar: C links, assembly rechts */

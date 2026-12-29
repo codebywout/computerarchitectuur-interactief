@@ -4,6 +4,7 @@
 - Begin met een concreet voorbeeld. Schrijf korte, volledige zinnen: geen telegramstijl.
 - Gebruik enkel leerstof uit de slides en de boeksecties die erbij horen. Vermeld de bron in `bron`.
 - De verplichte paragrafen van het boek staan in `src/examen/10-voorbeelden.js`. Verwijs nooit naar andere paragrafen. Onderwerpen die enkel in het boek staan, krijgen als bron “Aanvulling uit het boek §…” (bestanden `*-boek.js`).
+- Uit de SystemVerilog-gids horen hoofdstuk 8 en 9 (FPGA-borden, Vivado) niet bij de cursus. Zeg het als iets buiten de selectie van de slides valt.
 - De slides geven geen modeloplossingen voor de voorbeeldvragen van het examen. Zeg erbij dat een oplossing een eigen uitwerking is.
 - Bereken getallen in de code (`Riscv`, `Pijp`, `Cache`) in plaats van ze over te typen.
 - Een figuur toont één idee. Labels overlappen niet. Niets verspringt bij een stap.
