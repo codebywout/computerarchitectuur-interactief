@@ -11,7 +11,7 @@
   #app [style*="min-height"]{min-height:0!important}
   .schuif,.code,.codeblok,.formule,.som{overflow:visible}.schuif{background:none}.code span{white-space:pre-wrap;width:auto}
   h2,h3,.codetitel,.spelkop{break-after:avoid}
-  svg.beeld,tr,.kader,.kern,.vraagje,.naast,.speler,.keten,.laagreis,.draai,.formule,.vak>details,li{break-inside:avoid}
+  svg.beeld,tr,.kader,.kern,.vraagje,.naast,.speler,.keten,.reis,.draai,.formule,.vak>details,li{break-inside:avoid}
   /* Een kaart blijft heel als ze op een blad past. Een lijst vragen mag wel tussen twee vragen breken. */
   .vak:not(:has(.vraagje+.vraagje,details)){break-inside:avoid}.vak,.code{box-decoration-break:clone;-webkit-box-decoration-break:clone}
   .code,.uitvoer,#app .schuif{max-height:none!important}textarea{field-sizing:content;height:auto!important;max-height:none;overflow:visible;resize:none}

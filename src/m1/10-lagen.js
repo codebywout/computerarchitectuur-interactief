@@ -90,34 +90,29 @@ deel(1, 'computer', 'Wat zit er in een computer?', {
   },
 });
 
-const bin4 = v => v.toString(2).padStart(4, '0');
-/* Optellen van 5 en 3, kolom per kolom, zoals een ripple carry adder het doet */
-const kolommen = (a, b) => { let c = 0; return [0, 1, 2, 3].map(i => { const p = a >> i & 1, q = b >> i & 1, t = p + q + c, r = [c, p, q, t & 1]; c = t >> 1; return r; }); };
-const REIS = () => {
-  const w = Riscv.codeer({ naam: 'add', rd: 10, rs1: 10, rs2: 11 }), b = w.toString(2).padStart(32, '0'), v = [[0, 7], [7, 12], [12, 17], [17, 20], [20, 25], [25, 32]].map(([p, q]) => b.slice(p, q));
-  return [
-    { vraag: 'Hoe zeg je wat er moet gebeuren, zonder aan de hardware te denken?', doet: 'Een programmeertaal geeft je variabelen, uitdrukkingen en functies. Je schrijft <b>wat</b> je wil berekenen.', in: 'jouw idee', uit: 'broncode in C',
-      vb: code('int som(int a, int b) {\n    return a + b;\n}'), open: 'Een processor begrijpt geen C. Wie vertaalt dit?', meer: ['m3-types', 'module 3'] },
-    { vraag: 'Hoe wordt C iets wat de processor kan uitvoeren?', doet: 'De compiler kiest instructies en registers die samen hetzelfde doen als jouw code.', in: 'broncode in C', uit: 'instructies van de ISA',
-      vb: `${code('som:\n    add a0, a0, a1\n    ret')}<p>a en b staan bij de start in de registers <code>a0</code> en <code>a1</code>. Het resultaat moet in <code>a0</code> komen.</p>`, open: 'Welke instructies mag de compiler gebruiken, en wat doen ze precies?', meer: ['m3-toolchain', 'module 3'] },
-    { vraag: 'Wat mag software van een processor verwachten?', doet: 'De Instruction Set Architecture (ISA) is een <b>afspraak</b>. Ze legt vast welke registers en instructies er zijn, wat elke instructie doet, en met welke bits je ze schrijft.', in: 'instructies van de compiler', uit: 'een rij bits met een vaste betekenis',
-      vb: `${tabel(['funct7', 'rs2', 'rs1', 'funct3', 'rd', 'opcode'], [v.map(x => `<code>${x}</code>`), ['', 'a1', 'a0', '', 'a0', '']])}<p><code>add a0, a0, a1</code> wordt ${Riscv.hex(w, 8)}. Afspraak: tel a0 en a1 op en zet de som in a0.</p>`, open: 'Een afspraak voert zelf niets uit. Welke machine houdt zich eraan?', meer: ['m2-toestand', 'module 2'] },
-    { vraag: 'Hoe voert een machine zo’n instructie uit?', doet: 'De processor haalt de instructie op, leest de registers, laat de ALU rekenen en schrijft het resultaat terug.', in: 'de bits van de instructie', uit: 'een taak voor elk onderdeel, zoals “ALU, tel op”',
-      vb: `${keten([['Fetch', 'haal add op'], ['Decode', 'a0 = 5, a1 = 3'], ['ALU', '5 + 3'], ['Schrijf', 'a0 = 8']])}<p>We roepen hier <code>som(5, 3)</code> op.</p>`, open: 'De ALU moet kunnen optellen. Hoe bouw je dat?', meer: ['m5-onderdelen', 'module 5'] },
-    { vraag: 'Hoe beschrijf je een onderdeel dat kan optellen?', doet: 'In een hardware description language beschrijf je de schakeling. Een tool zet die beschrijving om in poorten.', in: 'wat het onderdeel moet doen', uit: 'poorten en hun verbindingen',
-      vb: `${code('assign Sum      = a ^ b ^ CarryIn;\nassign CarryOut = a & b | a & CarryIn | b & CarryIn;')}${tabel(['Bit', 3, 2, 1, 0], ['CarryIn', 'a = 5', 'b = 3', '<b>Sum = 8</b>'].map((n, r) => [n, ...kolommen(5, 3).reverse().map(k => r === 3 ? `<b>${k[r]}</b>` : k[r])]), { cls: 'regs' })}<p>Elke kolom is één kleine adder. Zijn CarryOut is de CarryIn van de kolom links ervan.</p>`, open: 'Waarvan maak je een poort?', meer: ['m4-bouwstenen', 'module 4'] },
-    { vraag: 'Hoe wordt een 0 of een 1 iets echts?', doet: 'Een poort bestaat uit transistoren. Een transistor is een schakelaar die je met elektriciteit aan- en uitzet.', in: 'poorten en verbindingen', uit: 'hoge en lage spanning op draden',
-      vb: `${tabel(['Draad', 'Sum 3', 'Sum 2', 'Sum 1', 'Sum 0'], [['Spanning', ...bin4(8).split('').map(x => x === '1' ? '<b>hoog</b>' : 'laag')], ['Bit', ...bin4(8)]])}<p>Samen lees je ${bin4(8)}. Dat is 8.</p>`, open: '', meer: ['m1-computer', 'chips maken'] },
-  ];
-};
-/* Klikbare lagen met de stappenbalk: elke laag eindigt met de vraag die de volgende laag beantwoordt */
+/* De reis van een optelling: per laag zie je in welke vorm a + b daar bestaat, en alle vormen blijven onder elkaar staan */
 function laagreis(root) {
-  const R = REIS(), el = demo(root, 'Volg a + b naar beneden', '<p>Klik op een laag, of ga stap voor stap. Elke laag eindigt met een vraag voor de laag eronder.</p>');
-  const balk = add(el, '<div></div>'), v = add(el, `<div class="laagreis"><div class="trap" role="group" aria-label="Lagen">${LAGEN.map(([n, s, t], i) => `<button type="button" class="${t ? 'tussen' : ''}" data-l="${i}">${n}${s ? `<small>${s}</small>` : ''}</button>`).join('')}</div><div class="laag" aria-live="polite"></div></div>`);
+  const w = Riscv.codeer({ naam: 'add', rd: 10, rs1: 10, rs2: 11 }), b = w.toString(2).padStart(32, '0'), velden = [[0, 7], [7, 12], [12, 17], [17, 20], [20, 25], [25, 32]].map(([p, q]) => b.slice(p, q));
+  const R = [ // [laag, vorm van a + b op die laag, uitleg, deel dat verder gaat, naam ervan, vertaler?]
+    ['Programmeertaal (C)', '<code>return a + b;</code>',
+      'Jij schrijft <b>wat</b> je wil berekenen, met namen als a en b. We volgen de oproep <code>som(5, 3)</code>. Een processor begrijpt deze tekst niet, dus iemand moet hem vertalen.', 'm3-types', 'module 3'],
+    ['Compiler', '<code>add a0, a0, a1</code>',
+      'De <b>compiler</b> maakt van jouw regel een instructie. De namen a en b zijn verdwenen: de twee getallen zitten nu in de registers <code>a0</code> en <code>a1</code>, kleine geheugenplaatsen in de processor, en de som komt in <code>a0</code>.', 'm3-toolchain', 'module 3', 1],
+    ['ISA (RISC-V)', `<code>${velden.join(' ')}</code>`,
+      `De processor krijgt geen letters maar <b>32 bits</b>. De <b>ISA</b> is de afspraak die zegt wat die betekenen: welk stuk de bewerking kiest en welke stukken de registers aanwijzen. Als hexadecimaal getal is dit ${Riscv.hex(w, 8)}.`, 'm2-toestand', 'module 2'],
+    ['Processor', '<span>lees 5 en 3</span><i>→</i><span>tel op</span><i>→</i><span>bewaar 8 in <code>a0</code></span>',
+      'De <b>processor</b> is de machine die zich aan die afspraak houdt. Ze leest de bits, haalt 5 en 3 uit de registers, laat haar rekeneenheid (de <b>ALU</b>) optellen en schrijft 8 terug.', 'm5-onderdelen', 'module 5', 1],
+    ['Beschrijving (SystemVerilog)', '<code>assign Sum = a ^ b ^ CarryIn;\nassign CarryOut = a &amp; b | a &amp; CarryIn | b &amp; CarryIn;</code>',
+      'Die ALU moet iemand ontwerpen. In <b>SystemVerilog</b> beschrijf je wat de schakeling doet, hier voor één bit van de optelling (^ is xor, &amp; is and, | is or). Acht van zulke blokjes naast elkaar tellen twee bytes op, en een tool maakt er poorten en draden van.', 'm4-bouwstenen', 'module 4'],
+    ['Transistoren', `<span class="draden">${[0, 0, 0, 0, 1, 0, 0, 0].map(x => `<em class="${x ? 'hoog' : ''}">${x ? 'hoog' : 'laag'}<b>${x}</b></em>`).join('')}</span><span>= 8</span>`,
+      'Helemaal onderaan zijn die poorten <b>transistoren</b>, schakelaars die zelf elektrisch bediend worden. Een 1 is niets anders dan een hoge spanning op een draad, een 0 een lage. Acht draden tonen samen 00001000, en dat is 8.', 'm1-chips', 'het deel over chips'],
+  ];
+  const el = demo(root, 'Volg a + b naar beneden', '<p>Dezelfde optelling in zes gedaanten. Ga stap voor stap, of klik op een rij.</p>');
+  const balk = add(el, '<div></div>'), v = add(el, `<div class="reis"><div class="reis-uitleg" aria-live="polite">${R.map(r => `<p>${r[2]} <a href="#${r[3]}">Meer in ${r[4]}</a></p>`).join('')}</div><ol>${R.map((r, i) => `<li class="${r[5] ? 'vertaler' : ''}"><button type="button" data-l="${i}">${r[0]}</button><div>${r[1]}</div></li>`).join('')}</ol></div>`);
   const stop = speler(balk, R.length, i => {
-    const s = R[i]; v.querySelectorAll('[data-l]').forEach((b, k) => { b.setAttribute('aria-pressed', k === i); b.classList.toggle('af', k < i); });
-    $('.laag', v).innerHTML = `<h3>${s.vraag}</h3><p>${s.doet}</p><dl><dt>Krijgt</dt><dd>${s.in}</dd><dt>Geeft door</dt><dd>${s.uit}</dd></dl><div class="vb">${s.vb}</div><p>${s.open ? `<b>Nog open:</b> ${s.open}` : '<b>Klaar.</b> De som staat nu in a0. Voor de programmeur is het gewoon <code>som(5, 3) == 8</code>.'} <a href="#${s.meer[0]}">Meer in ${s.meer[1]}</a></p>`;
-  }, 5000);
+    v.querySelectorAll('.reis-uitleg p').forEach((x, k) => x.classList.toggle('uit', k !== i));
+    v.querySelectorAll('li').forEach((x, k) => { x.classList.toggle('nu', k === i); x.classList.toggle('later', k > i); x.firstElementChild.setAttribute('aria-pressed', k === i); });
+  }, 7000);
   v.addEventListener('click', e => { const b = e.target.closest('[data-l]'); if (b) stop.naar(+b.dataset.l); });
   return stop;
 }
@@ -152,9 +147,9 @@ deel(1, 'lagen', 'Abstractielagen', {
   bouw(root) {
     tekst(root, `<p>De vijf onderdelen die je net zag, verbergen een enorme hoeveelheid detail. Volgens een schatting uit de les staan er op een gewone laptop 100 tot 200 miljoen lijnen programmacode, en in de processor zitten 1 tot 5 miljard transistoren. Las je elke seconde één lijn code, dag en nacht, dan was je na 100 miljoen lijnen ${komma(1e8 / 86400 / 365, 0)} jaar verder. Toch bouwen mensen zulke systemen, en hun geheim is <b>abstractie</b>: je laat details weg en houdt alleen over wat je voor een bepaald doel nodig hebt.</p>
       <p>Je kent dat van een metroplan, dat haltes en lijnen toont maar geen afstanden of bochten. Voor een reiziger is dat ideaal, voor wie een tunnel moet herstellen is het nutteloos. Welke details je mag weglaten, hangt dus af van wat je wil doen. Voor een computer is dat net zo. Schrijf je een app, dan zie je een machine die C of Python uitvoert, met variabelen, functies en lussen. Schrijf je een compiler, dan zie je een machine die instructies uitvoert, met registers en geheugen. Bouw je een processor, dan zie je een schakeling van poorten, draden en een klok. Elk van die beelden heet een <b>abstract machine</b>: de computer zoals je hem op één laag ziet, met alleen de eigenschappen die daar tellen.</p>
-      <p>Die machines staan niet los van elkaar, want je bouwt de ene met de andere. C draait dankzij instructies, en die instructies draaien dankzij een schakeling. In de figuur volg je één optelling door alle lagen. Elke laag eindigt met een vraag die de laag eronder beantwoordt.</p>`);
+      <p>Die machines staan niet los van elkaar, want je bouwt de ene met de andere. C draait dankzij instructies, en die instructies draaien dankzij een schakeling. In de figuur zie je dat voor één optelling: op elke laag bestaat <code>a + b</code> nog, maar telkens in een andere vorm.</p>`);
     const stop = laagreis(root);
-    tekst(root, `<p>De volle blokken in die figuur zijn talen of afspraken, de gestreepte blokken maken de verbinding met de laag eronder: de <b>compiler</b> brengt C naar de ISA, en de <b>processor</b> voert de ISA uit met een schakeling. Onder de transistor kan je nog verder gaan, naar halfgeleiders en kwantumfysica, maar deze cursus stopt daar. De drie lagen die je wel goed leert kennen, zijn een programmeertaal (C), een ISA (RISC-V) en een hardware description language (SystemVerilog). De bekendste talen van die laatste soort zijn Verilog, waarvan SystemVerilog de uitbreiding is, en VHDL.</p>
+    tekst(root, `<p>Vier van die zes rijen zijn talen, afspraken of materiaal. De twee ingesprongen rijen maken de verbinding: de <b>compiler</b> brengt C naar de ISA, en de <b>processor</b> voert de ISA uit met een schakeling. Onder de transistor kan je nog verder gaan, naar halfgeleiders en kwantumfysica, maar deze cursus stopt daar. De drie lagen die je wel goed leert kennen, zijn een programmeertaal (C), een ISA (RISC-V) en een hardware description language (SystemVerilog). De bekendste talen van die laatste soort zijn Verilog, waarvan SystemVerilog de uitbreiding is, en VHDL.</p>
       <p>Zo is ook de cursus opgebouwd. Na deze inleiding leer je in <a href="#m2-bits">module 2</a> de ISA kennen, met de voorstelling van data in bits, RISC-V assembly en machine code. <a href="#m3-toolchain">Module 3</a> gaat over de systeemsoftware die van broncode een draaiend programma maakt: compiler, assembler, linker en loader. In <a href="#m4-bouwstenen">module 4</a> leer je digitale schakelingen en in <a href="#m5-onderdelen">module 5</a> bouw je processoren, eerst een eenvoudige en dan een snellere. <a href="#m6-locality">Module 6</a> behandelt de belangrijkste techniek om dat alles sneller te maken, de memory hierarchy met haar caches. Latere vakken bouwen hierop verder met besturingssystemen en netwerken.</p>
       <p>Die opbouw levert veel op. Je hoeft niet alles te kennen: je schreef al <code>a + b</code> zonder ooit aan een transistor te denken. Je kan een laag vervangen, want een nieuwe processor voert je oude programma’s uit zolang hij dezelfde ISA heeft. En je kan een laag hergebruiken, omdat één compiler voor alle C-programma’s dient. In de volgende delen dalen we die lagen af, te beginnen met de vraag waarom er tussen C en de hardware nog een taal zit.</p>`);
     check(root, 'Je programma gebruikt een variabele van het type int. Op welke laag bestaat dat type?', [['In de programmeertaal', ''], ['In de ISA', 'De ISA kent enkel registers en geheugen, geen types zoals in C.'], ['In de schakeling', 'Daar zijn er alleen draden met een hoge of lage spanning.']], 0, 'Variabelen en types bestaan in C. De compiler maakt er registers en instructies van.');
