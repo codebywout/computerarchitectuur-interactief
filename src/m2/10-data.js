@@ -165,21 +165,16 @@ deel(2, 'overflow', 'Overflow en breder maken', {
       <p><b>RISC-V waarschuwt je niet.</b> De instructie <code>add</code> geeft gewoon de laagste bits, en het is aan de programmeertaal of het programma om te beslissen wat er dan moet gebeuren. Python merkt het bijvoorbeeld op en gebruikt meer geheugen, zodat een getal onbeperkt kan groeien. Omdat dat in software gebeurt, is het wel trager.</p>`);
     uitgewerkt(root, 'Tel 100 en 50 op in signed bytes', 'Een signed byte gaat van −128 tot 127.', [`100 = <code>${perVier(tweeB(100, 8))}</code> en 50 = <code>${perVier(tweeB(50, 8))}</code>.`, `De som van de bits is <code>${perVier(tweeB(150, 8))}</code>.`, 'De hoogste bit is 1, dus je leest een negatief getal: −128 + 22 = −106.', 'Twee positieve getallen gaven een negatief resultaat. Dat is <b>overflow</b>.', 'Als unsigned byte staat er 150, en dat is juist.']);
     tekst(root, `<p>Naast te weinig bits kom je ook het omgekeerde tegen: een getal van 8 bits moet in een register van 64 bits, en je moet beslissen wat er in de lege plaatsen links komt. Kijk wat er gebeurt als je 4 bits tot 8 bits uitbreidt.</p>`);
-    const e = demo(root, 'Maak 4 bits breder', '<p>Klik op de bits om een getal te kiezen. Daaronder wordt hetzelfde getal op twee manieren 8 bits lang gemaakt.</p>');
+    const e = demo(root, 'Maak 4 bits breder', '<p>Klik op de bits.</p>');
     let toonE;
     const tekenBreed = v => {
-      const t = v >> 3, sg = signedVan(v, 4);
-      /* Eén manier: de vier nieuwe bits (gekleurd) voor de vier oude, en wat je dan leest */
-      const manier = (naam, voor, nieuw) => {
-        const w = nieuw * 240 + v, u = w === v, g = signedVan(w, 8) === sg;
-        const vak = (b, k) => [...b].map(x => `<span class="${k}">${x}</span>`).join('');
-        return `<p class="codetitel">${naam}</p><div class="breder" role="img" aria-label="${naam}: ${tweeB(w, 8)}">${vak(`${nieuw}`.repeat(4), 'nieuw')}${vak(tweeB(v, 4), '')}</div>
-          <p>Unsigned gelezen: <b class="${u ? 'ja' : 'nee'}">${w}</b>${u ? ', zoals voordien' : `, niet meer ${v}`}. Signed gelezen: <b class="${g ? 'ja' : 'nee'}">${komma(signedVan(w, 8))}</b>${g ? ', zoals voordien' : `, niet meer ${komma(sg)}`}. ${voor}</p>`;
+      const sg = signedVan(v, 4);
+      /* De vier nieuwe bits (gekleurd) voor de vier oude, met het getal dat bewaard blijft */
+      const rij = (naam, nieuw, waarde) => {
+        const vak = (b, k) => [...b].map(x => `<span class="${k}">${x}</span>`).join(''), bits = `${nieuw}`.repeat(4);
+        return `<p class="codetitel">${naam}</p><div class="breder" role="img" aria-label="${naam}: ${bits}${tweeB(v, 4)} is ${komma(waarde)}">${vak(bits, 'nieuw')}${vak(tweeB(v, 4), '')}<b>= ${komma(waarde)}</b></div>`;
       };
-      toonE(`<p>Deze 4 bits zijn <b>${v}</b> als unsigned getal en <b>${komma(sg)}</b> als signed getal.</p>
-        ${manier('Zero extension: vul links aan met nullen', 'Dit gebruik je voor unsigned.', 0)}
-        ${manier('Sign extension: herhaal de hoogste bit', 'Dit gebruik je voor signed.', t)}
-        ${t ? '' : '<p class="zacht">De hoogste bit is 0, dus hier geven beide manieren hetzelfde. Zet de linkse bit op 1 om het verschil te zien.</p>'}`);
+      toonE(`<p>Unsigned <b>${v}</b>, signed <b>${komma(sg)}</b></p>${rij('Zero extension, voor unsigned', 0, v)}${rij('Sign extension, voor signed', v >> 3, sg)}`);
     };
     let klaar = false; const bitsBreed = bitveld(e, 4, 0b1011, v => { if (klaar) tekenBreed(v); }, { kop: i => 2 ** i });
     toonE = vulvak(e); klaar = true; tekenBreed(bitsBreed.v);
