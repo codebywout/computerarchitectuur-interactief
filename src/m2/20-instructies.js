@@ -9,7 +9,13 @@ deel(2, 'toestand', 'Registers en geheugen', {
       <p>Een <b>register</b> is een klein vakje in de processor zelf dat één getal bewaart. Er zijn er 32, met de namen <code>x0</code> tot <code>x31</code>, en je kan ze zien als 32 variabelen. Rekenen kan <b>enkel</b> met waarden die in registers staan. Eén register is bijzonder: <code>x0</code> bevat altijd 0, en schrijf je er iets in, dan gebeurt er niets.</p>
       <p>32 registers van 8 bytes zijn samen maar 256 bytes, veel te weinig voor een foto. Al de rest staat daarom in het <b>geheugen</b>, de lange rij bytes met adressen. Niet elk adres bestaat echt: met adressen van 64 bits zou je 2${hoog(64)} bytes kunnen aanduiden, en zoveel geheugen heeft geen enkele computer. Het geheugen koppelt dus maar aan een deel van de adressen een byte. Gebruik je een adres waar niets zit, zoals adres 0, dan stopt het programma met een <b>fault</b>. Het derde onderdeel, de <b>Program Counter</b> (PC), bevat het adres van de instructie die aan de beurt is.</p>
       <p>Waarom maakt men niet gewoon veel meer registers, als rekenen toch daar moet gebeuren? Vergelijk registers met het geheugen (cijfers uit 2020):</p>
-      ${tabel(['', 'Registers', 'Geheugen (DRAM)'], [['Hoeveel?', '32', 'miljarden bytes'], ['Hoe snel?', 'ongeveer 0,25 ns', 'ongeveer 50 ns: <b>200 keer trager</b>'], ['Energie per toegang', 'ongeveer 0,1 pJ', 'ongeveer 1000 pJ: <b>10 000 keer meer</b>'], ['Mag je ermee rekenen?', 'ja', 'nee, eerst naar een register kopiëren']])}
+      <div class="opslag">
+        <b>Registers, in de processor</b><span></span><b>Geheugen (DRAM)</b>
+        <div class="vakjes" aria-hidden="true">${'<i></i>'.repeat(32)}</div><span class="weg"><span>← laden</span><span>bewaren →</span></span><div class="rijen" aria-hidden="true"></div>
+        <p><em>32</em> registers</p><span></span><p><em>miljarden</em> bytes</p>
+        <p><em>0,25 ns</em> per toegang</p><span></span><p><em>50 ns</em> per toegang<small>200 keer trager</small></p>
+        <p><em>0,1 pJ</em> per toegang</p><span></span><p><em>1000 pJ</em> per toegang<small>10 000 keer meer</small></p>
+      </div>
       <p>Registers zijn snel juist <b>omdat</b> er zo weinig zijn, want in een grote verzameling moeten signalen verder reizen. Bovendien zou je met meer registers meer bits nodig hebben om er in een instructie één aan te duiden. De ontwerpers volgden hier het principe <i>smaller is faster</i>, kleiner is sneller. Heeft een programma meer variabelen dan er registers zijn, dan zet de compiler de minst gebruikte in het geheugen, wat <b>spilling</b> heet.</p>
       <p>RISC-V bestaat in twee breedtes die je moet kennen:</p>
       ${tabel(['', 'RV32I', 'RV64I'], [['Breedte van een register', '32 bits', '64 bits'], ['Breedte van een adres', '32 bits', '64 bits'], ['Aanduidbaar geheugen', `2${hoog(32)} bytes = 4 GiB`, `2${hoog(64)} bytes`], ['Gebruikt voor', 'kleine voorbeelden, en het boek', 'de oefeningen en deze site']])}
