@@ -41,6 +41,15 @@ function deel(les, id, titel, { lead, bron, bouw }) {
 const tekst = (root, html) => add(root, `<section class="prose">${html}</section>`);
 /* Kader voor een definitie, voorbeeld of waarschuwing. soort: '' | 'let' */
 const kader = (naam, html, soort = '') => `<div class="kader ${soort}"><b>${naam}</b>${html}</div>`;
+/* Een huiswerk uit de oefeningenrepository van het vak: wat je maakt en wat je ervoor nodig hebt, zonder oplossingen */
+const OEFENINGEN = 'https://gitlab.kuleuven.be/distrinet/education/computer-architecture/computer-architecture-exercises';
+function huiswerk(les, id, map, titel, lead, html) {
+  deel(les, id, titel, { lead, bron: `Huiswerk ${+map.slice(0, 2)} · oefeningenrepository van het vak`, bouw(root) {
+    tekst(root, `${html}
+      <p>De opgave staat in de map <a href="${OEFENINGEN}/-/tree/main/${map}">${map}</a>. Je kan ze maken in de <a href="https://oef.ca.cs-edu.be/?folder=/home/ubuntu/computer-architecture-exercises">online omgeving van het vak</a> (aanmelden met je KU Leuven-account), waar alles al klaarstaat. Controleer je oplossing met de tests:</p>`);
+    add(root, `<section class="prose">${code(`/opt/ca-venv/bin/pytest TESTS/${map}`)}<p>De huiswerken tellen niet voor punten, maar de inhoud hoort bij de leerstof van het examen. De map bevat ook modeloplossingen. Kijk daar pas in als je zelf geprobeerd hebt.</p></section>`);
+  } });
+}
 /* De kern van een deel of module: altijd in dezelfde vorm, zodat je ze snel terugvindt */
 const kern = (root, punten) => add(root, `<section class="kern"><h2>Te onthouden</h2><ul>${punten.map(p => `<li>${p}</li>`).join('')}</ul></section>`);
 /* Kaart met een figuur of demo, met een korte opdracht erboven */
