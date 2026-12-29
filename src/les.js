@@ -77,3 +77,20 @@ function sorteer(root, titel, groepen, items, opdracht = 'Kies een laag.') {
   Vast.plan({ anker: el, n: items.length, doe: k => meldt('goed', uitleg(items[k], items[k][1])), herstel: () => meldt('', opdracht) });
   return el;
 }
+
+/* Registernamen zoals a0 en t0 staan overal in het codelettertype. In de schreefletter lijkt de nul te veel op een o. */
+(() => {
+  const reg = /(?<![\p{L}\p{N}_.])(a[0-7]|t[0-6]|s(?:1[01]|\d)|x(?:3[01]|[12]?\d))(?![\p{L}\p{N}_])/u;
+  const niet = 'code,pre,svg,textarea,select,.code,.mono,.uitvoer';
+  const zet = tekst => {
+    const ouder = tekst.parentElement;
+    if (!ouder || !reg.test(tekst.data) || ouder.closest(niet)) return;
+    const delen = tekst.data.split(new RegExp(reg, 'gu')).map((s, i) => i % 2 ? Object.assign(document.createElement('code'), { textContent: s }) : s);
+    /* In een flex- of gridvak zou elk stukje een apart vakje worden. Daar blijft het geheel samen in één span. */
+    if (!/flex|grid/.test(getComputedStyle(ouder).display)) return tekst.replaceWith(...delen);
+    if (ouder.childNodes.length > 1) return;
+    const span = document.createElement('span'); span.append(...delen); tekst.replaceWith(span);
+  };
+  const loop = el => { if (el.nodeType === 3) return zet(el); const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), l = []; while (w.nextNode()) l.push(w.currentNode); l.forEach(zet); };
+  new MutationObserver(m => m.forEach(x => x.addedNodes.forEach(n => n.isConnected && loop(n)))).observe(document.body, { childList: true, subtree: true });
+})();
