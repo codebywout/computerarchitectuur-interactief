@@ -23,9 +23,9 @@ function deel(les, id, titel, { lead, bron, bouw }) {
     tabs: [{
       id: 'uitleg', titel: 'Uitleg', bouw(root) {
         const i = opgaven.findIndex(o => o.id === sleutel);
-        root.classList.add('handboek');
+        root.classList.add('handboek', 'boek');
         if (les <= 6) root.classList.add('doorlopend'); // doorlopende tekst, figuren zonder kaart
-        add(root, `<header class="begin"><p class="zacht">${lesNaam(les)} · deel ${nr} van ${delenVan(les).length}${bron ? ` · ${bron}` : ''}</p><p class="lead">${lead}</p>${nr === 1 ? opening(les) : ''}</header>`);
+        add(root, `<header class="begin"><p class="zacht">${les <= 6 ? `Hoofdstuk ${les} · ${COURSE.find(c => c[0] === les)[1]}` : lesNaam(les)}</p><h2 class="kop">${les <= 6 ? `<span>${les}.${nr}</span> ` : ''}${titel}</h2>${bron ? `<p class="zacht bron">${bron}</p>` : ''}<p class="lead">${lead}</p>${nr === 1 ? opening(les) : ''}</header>`);
         const stop = [bouw(root)].flat();
         const knop = (o, kant) => o ? `<a class="${kant}" href="#${o.id}"><small>${kant === 'vorige' ? 'Vorige' : 'Volgende'}${o.zitting === les ? '' : ` · ${lesNaam(o.zitting).toLowerCase()}`}</small><b>${o.titel}</b></a>` : '<span></span>';
         const af = add(root, '<div class="afronden"><button type="button"></button></div>').firstChild, vers = () => { const k = Klaar.is(sleutel); af.innerHTML = k ? `${ico('klaar')}Klaar` : 'Markeer als klaar'; af.setAttribute('aria-pressed', k); };

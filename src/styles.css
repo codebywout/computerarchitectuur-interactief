@@ -8,7 +8,7 @@ body::before{content:"";grid-area:2/2/-1/-1;background:var(--bg);border:solid va
 #menu p{font-size:var(--t-mini);font-weight:600;color:var(--zacht);margin:14px 12px 4px}
 #menu :is(a,.soon){position:relative;display:flex;align-items:center;gap:12px;min-height:36px;padding:6px 12px;border-radius:var(--hoek-s);color:var(--inkt);text-decoration:none;line-height:1.35;flex:none}
 #menu .soon{min-height:30px;padding-block:3px;color:var(--zacht)}
-#menu .nr{flex:none;width:22px;text-align:center;font-size:var(--t-klein);font-variant-numeric:tabular-nums;color:var(--zacht)}
+#menu .nr{flex:none;width:30px;text-align:center;font-size:var(--t-klein);font-variant-numeric:tabular-nums;color:var(--zacht)}
 #menu a[aria-current]{background:color-mix(in srgb,var(--inkt) 7%,transparent);font-weight:600}#menu a[aria-current] .nr{color:var(--stam-d)}
 #menu a[aria-current]::before{content:"";position:absolute;left:0;top:calc(50% - 8px);width:3px;height:16px;border-radius:var(--hoek-rond);background:var(--stam)}
 #menu .merk{min-height:48px;padding:0 8px;font-size:var(--t-mini);color:var(--zacht)}.merk svg{width:32px;height:32px;flex:none}.merk b{display:block;font-size:var(--t);font-weight:600;color:var(--inkt)}
