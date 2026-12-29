@@ -17,7 +17,7 @@ deel(6, 'associativity', 'Associativity', {
       <p>Ten slotte kost LRU zelf ook iets, omdat je moet bijhouden wat wanneer gebruikt is. Bij 2 ways volstaat daarvoor één bit per set, maar vanaf 4 ways benadert men LRU liever, of men kiest gewoon een willekeurig block (<b>random</b>). Dat is eenvoudiger en doet het bij grote caches bijna even goed.</p>
       <p>De winst zit vooral in de eerste stap. Bij een data cache van 64 KiB met blocks van 16 words mat het boek:</p>
       ${tabel(['Ways', '1', '2', '4', '8'], [['Data miss rate', '10,3 %', '8,6 %', '8,3 %', '8,1 %']])}
-      <p>Daarom hebben echte caches zelden meer dan 8 of 16 ways.</p>`);
+      <p>Daarom hebben echte caches zelden meer dan 8 of 16 ways. Of zo’n verandering loont, moet je kunnen berekenen.</p>`);
     quiz(root, 'Even controleren', [
       { v: 'Een cache heeft 64 blocks en is 4-way. Hoeveel sets zijn er?', juist: 1, uitleg: '64 / 4 = 16.', opties: [['4'], ['16'], ['64']] },
       { v: 'Hoeveel indexbits heeft een fully associative cache?', juist: 0, uitleg: 'Er is maar één set, dus er valt niets te kiezen.', opties: [['0'], ['1'], ['Evenveel als de tag']] },
@@ -40,7 +40,7 @@ deel(6, 'performance', 'Cache performance', {
       <h2>Multilevel caches</h2>
       <p>Om de miss rate te verlagen heb je nu grotere blocks, meer associativity en een grotere cache. Om de miss penalty te verlagen zet je een tweede cache, <b>L2</b>, tussen de eerste, <b>L1</b>, en het hoofdgeheugen. Mis je in L1, dan is de kans groot dat L2 het block wel heeft.</p>
       <p>Neem een processor van 4 GHz met CPI 1 zonder misses, een hoofdgeheugen van 100 ns (400 cycli) en een L1 die bij 2 % van de instructies mist. Zonder L2 is de CPI 1 + 0,02 · 400 = <b>9</b>. Voeg een L2 toe die in 5 ns (20 cycli) antwoordt, zodat nog maar 0,5 % tot het hoofdgeheugen moet. Dan is de CPI 1 + 0,02 · 20 + 0,005 · 400 = <b>3,4</b>. De processor is 2,6 keer sneller.</p>
-      <p>Met twee niveaus kan elk zijn eigen doel krijgen. L1 wordt bij elke toegang gebruikt en moet vooral een lage <b>hit time</b> hebben, dus is ze klein en eenvoudig. L2 wordt enkel na een miss gebruikt en moet vooral een lage <b>miss rate</b> hebben, dus is ze veel groter, vaak met grotere blocks en meer ways. Moderne processors hebben ook nog een L3.</p>`);
+      <p>Met twee niveaus kan elk zijn eigen doel krijgen. L1 wordt bij elke toegang gebruikt en moet vooral een lage <b>hit time</b> hebben, dus is ze klein en eenvoudig. L2 wordt enkel na een miss gebruikt en moet vooral een lage <b>miss rate</b> hebben, dus is ze veel groter, vaak met grotere blocks en meer ways. Moderne processors hebben ook nog een L3. De hardware is niet de enige die misses kan vermijden.</p>`);
     check(root, 'Een programma met CPI 2 (zonder misses) heeft 1 toegang per instructie, 2 % misses en een penalty van 100. Hoeveel sneller loopt het met een perfecte cache?', [['1,5 keer', ''], ['2 keer', ''], ['4 keer', '']], 1, 'Met misses is de CPI 2 + 0,02 · 100 = 4. 4 / 2 = 2.');
   },
 });
@@ -67,7 +67,7 @@ deel(6, 'software', 'Software die de cache gebruikt', {
     add(root, `<section class="vak"><h2>Nagerekend voor matrices van 16 × 16</h2>${tabel(['Versie', 'Toegangen', 'Misses', 'Miss rate'], [['Gewoon', ...M[0]], ['Blocked, stukken van 4 × 4', ...M[1]]].map(([a, b, c]) => [a, duizend(`${b}`), duizend(`${c}`), `${komma(c / b * 100, 1)} %`]))}<p class="zacht" style="margin-top:8px">Gesimuleerd op deze pagina met een fully associative cache van 16 blocks van 4 doubles en LRU.</p></section>`);
     tekst(root, `<p>Op echte computers levert blocking een factor 2 tot meer dan 10 op, afhankelijk van de machine en de grootte van de matrices.</p>
       <h2>Ook bij sorteren</h2>
-      <p>Radix sort voert voor grote arrays minder instructies uit dan quicksort, zoals je uit een analyse van de complexiteit verwacht. Op een echte processor is radix sort toch niet sneller: het heeft veel meer cache misses, en die wegen zwaarder dan de uitgespaarde instructies. Instructies tellen volstaat dus niet om algoritmes te vergelijken.</p>`);
+      <p>Radix sort voert voor grote arrays minder instructies uit dan quicksort, zoals je uit een analyse van de complexiteit verwacht. Op een echte processor is radix sort toch niet sneller: het heeft veel meer cache misses, en die wegen zwaarder dan de uitgespaarde instructies. Instructies tellen volstaat dus niet om algoritmes te vergelijken. Na al deze technieken is het tijd om elk niveau van de hiërarchie op dezelfde manier te beschrijven.</p>`);
     check(root, 'Wat maakt een blocked algorithm sneller?', [['Het doet minder vermenigvuldigingen', 'Het aantal bewerkingen blijft gelijk.'], ['Het gebruikt data opnieuw voor ze uit de cache verdwijnt', ''], ['Het maakt de cache groter', 'De cache is hardware en verandert niet.']], 1, 'Dat is betere temporal locality.');
   },
 });

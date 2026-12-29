@@ -18,7 +18,8 @@ deel(4, 'svcombi', 'SystemVerilog: modules en valkuilen', {
       <p>Ten slotte kan je een module geschikt maken voor elke breedte met een <b>parameter</b>:</p>
       ${code('module adder #(parameter N = 32) (\n  input  logic [N-1:0] a, b,\n  output logic [N-1:0] y\n);\n  assign y = a + b;\nendmodule')}
       <p>Met <code>adder #(.N(8)) a8(...)</code> maak je er een adder van 8 bits van. Een <code>localparam</code> is een constante die je van buitenaf niet kan veranderen. De slides gebruiken <code>casez</code> met <code>?</code> voor “maakt niet uit”. De gids noemt dat verouderd en raadt <code>case (x) inside</code> aan, dat hetzelfde circuit geeft.</p>
-      ${BUITEN('Parameters en <code>case inside</code> staan enkel in de gids.')}`);
+      ${BUITEN('Parameters en <code>case inside</code> staan enkel in de gids.')}
+      <p>Daarna volgt hetzelfde voor circuits met geheugen.</p>`);
     quiz(root, 'Even controleren', [
       { v: "a = 4'b0100 en b = 4'b0010. Wat is a &amp; b, en wat is a &amp;&amp; b?", juist: 2, uitleg: 'Bit per bit is er nergens twee keer 1. Als waarheidswaarde zijn beide getallen waar, want ze zijn niet 0.', opties: [['0 en 0'], ['1 en 1'], ['0 en 1']] },
       { v: "a is 16 bits en bevat 16'hFFFE (−2 als signed getal). Je schrijft assign y = a met y van 32 bits. Wat is y?", juist: 0, uitleg: 'logic is standaard unsigned, dus er komen nullen bij.', opties: [["32'h0000FFFE"], ["32'hFFFFFFFE", 'Dat is sign extension, en die moet je zelf schrijven.'], ['X']] },
@@ -49,7 +50,8 @@ deel(4, 'svseq', 'SystemVerilog: het patroon met volgende toestand', {
       ${naast('always_ff @(posedge clk)\n  if (rst) q <= 0;\n  else     q <= d;', 'always_ff @(posedge clk, posedge rst)\n  if (rst) q <= 0;\n  else     q <= d;', 'Synchronous', 'Asynchronous')}
       <p>Links werkt de reset op de volgende klokflank. Rechts staat rst mee in de <b>sensitivity list</b>, de lijst van signalen waarop het blok reageert, en werkt hij onmiddellijk. De cursus gebruikt de synchronous reset, de gids meestal de asynchronous. Volgens de gids ziet men de asynchronous vooral in zelf ontworpen chips (ASIC) en de synchronous vooral op herprogrammeerbare chips (FPGA). Wil je ten slotte echt een latch, schrijf dan <code>always_latch</code>, zodat de tool weet dat het geen vergissing is:</p>
       ${code('always_latch\n  if (clk) q <= d;      // geen else: q onthoudt')}
-      ${BUITEN('De asynchronous reset en <code>always_latch</code> staan enkel in de gids.')}`);
+      ${BUITEN('De asynchronous reset en <code>always_latch</code> staan enkel in de gids.')}
+      <p>Het duidelijkste voorbeeld van dat patroon is de finite state machine.</p>`);
     const N = v => v.toString(2).padStart(4, '0');
     vragen(root, 'Ontwerp zelf', [
       ['Schrijf een teller van N bits met deze voorrang: syn_clr zet op 0, anders laadt load de waarde d, anders telt en omhoog (up = 1) of omlaag (up = 0). Dit is een oefening uit de gids; de oplossing is een eigen uitwerking.', code("module teller #(parameter N = 8) (\n  input  logic clk, rst, syn_clr, load, en, up,\n  input  logic [N-1:0] d,\n  output logic [N-1:0] q\n);\n  always_ff @(posedge clk)\n    if (rst || syn_clr) q <= 0;\n    else if (load)      q <= d;\n    else if (en)        q <= up ? q + 1 : q - 1;\nendmodule")],
@@ -80,7 +82,8 @@ deel(4, 'fsm', 'Finite state machines', {
       <p>In SystemVerilog volgt een FSM hetzelfde patroon van state register, next-state logic en output logic. Met <code>enum</code> geef je de toestanden een naam:</p>
       ${code("module edge_detect_moore(input logic clk, rst, in, output logic out);\n  typedef enum logic [1:0] {S1, S2, S3} state_t;\n  state_t state, next;\n\n  always_ff @(posedge clk)\n    if (rst) state <= S1;\n    else     state <= next;\n\n  always_comb begin\n    next = state;               // standaard: blijf\n    out  = 1'b0;                // standaard: uitgang 0\n    case (state)\n      S1: if (in) next = S2;\n      S2: begin\n        out = 1'b1;\n        if (in) next = S3; else next = S1;\n      end\n      S3: if (!in) next = S1;\n      default: next = S1;\n    endcase\n  end\nendmodule")}
             <p>FSM’s dienen vooral als <b>control</b>: ze sturen een datapath over meerdere cycli, zoals bij de vermenigvuldiger, die moet weten in welke stap hij zit.</p>
-      ${BUITEN('FSM’s als apart onderwerp en <code>enum</code> staan enkel in de gids.')}`);
+      ${BUITEN('FSM’s als apart onderwerp en <code>enum</code> staan enkel in de gids.')}
+      <p>Naast toestanden beschrijf je in SystemVerilog ook hele geheugens.</p>`);
     vragen(root, 'Oefen zelf', [
       ['Schrijf de Mealy-versie. Dit is een oefening uit de gids; de oplossing is een eigen uitwerking.', `${code("module edge_detect_mealy(input logic clk, rst, in, output logic out);\n  logic was;                    // toestand: was in 1?\n  always_ff @(posedge clk)\n    if (rst) was <= 0;\n    else     was <= in;\n  assign out = in & ~was;\nendmodule")}<p>De twee toestanden passen in één bit. S1 is was = 0, S2 is was = 1.</p>`],
       ['Verkeerslichten op het kruispunt van straat A en B: A blijft groen zolang daar verkeer is (TA = 1), wordt daarna 5 seconden geel en dan rood, en B wordt groen. Voor B gebeurt daarna hetzelfde. Welke toestanden heeft de Moore-machine? Dit is een oefening uit de gids; de oplossing is een eigen uitwerking.', `${tabel(['Toestand', 'Licht A', 'Licht B', 'Volgende toestand'], [['S0', 'groen', 'rood', 'S1 als TA = 0, anders S0'], ['S1', 'geel', 'rood', 'S2 na 5 seconden'], ['S2', 'rood', 'groen', 'S3 als TB = 0, anders S2'], ['S3', 'rood', 'geel', 'S0 na 5 seconden']])}<p>De 5 seconden kan de FSM niet zelf meten. Je hebt er een teller bij nodig die klokcycli telt en een signaal geeft als de tijd om is.</p>`],
@@ -106,7 +109,8 @@ deel(4, 'svgeheugen', 'SystemVerilog: geheugen beschrijven', {
       <p>Voor RISC-V heeft de register file een aanpassing nodig, want register x0 moet altijd 0 geven. Dat regel je bij het lezen:</p>
       ${code("assign rd1 = (ra1 != 5'b0) ? rf[ra1] : 32'b0;")}
       <p>Voor een simulatie wil je het geheugen vooraf vullen, bijvoorbeeld met machine code. Met <code>initial $readmemh("mem.txt", mem);</code> lees je hexadecimale getallen uit een bestand in.</p>
-      ${BUITEN('Lezen op de flank en <code>$readmemh</code> staan enkel in de gids.')}`);
+      ${BUITEN('Lezen op de flank en <code>$readmemh</code> staan enkel in de gids.')}
+      <p>De laatste paragrafen zijn aanvullingen uit het boek, te beginnen met delen.</p>`);
     check(root, 'Hoeveel adresbits heeft mem met 128 plaatsen nodig?', [['7', ''], ['32', 'Dat is de breedte van een element.'], ['128', '']], 0, '2⁷ = 128.');
   },
 });
