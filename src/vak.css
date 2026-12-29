@@ -124,7 +124,7 @@ textarea{display:block;width:100%;min-height:300px;padding:10px 12px;resize:vert
 
 /* Leest als een boek: een schreefletter, een smalle kolom, genummerde paragrafen en ingesprongen alinea's. Bediening blijft in de gewone letter. */
 .boek{--letter-boek:"Sitka Text",Charter,"Iowan Old Style",Cambria,Georgia,serif}
-.handboek.boek{max-width:700px;font-family:var(--letter-boek)}
+.handboek.boek{max-width:700px;font-family:var(--letter-boek);font-variant-numeric:lining-nums}
 .boek .prose{font-size:17px;line-height:1.65}
 .boek .prose p{margin:0;hyphens:auto}.boek .prose p+p{text-indent:1.6em}.boek .prose>*+:not(p){margin-top:16px}.boek .prose>:not(p)+p{margin-top:16px}.boek .prose>:last-child{margin-bottom:16px}
 .boek .prose p.formule{text-indent:0;margin:12px 0}
