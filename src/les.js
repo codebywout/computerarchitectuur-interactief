@@ -24,7 +24,7 @@ function deel(les, id, titel, { lead, bron, bouw }) {
       id: 'uitleg', titel: 'Uitleg', bouw(root) {
         const i = opgaven.findIndex(o => o.id === sleutel);
         root.classList.add('handboek');
-        if (les <= 5) root.classList.add('doorlopend'); // doorlopende tekst, figuren zonder kaart
+        if (les <= 6) root.classList.add('doorlopend'); // doorlopende tekst, figuren zonder kaart
         add(root, `<header class="begin"><p class="zacht">${lesNaam(les)} · deel ${nr} van ${delenVan(les).length}${bron ? ` · ${bron}` : ''}</p><p class="lead">${lead}</p>${nr === 1 ? opening(les) : ''}</header>`);
         const stop = [bouw(root)].flat();
         const knop = (o, kant) => o ? `<a class="${kant}" href="#${o.id}"><small>${kant === 'vorige' ? 'Vorige' : 'Volgende'}${o.zitting === les ? '' : ` · ${lesNaam(o.zitting).toLowerCase()}`}</small><b>${o.titel}</b></a>` : '<span></span>';
