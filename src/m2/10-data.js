@@ -138,8 +138,8 @@ function somlijn(signed, a, b) {
   h += punt(a, 'start') + getal(a, 86, 'grijs');
   if (fout) h += sprong(som, uit, 94, 140, 'terug') + punt(som, 'mis') + getal(som, 86, 'mis') + `<text class="grijs" x="${(x(som) + x(uit)) / 2}" y="131">${som > hi ? '−16' : '+16'}</text>`;
   h += punt(uit, 'eind') + (uit === a ? '' : getal(uit, dicht ? 101 : 86, 'eind'));
-  const zin = fout ? `${komma(a)} ${b < 0 ? '−' : '+'} ${Math.abs(b)} is ${komma(som)}. Dat past niet, dus je leest <b class="nee">${komma(uit)}</b>.` : `${komma(a)} ${b < 0 ? '−' : '+'} ${Math.abs(b)} is ${komma(som)}. Dat past: <b class="ja">juist</b>.`;
-  return `<p class="codetitel">${signed ? 'Signed: van −8 tot 7' : 'Unsigned: van 0 tot 15'}</p><svg class="beeld somlijn" style="max-width:560px" viewBox="0 0 370 140" role="img" aria-label="${signed ? 'Signed' : 'Unsigned'} som op een getallenlijn">${h}</svg><p>${zin}</p>`;
+  const oordeel = fout ? '<span class="nee">overflow</span>' : '<span class="ja">juist</span>';
+  return `<p class="codetitel">${signed ? 'Signed, −8 tot 7' : 'Unsigned, 0 tot 15'}: ${oordeel}</p><svg class="beeld somlijn" style="max-width:560px" viewBox="0 0 370 140" role="img" aria-label="${komma(a)} ${b < 0 ? '−' : '+'} ${Math.abs(b)} is ${komma(som)}, gelezen als ${komma(uit)}">${h}</svg>`;
 }
 
 deel(2, 'overflow', 'Overflow en breder maken', {
@@ -148,19 +148,17 @@ deel(2, 'overflow', 'Overflow en breder maken', {
   bouw(root) {
     tekst(root, `<p>Bij die optelling viel de voorste bit weg, en dat was juist de bedoeling. Soms is het dat niet. Twee getallen van 4 bits kunnen samen 5 bits nodig hebben, maar de hardware bewaart er maar 4:</p>
       <p class="formule">1100 + 0110 = 1 0010 → 0010</p>
-      <p>Unsigned staat daar 12 + 6 = 2. Dat is fout, omdat 18 niet in 4 bits past. Als het echte resultaat niet past in de voorziene bits, spreekt men van <b>overflow</b>. Lees dezelfde bits nu als signed en er staat −4 + 6 = 2, wat wel klopt. Of er overflow is, hangt dus af van hoe je de bits leest, ook al doet de hardware in beide gevallen precies hetzelfde. Hieronder zie je dat op een getallenlijn.</p>`);
-    const d = demo(root, 'Dezelfde som, twee lezingen', '<p>Kies een voorbeeld, of klik zelf op de bits. De hardware telt maar één keer op. Daarna lees je de bits unsigned of signed.</p>');
-    const boven = add(d, '<div></div>'), voorbeelden = [[3, 2], [12, 6], [5, 6], [9, 10]];
-    let A, B, toon;
+      <p>Unsigned staat daar 12 + 6 = 2. Dat is fout, omdat 18 niet in 4 bits past. Als het echte resultaat niet past in de voorziene bits, spreekt men van <b>overflow</b>. Lees dezelfde bits nu als signed en er staat −4 + 6 = 2, wat wel klopt. Of er overflow is, hangt dus af van hoe je de bits leest, ook al doet de hardware in beide gevallen precies hetzelfde. Hieronder zie je dat op een getallenlijn: komt de som buiten het groene vak, dan valt de vijfde bit weg en lees je 16 te weinig of te veel.</p>`);
+    const d = demo(root, 'Dezelfde som, twee lezingen', '<p>Klik op de bits.</p>'), optel = add(d, '<div class="optel"></div>');
+    let A, B, som, toon;
     const teken = () => {
-      if (!B) return;
-      const a = A.v, b = B.v, s = a + b;
-      boven.querySelectorAll('button').forEach(k => k.setAttribute('aria-pressed', String(voorbeelden[k.dataset.v]) === String([a, b])));
-      toon(`<p class="formule">${tweeB(a, 4)} + ${tweeB(b, 4)} = ${s > 15 ? '<span class="weg">1</span> ' : ''}${tweeB(s & 15, 4)}</p>${s > 15 ? '<p class="zacht">De rode 1 is een vijfde bit. Die past niet en valt weg.</p>' : ''}${somlijn(false, a, b)}${somlijn(true, signedVan(a, 4), signedVan(b, 4))}`);
+      if (!toon) return;
+      const a = A.v, b = B.v, t = a + b;
+      som.innerHTML = [t > 15 ? '1' : '', ...tweeB(t & 15, 4)].map((x, n) => `<span${n ? '' : ' class="weg"'}>${x}</span>`).join('');
+      toon(somlijn(false, a, b) + somlijn(true, signedVan(a, 4), signedVan(b, 4)));
     };
-    const veld = (naam, begin) => { add(d, `<p class="codetitel" style="margin-top:12px">${naam}</p>`); return bitveld(d, 4, begin, teken, { kop: i => 2 ** i }); };
-    A = veld('a', 12); B = veld('b', 6); toon = vulvak(d);
-    keuze(boven, 'Voorbeeld', [[0, 'Beide juist'], [1, 'Unsigned fout'], [2, 'Signed fout'], [3, 'Beide fout']], 1, i => { A.zet(voorbeelden[i][0]); B.zet(voorbeelden[i][1]); });
+    A = bitveld(optel, 4, 12, teken, { kop: i => 2 ** i }); B = bitveld(optel, 4, 6, teken, { kop: i => 2 ** i });
+    som = add(optel, '<div class="som4"></div>'); toon = vulvak(d); teken();
     tekst(root, `<p>Met 4 bits gaat het snel mis, maar met 32 bits klopt alles zolang je onder ongeveer 2 miljard blijft, en met 64 bits nog veel verder. Signed overflow herken je aan de tekens. Geven twee positieve getallen een negatief resultaat, dan is er te ver naar boven gegaan (positive overflow), en geven twee negatieve getallen een positief resultaat, dan te ver naar beneden (negative overflow). Tel je een positief en een negatief getal op, dan ligt de som tussen de twee in en kan er nooit overflow zijn.</p>
       <p><b>RISC-V waarschuwt je niet.</b> De instructie <code>add</code> geeft gewoon de laagste bits, en het is aan de programmeertaal of het programma om te beslissen wat er dan moet gebeuren. Python merkt het bijvoorbeeld op en gebruikt meer geheugen, zodat een getal onbeperkt kan groeien. Omdat dat in software gebeurt, is het wel trager.</p>`);
     uitgewerkt(root, 'Tel 100 en 50 op in signed bytes', 'Een signed byte gaat van −128 tot 127.', [`100 = <code>${perVier(tweeB(100, 8))}</code> en 50 = <code>${perVier(tweeB(50, 8))}</code>.`, `De som van de bits is <code>${perVier(tweeB(150, 8))}</code>.`, 'De hoogste bit is 1, dus je leest een negatief getal: −128 + 22 = −106.', 'Twee positieve getallen gaven een negatief resultaat. Dat is <b>overflow</b>.', 'Als unsigned byte staat er 150, en dat is juist.']);
