@@ -1,22 +1,18 @@
 /* Module 3 · compileren naar RISC-V */
 deel(3, 'expressies', 'Uitdrukkingen compileren', {
   lead: 'De compiler geeft elke variabele een <b>plaats</b> en vertaalt elke uitdrukking van binnen naar buiten.',
-  bron: 'Slides 3',
+  bron: 'Slides 3 · les 3.2',
   bouw(root) {
-    tekst(root, `<h2>Globale variabelen</h2>
-      <p>Globale variabelen krijgen een vaste plaats in de sectie <code>.data</code>. Functies komen in <code>.text</code>.</p>
-      ${naast('int arr[5];\nint i;\nchar c;\n\nint main() {\n    return 30;\n}', '.data\narr: .zero 20\ni:   .zero 4\nc:   .zero 1\n.text\nmain:\n    li a0, 30\n    ret')}
-      <h2>Een uitdrukking</h2>
-      <p>Bereken eerst de deeluitdrukkingen en combineer dan. Voor <code>(g + 1) * x</code>: laad g, tel er 1 bij op en vermenigvuldig met x.</p>
-      ${naast('long g = 42;\nlong f(long x) {\n    return (g + 1) * x;\n}', '.data\ng: .dword 42\n.text\nf:  la   a1, g\n    ld   a1, 0(a1)\n    addi a1, a1, 1\n    mul  a0, a1, a0\n    ret')}
-      <h2>Een toekenning</h2>
-      ${kader('lvalue en rvalue', '<p>Links van <code>=</code> moet een <b>lvalue</b> staan: een uitdrukking die een plaats in het geheugen aanduidt, zoals <code>g</code>, <code>a[i]</code> of <code>*p</code>. Rechts staat een <b>rvalue</b>: een waarde. Staat een lvalue rechts, dan neemt de compiler de waarde op die plaats.</p>')}
-      <p><code>3 = x</code> en <code>x + 1 = 5</code> kunnen dus niet: links staat geen plaats. In <code>g = g + 1</code> heeft g twee rollen. Links is het een adres (<code>sd</code>), rechts een waarde (<code>ld</code>):</p>`);
+    tekst(root, `<p>Van de vier programma’s is de compiler veruit het ingewikkeldste. Hij krijgt één compilation unit, een stuk C met enkele globale variabelen en functies, en maakt er een assemblybestand van. Op het hoogste niveau is dat eenvoudig: elke globale variabele wordt een label in de sectie <code>.data</code>, met net genoeg bytes voor haar type, en elke functie wordt een label in de sectie <code>.text</code>, gevolgd door haar instructies.</p>
+      ${naast('int arr[5];\nint i;\nchar c;\n\nint main() {\n    return 30;\n}', '.data\narr: .zero 20\ni:   .zero 4\nc:   .zero 1\n.text\nmain:\n    li a0, 30\n    ret', 'C', 'Assembly')}
+      <p>Het eigenlijke werk is de code van de functies. Begin bij een uitdrukking. De compiler berekent eerst de deeluitdrukkingen en combineert ze dan, en daarvoor moet hij van elke naam weten waar de waarde zit. Een globale variabele staat in <code>.data</code>: hij vraagt haar adres op met <code>la</code> en laadt de waarde. Een parameter staat bij het begin van de functie in een register, de eerste in <code>a0</code>, waar ook het resultaat moet komen.</p>
+      ${naast('long g = 42;\n\nlong f(long x) {\n    return (g + 1) * x;\n}', '.data\ng: .dword 42\n.text\nf:  la   a1, g\n    ld   a1, 0(a1)\n    addi a1, a1, 1\n    mul  a0, a1, a0\n    ret', 'C', 'Assembly')}
+      <p>Dat dit ook voor een uitdrukking met honderd bewerkingen en weinig registers kan, is niet vanzelfsprekend. Verderop, bij de <a href="#m3-codegen">compiler van de cursus</a>, zie je een algoritme dat het altijd klaarspeelt.</p>
+      <p>Een toekenning is iets bijzonders, omdat ze een plaats in het geheugen verandert. Links van <code>=</code> mag daarom alleen iets staan waarvan de compiler het adres kan berekenen: een variabele, een element <code>a[i]</code>, een veld van een struct of <code>*p</code>. Zo’n uitdrukking heet een <b>lvalue</b>. Rechts staat een <b>rvalue</b>, een waarde. <code>3 = x</code> en <code>x + 1 = 5</code> kunnen dus niet, want het tussenresultaat <code>x + 1</code> heeft geen eigen plaats. Staat een lvalue rechts, dan neemt de compiler de waarde die op die plaats staat. In <code>g = g + 1</code> heeft <code>g</code> zo twee rollen: rechts wordt haar waarde gelezen (<code>ld</code>), links dient haar adres om te schrijven (<code>sd</code>).</p>`);
     const stop = programma(root, 'g = g + 1', { bron: '.data\ng: .dword 42\n.text\nmain:\n  la   a0, g         # adres van g\n  ld   a1, 0(a0)     # waarde van g\n  addi a1, a1, 1\n  sd   a1, 0(a0)     # schrijf terug', regs: ['a0', 'a1'], mem: [{ naam: 'Geheugen', adres: 'g', n: 1, maat: 8, namen: ['g'] }] });
-    tekst(root, `<h2>Arrays en pointers</h2>
-      <p><code>p[1] + p[3]</code> met <code>long *p</code> in a0 wordt twee loads met vaste offsets, 1 · 8 en 3 · 8:</p>
-      ${code('ld   a1, 8(a0)     # p[1]\nld   a2, 24(a0)    # p[3]\nadd  a0, a1, a2')}
-      <p>Een pointer volgen (<code>*p</code>) is gewoon een load of store met het adres uit een register. <code>malloc</code> is een gewone functieoproep.</p>`);
+    tekst(root, `<p>Arrays en pointers volgen uit hetzelfde idee. Een array is een aaneengesloten blok, en een element opvragen is laden van het beginadres plus een offset. Geef je een array mee aan een functie, dan past ze niet in een register, dus geeft de compiler haar <b>beginadres</b> door. Hetzelfde gebeurt met een grote struct. In <code>g</code> wordt <code>p[1]</code> een load op offset 1 · 8 en <code>p[3]</code> een load op offset 3 · 8:</p>
+      ${naast('long arr[4];\n\nlong g(long p[]) {\n    return p[1] + p[3];\n}\n\nlong f() {\n    return g(arr);\n}', '.data\narr: .zero 32\n.text\ng:  ld   a1, 8(a0)     # p[1]\n    ld   a2, 24(a0)    # p[3]\n    add  a0, a1, a2\n    ret\nf:  addi sp, sp, -16\n    sd   ra, 8(sp)\n    la   a0, arr       # het adres\n    call g\n    ld   ra, 8(sp)\n    addi sp, sp, 16\n    ret', 'C', 'Assembly')}
+      <p>Een pointer is in machine code gewoon een adres in een register, en <code>*p</code> is dus een load of een store met dat register als basis. De instructies rond <code>call g</code> in <code>f</code> komen bij de functieoproepen aan bod. Eerst nog de instructies die bepalen wat er na wat gebeurt.</p>`);
     check(root, 'Welke is géén lvalue?', [['a[i + 1]', 'Dat is een plaats in een array.'], ['*p', 'Dat is de plaats waar p naar wijst.'], ['a + 1', '']], 2, 'a + 1 is een berekende waarde, zonder eigen plaats in het geheugen.');
     return stop;
   },
@@ -24,16 +20,14 @@ deel(3, 'expressies', 'Uitdrukkingen compileren', {
 
 deel(3, 'controle', 'If en while compileren', {
   lead: 'Assembly kent geen if of while. De compiler maakt ze met <b>branches en labels</b>.',
-  bron: 'Slides 3 · boek §2.7',
+  bron: 'Slides 3 · les 3.2 · boek §2.7',
   bouw(root) {
-    tekst(root, `<h2>If-then-else</h2>
-      <p>Test de voorwaarde. Klopt ze niet, spring dan naar het else-deel. Na het then-deel spring je over het else-deel heen.</p>
-      ${naast('if (p > 0) {\n    result = 123;\n} else {\n    result = 345;\n}', '    blez a0, l_else    # niet p > 0\n    li   t1, 123\n    j    l_end\nl_else:\n    li   t1, 345\nl_end:')}
-      <p>Vergeet <code>j l_end</code> niet. Anders voert de processor na het then-deel ook het else-deel uit.</p>
-      <h2>While</h2>
-      <p>De compiler zet de test vaak <b>onderaan</b>. Dan kost elke herhaling maar één sprong in plaats van twee.</p>`);
+    tekst(root, `<p>Na de uitdrukkingen is dit eenvoudig, en in module 2 heb je het al met de hand gedaan. Bij een if-then-else berekent de compiler de voorwaarde en springt hij naar het else-deel wanneer ze <b>niet</b> klopt. Het then-deel staat er meteen na en eindigt met een sprong over het else-deel heen.</p>
+      ${naast('int f(int p) {\n    int result;\n    if (p > 0) {\n        result = 123;\n    } else {\n        result = 345;\n    }\n    return result;\n}', 'f:  blez a0, l_else    # niet p > 0\n    li   t1, 123\n    j    l_end\nl_else:\n    li   t1, 345\nl_end:\n    mv   a0, t1\n    ret', 'C', 'Assembly')}
+      <p>Vergeet je <code>j l_end</code>, dan voert de processor na het then-deel ook het else-deel uit. Een while lijkt hierop, met een sprong terug. De compiler zet de test vaak <b>onderaan</b>, zodat elke herhaling maar één sprong kost in plaats van twee:</p>`);
     const stop = programma(root, 'De som van 0 tot p − 1', { bron: '# long f(long p) {\n#   long sum = 0; long i = 0;\n#   while (i < p) { sum = sum + i; i = i + 1; }\n#   return sum; }\nmain:\n  li   a4, 0         # sum\n  li   a5, 0         # i\n  j    l_cond\nl_loop:\n  add  a4, a4, a5\n  addi a5, a5, 1\nl_cond:\n  blt  a5, a0, l_loop\n  mv   a0, a4', start: { a0: 3 }, regs: ['a0', 'a4', 'a5'] }, 'Het argument p staat in <code>a0</code> en is hier 3.');
-    tekst(root, '<p>De eerste sprong naar <code>l_cond</code> zorgt ervoor dat de lus nul keer kan lopen, bijvoorbeeld als p = 0. Een <code>for</code> is een while met een stuk vooraf (<code>i = 0</code>) en een stuk op het einde van elke ronde (<code>i++</code>).</p>');
+    tekst(root, `<p>De eerste sprong naar <code>l_cond</code> zorgt ervoor dat de lus ook nul keer kan lopen, bijvoorbeeld als p = 0. Een <code>for</code> is een while met een stuk vooraf (<code>i = 0</code>) en een stuk op het einde van elke ronde (<code>i++</code>). En omdat de compiler elke voorwaarde als gewone uitdrukking kan berekenen, werkt dit recept ook voor een ingewikkelde test en een groot blok.</p>
+      <p>Alle voorbeelden tot nu toe bleven binnen één functie. Het moeilijke begint wanneer de ene functie de andere oproept.</p>`);
     check(root, 'Welke branch hoort bij if (a == b) { … } zonder else?', [['beq a0, a1, l_end', 'Dan sla je het blok net over als a en b gelijk zijn.'], ['bne a0, a1, l_end', ''], ['blt a0, a1, l_end', '']], 1, 'Spring over het blok als de voorwaarde niet klopt.');
     return stop;
   },
@@ -41,40 +35,44 @@ deel(3, 'controle', 'If en while compileren', {
 
 deel(3, 'calling', 'Calling conventions', {
   lead: 'Oproeper en functie moeten <b>afspreken</b> wie welke registers gebruikt en bewaart.',
-  bron: 'Slides 3 · boek §2.8',
+  bron: 'Slides 3 · les 3.2 · boek §2.8',
   bouw(root) {
-    tekst(root, `${kader('Calling conventions', '<p>De afspraken over hoe je een functie oproept: waar de argumenten, het return address en het resultaat staan, en welke registers een functie moet bewaren.</p>')}
-      <ul><li>Argumenten staan in <code>a0</code> tot <code>a7</code>.</li><li><code>call f</code> zet het return address in <code>ra</code> en springt naar f.</li><li>Het resultaat staat in <code>a0</code>. <code>ret</code> springt naar het adres in ra.</li></ul>
-      <h2>Het probleem</h2>
-      <p>Functie h roept f op. Er is maar één <code>ra</code>. De oproep van f overschrijft dus het adres waar h zelf naartoe terug moet. Hetzelfde kan gebeuren met elk ander register dat f gebruikt.</p>
-      ${kader('Twee soorten registers', '<p><b>Preserved</b> (callee-saved): <code>sp</code> en <code>s0</code>–<code>s11</code>. Na een oproep moeten ze dezelfde waarde hebben. Wil een functie ze gebruiken, dan bewaart ze eerst de oude waarde en zet ze die op het einde terug.</p><p style="margin-top:8px"><b>Non-preserved</b> (caller-saved): <code>ra</code>, <code>t0</code>–<code>t6</code> en <code>a0</code>–<code>a7</code>. Een opgeroepen functie mag ze vrij overschrijven. Heeft de oproeper een waarde daarna nog nodig, dan moet hij ze zelf bewaren.</p>')}
-      <p>De <b>caller</b> is de oproeper, de <b>callee</b> de functie die wordt opgeroepen.</p>
-      <h2>De stack</h2>
-      <p>Bewaren doe je op de <b>stack</b>, een stuk geheugen dat naar <b>lagere</b> adressen groeit. <code>sp</code> wijst naar de top. Plaats maken is sp verlagen, plaats vrijgeven is sp weer verhogen.</p>`);
-    const stop = programma(root, 'h roept f op', { bron: '# long f(long x, long y) { return x + y; }\n# long h() { return f(3, 4); }\nmain:\n  call h\n  j    einde\nf:\n  add  a0, a0, a1\n  ret\nh:\n  addi sp, sp, -16\n  sd   ra, 8(sp)      # bewaar ra\n  li   a0, 3\n  li   a1, 4\n  call f              # overschrijft ra\n  ld   ra, 8(sp)      # zet ra terug\n  addi sp, sp, 16\n  ret\neinde:', regs: ['ra', 'sp', 'a0', 'a1'], mem: [{ naam: 'Stack', adres: Riscv.STAPEL - 16, n: 2, maat: 8, stapel: true, omlaag: true }] }, 'Let op <code>ra</code>: die verandert bij elke <code>call</code>.');
-    tekst(root, '<p>f roept zelf niets op en gebruikt enkel a-registers. Ze hoeft dus niets te bewaren. De ABI vraagt dat <code>sp</code> altijd een veelvoud van 16 is. Daarom reserveert h 16 bytes, ook al heeft ze er maar 8 nodig.</p>');
+    tekst(root, `<p>Door separate compilation kan <code>f</code> in een ander bestand staan dan de functie die haar oproept, en op een ander moment gecompileerd zijn. De compiler ziet dan maar één van de twee. Toch moet de ene weten waar de andere de argumenten verwacht en waar het resultaat komt. Daarover bestaan vaste afspraken, de <b>calling conventions</b>. Voor RISC-V staan tot acht argumenten die in een register passen in <code>a0</code> tot <code>a7</code>, staat het resultaat in <code>a0</code>, en staat in <code>ra</code> het adres waar de functie naartoe moet terugkeren. <code>call f</code> vult dat register in en springt, <code>ret</code> springt naar het adres erin.</p>
+      <p>Wordt <code>f</code> in een andere unit gedefinieerd, dan zegt de compiler dat in de assembly met <code>.extern</code>. Een functie die andere units mogen gebruiken, krijgt <code>.global</code>. Invullen waar <code>f</code> precies staat, laat hij aan de linker over.</p>
+      ${naast('long f(long p);       // prototype\n\nlong g(long x, long y) {\n    return f(x + y);\n}', '.extern f\n.text\ng:  addi sp, sp, -16\n    sd   ra, 8(sp)\n    add  a0, a0, a1\n    call f\n    ld   ra, 8(sp)\n    addi sp, sp, 16\n    ret', 'g.c', 'g.s')}
+      ${naast('long f(long p) {\n    return 42;\n}', '.global f\n.text\nf:  li   a0, 42\n    ret', 'f.c', 'f.s')}
+      <p>Waarom <code>g</code> iets met <code>ra</code> doet, zie je het best door het eens niet te doen. Hieronder roept <code>main</code> de functie <code>f</code> op, en <code>f</code> laat de optelling over aan een hulpfunctie <code>g</code>. Alle argumenten staan juist en het resultaat klopt. Speel het af.</p>`);
+    const stop0 = programma(root, 'f vergeet ra te bewaren', { max: 16, bron: 'main:\n  li   a0, 13\n  call f\n  j    einde\ng:\n  add  a0, a0, a1\n  ret\nf:\n  li   a1, 12\n  call g              # overschrijft ra\n  ret\neinde:', regs: ['ra', 'a0', 'a1'] });
+    tekst(root, `<p>Het programma blijft voor altijd tussen <code>call g</code> en de <code>ret</code> van <code>f</code> hangen. Er is maar één register <code>ra</code>. De oproep van <code>g</code> heeft het adres in <code>main</code> overschreven, zodat de <code>ret</code> van <code>f</code> naar <code>f</code> zelf springt.</p>
+      <p>Hetzelfde kan met elk register gebeuren, want alle functies delen dezelfde 32. Men zou kunnen afspreken dat een oproep nooit een register verandert, of net dat ze alles mag veranderen. RISC-V kiest voor een mengvorm en verdeelt de registers in twee groepen. Een <b>preserved</b> register (ook <b>callee-saved</b>) heeft na een oproep nog dezelfde waarde: wil de opgeroepen functie (de <b>callee</b>) het gebruiken, dan bewaart ze eerst de oude waarde en zet ze die terug voor ze terugkeert. Een <b>non-preserved</b> register (ook <b>caller-saved</b>) mag ze vrij overschrijven: heeft de oproeper (de <b>caller</b>) de waarde daarna nog nodig, dan bewaart hij ze zelf. Met twee groepen kan de compiler per geval kiezen wat het goedkoopst is. De namen van de registers vertellen tot welke groep ze horen:</p>
+      ${tabel(['Registers', 'Naam komt van', 'Preserved?'], [['<code>ra</code>', 'return address', 'nee'], ['<code>sp</code>', 'stack pointer', 'ja'], ['<code>t0</code>–<code>t6</code>', 'temporary', 'nee'], ['<code>a0</code>–<code>a7</code>', 'argument (a0 en a1 ook resultaat)', 'nee'], ['<code>s0</code>–<code>s11</code>', 'saved (s0 is ook fp, de frame pointer)', 'ja'], ['<code>zero</code>, <code>gp</code>, <code>tp</code>', 'altijd 0, global pointer, thread pointer', 'niet van toepassing']])}
+      <p>Nu begrijp je ook waarom je in de eerste programmeeroefening enkel de a- en t-registers mocht gebruiken. Het testprogramma riep jouw code op als een functie. Had je een s-register veranderd zonder het te herstellen, dan kon het testprogramma daarna crashen. Met <code>gp</code> en <code>tp</code> doen we in dit vak niets.</p>
+      <p>Blijft de vraag waar je een waarde bewaart. Dat gebeurt op de <b>stack</b>, een stuk geheugen dat naar <b>lagere</b> adressen groeit en waarvan <code>sp</code> de top aanwijst. Plaats maken is <code>sp</code> verlagen, plaats vrijgeven is <code>sp</code> weer verhogen. Zo gaat het wel goed:</p>`);
+    const stop = programma(root, 'h roept f op', { bron: '# long f(long x, long y) { return x + y; }\n# long h() { return f(3, 4); }\nmain:\n  call h\n  j    einde\nf:\n  add  a0, a0, a1\n  ret\nh:\n  addi sp, sp, -16\n  sd   ra, 8(sp)      # bewaar ra\n  li   a0, 3\n  li   a1, 4\n  call f              # overschrijft ra\n  ld   ra, 8(sp)      # zet ra terug\n  addi sp, sp, 16\n  ret\neinde:', regs: ['ra', 'sp', 'a0', 'a1'], mem: [{ naam: 'Stack', adres: Riscv.STAPEL - 16, n: 2, maat: 8, stapel: true, omlaag: true }] });
+    tekst(root, `<p><code>f</code> roept zelf niets op en gebruikt enkel a-registers, dus zij hoeft niets te bewaren. <code>h</code> reserveert 16 bytes hoewel ze er maar 8 nodig heeft, omdat de afspraak ook zegt dat <code>sp</code> altijd een veelvoud van 16 is. Een echte functie bewaart meer dan <code>ra</code>, want ze heeft ook lokale variabelen.</p>`);
     quiz(root, 'Even controleren', [
       { v: 'Je hebt een waarde nodig na een call. Waar bewaar je ze?', juist: 1, uitleg: 'Na de oproep is s1 onveranderd. Je moet dan wel zelf de oude s1 van jouw oproeper bewaren.', opties: [['In t0', 'De opgeroepen functie mag t0 overschrijven.'], ['In s1, nadat je de oude s1 op de stack zette'], ['In a1', 'a1 is non-preserved.']] },
       { v: 'Waarom moet een functie die een andere functie oproept, ra bewaren?', juist: 0, uitleg: 'Anders springt haar ret naar een plaats in zichzelf.', opties: [['call overschrijft ra'], ['ra is preserved'], ['ret verandert ra']] },
     ]);
-    return stop;
+    return [stop0, stop];
   },
 });
 
 deel(3, 'frames', 'Stack frames', {
   lead: 'Elke lopende functieoproep heeft een eigen stuk van de stack: haar <b>stack frame</b>.',
-  bron: 'Slides 3 · boek §2.8',
+  bron: 'Slides 3 · les 3.2 · boek §2.8',
   bouw(root) {
-    tekst(root, `${kader('Stack frame (activation record)', '<p>Het deel van de stack dat bij één functieoproep hoort. Het bevat het bewaarde return address, bewaarde registers, lokale variabelen en eventueel argumenten.</p>')}
-      <p>Lokale variabelen hebben een eigen plaats per oproep nodig. Bij recursie lopen immers meerdere oproepen van dezelfde functie tegelijk.</p>
-      <p>De <b>frame pointer</b> <code>fp</code> (dat is s0) wijst naar het begin van het frame en blijft tijdens de functie vast. De compiler gebruikt vaste offsets vanaf fp, ook als sp intussen beweegt.</p>
-      ${code('long f(long p) {\n    long l = 12;\n    return l + p;\n}')}`);
+    tekst(root, `<p>Een globale variabele krijgt één vaste plaats in <code>.data</code>. Voor een lokale variabele kan dat niet, want elke oproep heeft haar eigen exemplaar, en bij recursie lopen er veel oproepen van dezelfde functie tegelijk. Daarom maakt elke oproep bij het begin een eigen blok op de stack, haar <b>stack frame</b> (ook <b>activation record</b>), en ruimt ze dat bij het einde weer op. Omdat oproepen genest zijn, eindigt de laatst begonnen functie altijd eerst, en precies zo gedraagt een stapel zich. In zo’n frame staan het bewaarde return address, bewaarde registers, parameters en lokale variabelen. Hoe groot het moet zijn, rekent de compiler vooraf uit, en dat kan omdat hij in C de grootte van elk type kent.</p>
+      <p>Naast <code>sp</code> gebruiken veel compilers een <b>frame pointer</b> <code>fp</code>, dat is register <code>s0</code>. Hij wijst naar het begin van het frame en blijft tijdens de functie staan, zodat elke variabele een vaste offset ten opzichte van <code>fp</code> heeft. Neem deze functie:</p>
+      ${code('long f(long p) {\n    long l = 12;\n    return l + p;\n}')}
+      <p>De compiler maakt er zonder optimalisatie de code hieronder van. Ze bewaart ook <code>p</code> in het frame, omdat een latere oproep <code>a0</code> zou overschrijven.</p>`);
     const T = Riscv.STAPEL, stop = programma(root, 'Het frame van f(5)', { bron: 'main:\n  li   a0, 5\n  call f\n  j    einde\nf:\n  addi sp, sp, -32    # maak het frame\n  sd   ra, 24(sp)\n  sd   s0, 16(sp)     # oude fp\n  addi s0, sp, 32     # nieuwe fp\n  sd   a0, -24(s0)    # p\n  li   a0, 12\n  sd   a0, -32(s0)    # l = 12\n  ld   a0, -32(s0)    # l\n  ld   a1, -24(s0)    # p\n  add  a0, a0, a1\n  ld   ra, 24(sp)\n  ld   s0, 16(sp)\n  addi sp, sp, 32     # ruim het frame op\n  ret\neinde:', regs: ['ra', 'sp', 's0', 'a0', 'a1'], mem: [{ naam: 'Stack', adres: T - 32, n: 4, maat: 8, stapel: true, omlaag: true, namen: ['l', 'p', 'oude fp', 'ra'] }] });
-    tekst(root, `<p>Elke functie heeft dus drie stukken:</p><ol><li><b>Prologue</b>: maak het frame en bewaar registers.</li><li><b>Body</b>: het eigenlijke werk.</li><li><b>Epilogue</b>: zet registers terug, ruim het frame op en keer terug.</li></ol>
-      <p>Op het einde moet <code>sp</code> exact zijn beginwaarde hebben. Deze vertaling is niet zuinig: <code>addi a0, a0, 12</code> en <code>ret</code> doen hetzelfde. Een echte compiler optimaliseert dat.</p>
-      <h2>Recursie</h2>
-      <p>Bij <code>fact(3)</code> staan er op het diepste punt vier frames op de stack: voor n = 3, 2, 1 en 0. Elk frame bewaart zijn eigen n en zijn eigen return address.</p>`);
+    tekst(root, `<p>Elke functie heeft zo drie stukken. De <b>prologue</b> maakt het frame en bewaart wat bewaard moet worden, de <b>body</b> doet het eigenlijke werk, en de <b>epilogue</b> zet alles terug en keert terug. Op dat moment moet <code>sp</code> weer precies zijn beginwaarde hebben. De code is voorzichtig en niet zuinig, want <code>addi a0, a0, 12</code> gevolgd door <code>ret</code> doet hetzelfde. Een optimaliserende compiler ziet dat.</p>
+      <p>Het mechanisme werkt voor honderd lokale variabelen even goed als voor één, en ook voor recursie. Bij <code>fact(2)</code> staan er op het diepste punt drie frames op de stack, elk met een eigen <code>n</code> en een eigen return address. De enige grens is de grootte van de stack. Gaat de recursie te diep, dan is die op: Java geeft dan een stack overflow error, een C-programma crasht meestal gewoon.</p>`);
     const stop2 = programma(root, 'fact(2)', { max: 60, bron: 'main:\n  li   a0, 2\n  call fact\n  j    einde\nfact:\n  addi sp, sp, -16\n  sd   ra, 8(sp)\n  sd   a0, 0(sp)      # n\n  beqz a0, basis\n  addi a0, a0, -1\n  call fact           # fact(n - 1)\n  ld   t0, 0(sp)      # eigen n\n  mul  a0, t0, a0\n  j    klaar\nbasis:\n  li   a0, 1\nklaar:\n  ld   ra, 8(sp)\n  addi sp, sp, 16\n  ret\neinde:', regs: ['ra', 'sp', 'a0', 't0'], mem: [{ naam: 'Stack', adres: T - 48, n: 6, maat: 8, stapel: true, omlaag: true, namen: ['n', 'ra', 'n', 'ra', 'n', 'ra'] }] });
+    tekst(root, `<p>Met frames kan je ook het laatste stuk van C vertalen, pointers met <code>malloc</code>. De functie hieronder moet <code>v</code> bewaren over de oproep van <code>malloc</code> heen. Die geeft het adres van het nieuwe blok terug in <code>a0</code>, en daarom is <code>sw a1, 0(a0)</code> de toekenning <code>*p = v</code>, ook al zie je <code>p</code> nergens staan.</p>
+      ${naast('int *make(int v) {\n    int *p = malloc(4);\n    *p = v;\n    return p;\n}', 'make:\n    addi sp, sp, -16\n    sd   ra, 8(sp)\n    sw   a0, 4(sp)     # bewaar v\n    li   a0, 4         # sizeof(int)\n    call malloc        # a0 = p\n    lw   a1, 4(sp)     # v terug\n    sw   a1, 0(a0)     # *p = v\n    ld   ra, 8(sp)\n    addi sp, sp, 16\n    ret', 'C', 'Assembly')}
+      <p>Daarmee heeft elke constructie van ons stuk C een vertaling. Het resultaat is nog tekst, en die moet nu bits worden.</p>`);
     check(root, 'Een functie vergeet addi sp, sp, 32 op het einde. Wat loopt er mis?', [['Niets, het geheugen is groot genoeg', ''], ['De oproeper zoekt zijn bewaarde registers op de verkeerde plaats', ''], ['Het resultaat in a0 is fout', 'a0 zelf is niet veranderd.']], 1, 'sp is preserved. De oproeper leest 8(sp) en vindt daar iets anders dan wat hij er zette.');
     return [stop, stop2];
   },
