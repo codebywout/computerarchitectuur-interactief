@@ -108,6 +108,9 @@ textarea{display:block;width:100%;min-height:300px;padding:10px 12px;resize:vert
 .figuur{max-width:78ch;margin:4px 0 8px;padding:8px 0;font-size:16px;text-align:center}.figuur .bits{justify-content:center;gap:6px;margin:0 0 18px;flex-wrap:nowrap}.figuur .bits button{flex:0 1 56px;padding:8px 0;font-size:24px;min-width:0}
 .figuur dl{display:grid;grid-template-columns:repeat(3,minmax(0,140px));justify-content:center;margin:0}.figuur dt{color:var(--zacht)}.figuur dd{display:flex;align-items:center;justify-content:center;height:52px;margin:0;font-size:32px}.figuur .pixel{width:40px;height:40px;border:1px solid var(--veld)}
 .figuur figcaption{margin-top:10px;color:var(--zacht)}
+.lezen .word{display:grid;grid-template-columns:repeat(4,auto);justify-content:center;gap:4px 20px;margin:20px 0 16px}.lezen .word span{display:grid;gap:2px}.lezen .word code{background:none;padding:0;font-size:18px;white-space:nowrap}.lezen .word small{color:var(--zacht);font-family:var(--letter-code);border-top:1px solid var(--rand)}
+.figuur.lezen dl{display:block;max-width:520px;margin:0 auto;text-align:left}.lezen dl div{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:56px;border-top:1px solid var(--rand)}.lezen dt{color:inherit}.lezen dt small{display:block;color:var(--zacht)}.figuur.lezen dd{display:block;height:auto;font-size:22px;text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:480px){.lezen .word{grid-template-columns:repeat(2,auto)}.lezen .seg{display:grid;grid-template-columns:1fr 1fr}.figuur.lezen dd{font-size:18px}}
 /* doorlopend hoofdstuk: één kolom, geen kaarten of gekleurde vlakken */
 .handboek.doorlopend{max-width:760px}.doorlopend .prose>*{max-width:none}.doorlopend .figuur{max-width:none}
 .doorlopend .vak{background:none;border:0;border-block:1px solid var(--rand);border-radius:0;padding:16px 0}.doorlopend .schuif{--vlak:var(--bg)}

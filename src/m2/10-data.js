@@ -27,16 +27,20 @@ deel(2, 'bits', 'Bits hebben geen betekenis', {
       <p>Voor je instructies kan begrijpen, moet je weten waarop ze werken. De hardware kent enkel een hoge en een lage spanning, die we 1 en 0 noemen, en één zo’n cijfer is een <b>bit</b>. Omdat één bit weinig zegt, werkt men met vaste groepen:</p>
       ${tabel(['Naam', 'Bits', 'Bytes', 'Aantal patronen'], [['<b>byte</b>', 8, 1, `2${hoog(8)} = 256`], ['<b>halfword</b>', 16, 2, `2${hoog(16)} = 65 536`], ['<b>word</b>', 32, 4, `2${hoog(32)} ≈ 4,3 miljard`], ['<b>doubleword</b>', 64, 8, `2${hoog(64)} ≈ 18 triljoen`]])}
       <p>Elke extra bit verdubbelt het aantal mogelijkheden, en daarom zijn er met 8 bits 2${hoog(8)} patronen. Maar wat stelt zo’n patroon voor? Neem één word. De bits hieronder veranderen niet, alleen de manier waarop je ze leest.</p>`);
-    const d = demo(root, 'Lees hetzelfde word op vijf manieren', '<p>Kies een word van 32 bits.</p>'), W = { a: 0x004C4F4C, b: 0x00B50533, c: 0xFFFFFFFF, d: 0x3F800000 };
-    wissel(d, 'Word', Object.entries(W).map(([k, v]) => [k, `0x${v.toString(16).toUpperCase().padStart(8, '0')}`]), 'a', (u, k) => {
-      const w = W[k], f = new DataView(new ArrayBuffer(4)); f.setUint32(0, w); const fl = f.getFloat32(0), by = [0, 8, 16, 24].map(s => w >>> s & 255);
-      const t = by.map(b => b >= 32 && b < 127 ? String.fromCharCode(b) : b === 0 ? '<span class="zacht">einde</span>' : '<span class="zacht">?</span>').join(' ');
-      u.innerHTML = `<p><code>${perVier(tweeB(w, 32))}</code></p>${tabel(['Wie leest?', 'Wat ziet hij?'], [
-        ['een instructie voor unsigned getallen', BigInt(w).toString().replace(/\B(?=(\d{3})+$)/g, ' ')],
-        ['een instructie voor signed getallen', `${w | 0}`.replace(/\B(?=(\d{3})+$)/g, ' ').replace('-', '−')],
-        ['een scherm dat tekst toont', t],
-        ['een instructie voor kommagetallen', Number.isNaN(fl) ? 'geen getal' : fl === 1 ? '1,0' : `${fl.toExponential(2).replace('.', ',').replace(/e([+-])(\d+)/, (_, s, e) => ` · 10${hoog((s === '-' ? '−' : '') + e)}`)}`],
-        ['de processor, als instructie', k === 'b' ? '<code>add a0, a0, a1</code>' : 'geen geldige instructie']])}`;
+    const f = add(root, `<figure class="figuur lezen"><div data-k></div><div class="word" aria-live="polite"></div><dl></dl><figcaption>Kies een ander word. De bits staan bovenaan, met onder elke byte haar hexadecimale cijfers.</figcaption></figure>`);
+    const duizend = n => `${n}`.replace(/\B(?=(\d{3})+$)/g, ' ').replace('-', '−');
+    keuze($('[data-k]', f), 'Word', ['004C4F4C', '00B50533', 'FFFFFFFF', '3F800000'].map(h => [h, `0x${h}`]), '004C4F4C', h => {
+      const w = parseInt(h, 16), v = new DataView(new ArrayBuffer(4)); v.setUint32(0, w); const fl = v.getFloat32(0);
+      /* tekst: byte per byte vanaf rechts, tot aan de eerste 0-byte */
+      const by = [0, 8, 16, 24].map(s => w >>> s & 255), tot = by.indexOf(0), str = tot < 0 ? by : by.slice(0, tot), leesbaar = str.length && str.every(c => c >= 32 && c < 127);
+      $('.word', f).innerHTML = [0, 2, 4, 6].map(i => `<span><code>${perVier(tweeB(parseInt(h.slice(i, i + 2), 16), 8))}</code><small>${h.slice(i, i + 2)}</small></span>`).join('');
+      $('dl', f).innerHTML = [
+        ['Unsigned getal', 'alle 32 bits tellen mee', duizend(w)],
+        ['Signed getal', 'de linkse bit geeft het teken', duizend(w | 0)],
+        ['Tekst', 'één teken per byte, van rechts af', leesbaar ? `“${String.fromCharCode(...str).replace(/&/g, '&amp;').replace(/</g, '&lt;')}”` : '<span class="zacht">niets leesbaars</span>'],
+        ['Kommagetal', 'teken, exponent en cijfers', Number.isNaN(fl) ? '<span class="zacht">geen getal</span>' : fl === 1 ? '1,0' : fl.toExponential(2).replace('.', ',').replace(/e([+-])(\d+)/, (_, s, e) => ` · 10${hoog((s === '-' ? '−' : '') + e)}`)],
+        ['Instructie', 'opgehaald door de processor', h === '00B50533' ? '<code>add a0, a0, a1</code>' : '<span class="zacht">bestaat niet</span>'],
+      ].map(([n, hoe, x]) => `<div><dt>${n}<small>${hoe}</small></dt><dd>${x}</dd></div>`).join('');
     });
     tekst(root, `<p>Het eerste word is dus “LOL” voor wie tekst verwacht, en ongeveer 5 miljoen voor wie een getal verwacht, en allebei is even juist. Dit is het belangrijkste idee van dit deel: bits hebben zelf geen betekenis, <b>pas het gebruik bepaalt wat ze betekenen</b>. Een optelinstructie leest ze als een getal en een scherm toont ze als tekens. En als de processor ze ophaalt om uit te voeren, dan zijn ze een instructie. Het type staat dus niet bij de data, maar zit in het programma dat ermee werkt. Open je een foto in een tekstverwerker, dan zie je vreemde tekens, omdat het verkeerde programma de bits leest.</p>
       <p>Al die bits moeten ergens staan. Het hoofdgeheugen en een schijf bieden daarvoor dezelfde eenvoudige vorm: een lange rij bytes, waarin elke byte een volgnummer heeft, haar <b>adres</b>. Zo staat “LOL” in het geheugen vanaf adres 100:</p>
