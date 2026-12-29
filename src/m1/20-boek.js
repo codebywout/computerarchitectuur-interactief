@@ -8,7 +8,7 @@ deel(1, 'computer', 'Onderdelen, ideeën en chips', {
       <p>Datapath en control samen heten de <b>processor</b>. Module 5 gaat over die twee.</p>
       <p>Het hoofdgeheugen (DRAM) is <b>volatile</b>: zonder stroom verdwijnt de inhoud. Daarom is er ook <b>nonvolatile</b> opslag, zoals flash of een magnetische schijf. Die bewaart data ook zonder stroom.</p>
       <h2>Zeven grote ideeën</h2>
-      ${tabel(['Idee', 'Waar je het terugziet'], [['Abstraction', 'de lagen van C tot schakeling'], ['Make the common case fast', 'kleine constanten zitten in de instructie zelf'], ['Parallelism', 'multi-core, en meerdere instructies per cyclus'], ['Pipelining', 'module 5'], ['Prediction', 'branch prediction, en caches'], ['Hierarchy of memories', 'module 6'], ['Dependability via redundancy', 'een reserveonderdeel neemt over als er iets stukgaat']])}
+      ${tabel(['Idee', 'Waar je het terugziet'], [['Abstraction', 'de <a href="#m1-lagen">lagen</a> van C tot schakeling'], ['Make the common case fast', 'kleine constanten zitten in de instructie zelf'], ['Parallelism', 'multi-core, en meerdere instructies per cyclus'], ['Pipelining', 'module 5'], ['Prediction', 'branch prediction, en caches'], ['Hierarchy of memories', 'module 6'], ['Dependability via redundancy', 'een reserveonderdeel neemt over als er iets stukgaat']])}
       <h2>Hoe maakt men een chip?</h2>
       ${keten([['Silicium', 'cilinder'], ['Wafer', 'dunne schijf'], ['Dies', 'losse chips'], ['Testen', 'slechte weg'], ['Package', 'klaar']])}
       <p>Eén klein foutje in de <b>wafer</b> maakt de <b>die</b> op die plaats onbruikbaar. De <b>yield</b> is het deel van de dies dat goed is.</p>

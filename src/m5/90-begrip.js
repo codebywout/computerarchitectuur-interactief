@@ -17,5 +17,12 @@ deel(5, 'begrip', 'Begrip toetsen', {
       [`Met forwarding: hoeveel cycli duurt deze code? ${code(A)}`, `${Pijp.tabelVan(p)}<p style="margin-top:8px">${Pijp.cycli(p)} cycli. ${Pijp.uitlegVan(p).join(' ')}</p>`],
       ['Dezelfde code zonder forwarding?', `${Pijp.tabelVan(q)}<p style="margin-top:8px">${Pijp.cycli(q)} cycli. ${Pijp.uitlegVan(q).join(' ')}</p>`],
     ], 'Meer oefenen kan in de <a href="#sim-pipeline">pipeline-simulator</a>.');
+    kern(root, [
+      'Het <b>datapath</b> bewaart en verwerkt data. De <b>control</b> stelt het datapath in voor elke instructie.',
+      '<b>Single-cycle</b>: CPI 1, maar een lange klokcyclus. <b>Pipeline</b>: korte cyclus, en instructies overlappen.',
+      'Pipelining verhoogt de <b>throughput</b>. Eén instructie wordt er niet sneller door.',
+      'Drie soorten hazards: <b>structural</b>, <b>data</b> en <b>control</b>.',
+      '<b>Forwarding</b> lost de meeste data hazards op. Een load-use hazard kost nog één stall.',
+    ]);
   },
 });

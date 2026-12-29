@@ -16,6 +16,7 @@ deel(7, 'opbouw', 'Hoe ziet het examen eruit?', {
         ['5', '§4.1–4.4, §4.6–4.11', 'de les bouwt de processor ook in SystemVerilog'],
         ['6', '§5.1–5.4, §5.8', '']])}
       <p>Op deze site staat bovenaan elk deel de bron. “Aanvulling uit het boek” of “uit de gids” betekent dat het onderwerp daar staat, maar niet of nauwelijks in de slides.</p>
+      <p>De blokken <b>Te onthouden</b> vatten de kern samen. Het is een eigen selectie, geen officiële lijst voor het examen.</p>
       ${kader('Tip voor definities', '<p>Een goede definitie zegt wat iets is, waarvoor het dient, en geeft een kort voorbeeld of een contrast. Voorbeeld: “Throughput is het aantal taken dat een systeem per tijdseenheid afwerkt. Pipelining verhoogt de throughput, maar niet de execution time van één instructie.”</p>')}`);
   },
 });

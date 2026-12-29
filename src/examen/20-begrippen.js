@@ -1,6 +1,8 @@
 /* Examen · begrippenlijst */
 const BEGRIPPEN = [
   [1, 'Abstract machine', 'Een model van een computer op één laag, met enkel de eigenschappen die daar nodig zijn. Een RISC-V-machine is bijvoorbeeld registers, geheugen en instructies, zonder te zeggen hoe de hardware werkt.', 'lagen'],
+  [1, 'Abstractie', 'Details weglaten en enkel de eigenschappen overhouden die je voor een bepaald doel nodig hebt. Zo gebruikt een programmeur een processor zonder de schakeling te kennen.', 'lagen'],
+  [1, 'Microarchitecture', 'De interne organisatie van een processor: de onderdelen, hun verbindingen en de sturing. Twee processoren met dezelfde ISA kunnen een andere microarchitecture hebben.', 'isa'],
   [1, 'Execution time', 'De totale tijd die een computer nodig heeft om een taak af te werken, met I/O en het werk van het besturingssysteem erbij.', 'performance'],
   [1, 'Throughput', 'Het aantal taken dat per tijdseenheid klaar is. Pipelining verhoogt de throughput, niet de snelheid van één instructie.', 'performance'],
   [1, 'CPU execution time', 'De tijd die de processor echt aan een taak rekent, zonder wachten op I/O. Gelijk aan instruction count × CPI × clock cycle time.', 'performance'],

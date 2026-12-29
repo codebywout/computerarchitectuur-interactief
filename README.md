@@ -55,3 +55,5 @@ De test gebruikt Chrome. De site zelf heeft geen afhankelijkheden.
 ## Een deel toevoegen
 
 Zet `deel(module, id, titel, { lead, bron, bouw(root) { … } })` in een bestand in `src/mN/`. De nummering volgt vanzelf uit de volgorde. De pagina krijgt het adres `#mN-id`.
+
+Welke delen je als klaar markeert, blijft in je eigen browser (`localStorage`). Er wordt niets doorgestuurd.

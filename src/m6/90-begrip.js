@@ -16,5 +16,12 @@ deel(6, 'begrip', 'Begrip toetsen', {
       ['Een direct-mapped cache bevat 8 KiB data met blocks van 8 words. Adressen zijn 32 bits. Hoeveel bits heeft de cache in totaal nodig?', `Een block is 32 bytes, dus er zijn 8192 / 32 = 256 blocks. Offset 5 bits, index 8 bits, tag 32 − 8 − 5 = ${b.tag} bits. Per block 256 + ${b.tag} + 1 = ${b.perBlok} bits. Totaal 256 × ${b.perBlok} = ${duizend(`${b.tot}`)} bits.`],
       ['In welke set komt byteadres 0x1A4 bij een 2-way cache met 16 blocks van 16 bytes?', '0x1A4 = 420. Block = 420 / 16 = 26 (naar beneden). Er zijn 16 / 2 = 8 sets. 26 mod 8 = 2, met tag 3.'],
     ], 'Maak zelf nieuwe oefeningen met de <a href="#sim-cache">cache-simulator</a>.');
+    kern(root, [
+      '<b>Temporal locality</b>: hetzelfde adres komt snel terug. <b>Spatial locality</b>: adressen in de buurt ook.',
+      'Een adres bestaat uit <b>tag</b>, <b>index</b> en <b>block offset</b>. De index kiest de set, de tag zegt welk block er staat.',
+      'Meer <b>associativity</b> geeft minder conflict misses, maar vraagt meer vergelijkingen.',
+      '<b>Write-through</b> schrijft elke store ook naar het geheugen. <b>Write-back</b> doet dat pas als het block vervangen wordt.',
+      '<b>AMAT</b> = hit time + miss rate × miss penalty.',
+    ]);
   },
 });

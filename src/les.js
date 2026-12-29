@@ -1,5 +1,19 @@
 /* Bouwstenen van het handboek: elke module bestaat uit delen die je na elkaar leest. */
 const lesNaam = l => COURSE.find(c => c[0] === l)[2], delenVan = l => opgaven.filter(o => o.zitting === l);
+/* Welke delen zijn klaar? Dat staat enkel in deze browser. */
+const Klaar = (() => {
+  const S = 'ca-klaar'; let set; try { set = new Set(JSON.parse(localStorage.getItem(S)) || []); } catch { set = new Set(); }
+  return { is: id => set.has(id), zet(id, aan) { set[aan ? 'add' : 'delete'](id); try { localStorage.setItem(S, JSON.stringify([...set])); } catch { /* opslag geblokkeerd: enkel deze keer */ } App.voortgang(); } };
+})();
+/* De vraag waarmee elke module begint, met haar plaats in de lagen */
+const OPENING = {
+  2: [2, 'In C schrijf je <code>a + b</code>. De processor begrijpt geen C. <b>Welke taal begrijpt hij wel?</b>'],
+  3: [1, 'Je kent nu C en RISC-V. <b>Hoe wordt een C-programma een lopend programma in het geheugen?</b>'],
+  4: [4, 'De instructie <code>add</code> zegt dat twee getallen opgeteld worden. <b>Hoe bouw je een schakeling die dat kan, en die het resultaat onthoudt?</b>'],
+  5: [3, 'Je kan nu een ALU en registers bouwen. <b>Hoe verbind je ze tot een machine die elke instructie uitvoert, en hoe maak je die snel?</b>'],
+  6: [3, 'De processor is snel, maar het geheugen is traag. <b>Hoe vermijd je dat hij telkens moet wachten?</b>'],
+};
+const opening = les => OPENING[les] ? `<div class="opening"><p>${OPENING[les][1]}</p><ol aria-label="Plaats in de lagen">${['C', 'Compiler', 'ISA', 'Processor', 'SystemVerilog', 'Technologie'].map((n, i) => `<li${i === OPENING[les][0] ? ' class="nu" aria-current="true"' : ''}>${n}</li>`).join('')}</ol></div>` : '';
 /* Eén deel van een module. bron = plaats in de slides en het boek. bouw(root) geeft een stopfunctie of een lijst ervan terug.
    De delen krijgen hun nummer in de volgorde waarin ze staan. */
 function deel(les, id, titel, { lead, bron, bouw }) {
@@ -10,10 +24,13 @@ function deel(les, id, titel, { lead, bron, bouw }) {
       id: 'uitleg', titel: 'Uitleg', bouw(root) {
         const i = opgaven.findIndex(o => o.id === sleutel);
         root.classList.add('handboek');
-        add(root, `<header class="begin"><p class="zacht">${lesNaam(les)} · deel ${nr} van ${delenVan(les).length}${bron ? ` · ${bron}` : ''}</p><p class="lead">${lead}</p></header>`);
+        add(root, `<header class="begin"><p class="zacht">${lesNaam(les)} · deel ${nr} van ${delenVan(les).length}${bron ? ` · ${bron}` : ''}</p><p class="lead">${lead}</p>${nr === 1 ? opening(les) : ''}</header>`);
         const stop = [bouw(root)].flat();
         const knop = (o, kant) => o ? `<a class="${kant}" href="#${o.id}"><small>${kant === 'vorige' ? 'Vorige' : 'Volgende'}${o.zitting === les ? '' : ` · ${lesNaam(o.zitting).toLowerCase()}`}</small><b>${o.titel}</b></a>` : '<span></span>';
-        add(root, `<nav class="blader" aria-label="Vorig en volgend deel">${knop(opgaven[i - 1], 'vorige')}${knop(opgaven[i + 1], 'volgende')}</nav>`);
+        const af = add(root, '<div class="afronden"><button type="button"></button></div>').firstChild, vers = () => { const k = Klaar.is(sleutel); af.innerHTML = k ? `${ico('klaar')}Klaar` : 'Markeer als klaar'; af.setAttribute('aria-pressed', k); };
+        af.addEventListener('click', () => { Klaar.zet(sleutel, !Klaar.is(sleutel)); vers(); }); vers();
+        const nav = add(root, `<nav class="blader" aria-label="Vorig en volgend deel">${knop(opgaven[i - 1], 'vorige')}${knop(opgaven[i + 1], 'volgende')}</nav>`);
+        nav.querySelector('.volgende')?.addEventListener('click', () => Klaar.zet(sleutel, true));
         return () => stop.forEach(f => f?.());
       },
     }],
@@ -23,9 +40,28 @@ function deel(les, id, titel, { lead, bron, bouw }) {
 const tekst = (root, html) => add(root, `<section class="prose">${html}</section>`);
 /* Kader voor een definitie, voorbeeld of waarschuwing. soort: '' | 'let' */
 const kader = (naam, html, soort = '') => `<div class="kader ${soort}"><b>${naam}</b>${html}</div>`;
+/* De kern van een deel of module: altijd in dezelfde vorm, zodat je ze snel terugvindt */
+const kern = (root, punten) => add(root, `<section class="kern"><h2>Te onthouden</h2><ul>${punten.map(p => `<li>${p}</li>`).join('')}</ul></section>`);
 /* Kaart met een figuur of demo, met een korte opdracht erboven */
 const demo = (root, titel, html = '') => add(root, `<section class="vak"><h2>${titel}</h2>${html}</section>`);
 /* Eén controlevraag. opties: [[tekst, uitleg]] */
 const check = (root, v, opties, juist, uitleg) => quiz(root, 'Even controleren', [{ v, opties, juist, uitleg }]);
 /* Waar of onwaar. lijst: [[bewering, waar?, uitleg]] */
 const waarOnwaar = (root, lijst) => quiz(root, 'Waar of onwaar?', lijst.map(([v, w, uitleg]) => ({ v, juist: w ? 0 : 1, uitleg, opties: [['Waar'], ['Onwaar']] })));
+/* Zet één begrip tegelijk bij de juiste groep. items: [[tekst, groep, uitleg]] */
+function sorteer(root, titel, groepen, items) {
+  const el = add(root, `<section class="vak sorteer">${spelkop(titel, '<span class="zacht" data-tel></span>')}<p class="kaartje"></p><div class="rij">${groepen.map((g, i) => `<button type="button" data-g="${i}">${g}</button>`).join('')}</div><div class="bericht" role="status"></div><div class="rij"><button type="button" class="p" data-verder>Volgende</button></div></section>`);
+  const b = $('.bericht', el), verder = $('[data-verder]', el), knoppen = [...el.querySelectorAll('[data-g]')]; let i, goed, eerst;
+  const meldt = (k, t) => { b.className = `bericht ${k}`; b.innerHTML = `<div>${t}</div>`; };
+  const uitleg = (it, g) => g === it[1] ? `<b>Juist.</b> ${it[2]}` : `<b>Niet bij ${groepen[g]}.</b> Probeer nog eens.`;
+  const toon = () => { eerst = true; $('.kaartje', el).textContent = items[i][0]; $('[data-tel]', el).textContent = `${i + 1} van ${items.length}`; knoppen.forEach(k => { k.className = ''; k.disabled = false; }); verder.disabled = true; verder.textContent = i === items.length - 1 ? 'Toon score' : 'Volgende'; meldt('', 'Kies een laag.'); };
+  const begin = () => { i = 0; goed = 0; toon(); };
+  el.addEventListener('click', e => {
+    const k = e.target.closest('[data-g]');
+    if (k) { const g = +k.dataset.g, ok = g === items[i][1]; k.className = ok ? 'juist' : 'fout'; if (ok) { if (eerst) goed++; knoppen.forEach(x => { x.disabled = x !== k; }); verder.disabled = false; } eerst = false; if (ok) $('[data-tel]', el).textContent = `${i + 1} van ${items.length}`; meldt(ok ? 'goed' : 'laat', uitleg(items[i], g)); if (ok) knoppen.forEach(x => { x.disabled = true; }); }
+    else if (e.target.closest('[data-verder]')) { if (i === items.length) begin(); else if (++i < items.length) toon(); else { $('.kaartje', el).textContent = `${goed} van ${items.length} meteen juist`; knoppen.forEach(x => { x.className = ''; }); meldt('', goed === items.length ? 'Alles juist bij de eerste poging.' : 'Lees bij je fouten nog eens wat de laag doet, en probeer opnieuw.'); verder.textContent = 'Opnieuw'; } }
+  });
+  begin();
+  Vast.plan({ anker: el, n: items.length, doe: k => meldt('goed', uitleg(items[k], items[k][1])), herstel: () => meldt('', 'Kies een laag.') });
+  return el;
+}

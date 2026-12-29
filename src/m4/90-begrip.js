@@ -16,5 +16,11 @@ deel(4, 'begrip', 'Begrip toetsen', {
       ['Schrijf een register van 8 bits dat bij shift = 1 één plaats naar rechts schuift en links din binnenlaat.', code('always_ff @(posedge clk)\n  if (shift) q <= {din, q[7:1]};')],
       ['Schrijf een teller die van 0 tot 9 telt en dan herbegint.', code("always_ff @(posedge clk)\n  if (rst || count == 4'd9) count <= 0;\n  else                      count <= count + 1;")],
     ]);
+    kern(root, [
+      '<b>Combinational logic</b>: de uitgang hangt enkel af van de ingangen van nu. <b>Sequential logic</b>: ook van de toestand.',
+      'Een <b>D flip-flop</b> neemt d over op de klokflank en houdt die waarde tot de volgende flank.',
+      'In <code>always_comb</code> gebruik je <code>=</code> en krijgt elke uitgang op elk pad een waarde. In <code>always_ff</code> gebruik je <code>&lt;=</code>.',
+      'De klokcyclus moet lang genoeg zijn voor het <b>traagste pad</b> tussen twee flip-flops.',
+    ]);
   },
 });

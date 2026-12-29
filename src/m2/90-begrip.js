@@ -17,5 +17,12 @@ deel(2, 'begrip', 'Begrip toetsen', {
       ['a0 bevat het adres van een array van words, a1 een index i. Verwissel a[i] en a[i+1].', code('  slli t0, a1, 2\n  add  t0, a0, t0     # adres van a[i]\n  lw   t1, 0(t0)\n  lw   t2, 4(t0)\n  sw   t2, 0(t0)\n  sw   t1, 4(t0)')],
       ['Tel hoeveel bits in a0 op 1 staan.', code('  li   t0, 0\nlus:\n  beqz a0, klaar\n  andi t1, a0, 1\n  add  t0, t0, t1\n  srli a0, a0, 1\n  j    lus\nklaar:\n  mv   a0, t0')],
     ], 'Probeer het eerst op papier. Je kan je antwoord testen in de <a href="#sim-riscv">RISC-V-simulator</a>.');
+    kern(root, [
+      'Alles is <b>bits</b>. De betekenis komt van de instructie die ze gebruikt.',
+      'In <b>two’s complement</b> telt de hoogste bit negatief. Daardoor werkt één <code>add</code> voor signed en unsigned.',
+      'RISC-V rekent enkel met <b>registers</b>. Geheugen bereik je met loads en stores.',
+      'Een <b>branch</b> springt als een voorwaarde klopt. Zijn doel is een afstand tot de PC.',
+      'Instructies zijn zelf data in het geheugen: een <b>stored-program computer</b>.',
+    ]);
   },
 });

@@ -1,5 +1,7 @@
 # Richtlijnen voor deze site
 
+- Vertrek van een vraag die de student al heeft, en laat elk deel een vraag van het vorige beantwoorden. Module 1 volgt één programma, `a + b`, door alle lagen; `OPENING` in `src/les.js` geeft elke module haar openingsvraag.
+- `kader` is voor een definitie, `kader(…, 'let')` voor een waarschuwing, `kern` (“Te onthouden”) voor de samenvatting achteraan. Gewone uitleg krijgt geen kaart. Zet `kern` na de vragen, zodat hij geen antwoorden verklapt.
 - Schrijf in het Nederlands voor een beginner. Technische termen blijven Engels, zoals in de slides. Gebruik één vaste term per begrip.
 - Begin met een concreet voorbeeld. Schrijf korte, volledige zinnen: geen telegramstijl.
 - Gebruik enkel leerstof uit de slides en de boeksecties die erbij horen. Vermeld de bron in `bron`.

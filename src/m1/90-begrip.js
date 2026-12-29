@@ -14,5 +14,11 @@ deel(1, 'begrip', 'Begrip toetsen', {
       ['Een programma voert 3 miljard instructies uit met CPI 1,5 op 3 GHz. Wat is de CPU time?', '3·10⁹ × 1,5 / (3·10⁹ per seconde) = 1,5 s.'],
       ['Computer A: 250 ps per cyclus en CPI 2. Computer B: 500 ps en CPI 1,2. Zelfde ISA, zelfde programma. Welke is sneller?', 'Per instructie: A heeft 2 × 250 = 500 ps nodig, B 1,2 × 500 = 600 ps. A is 600 / 500 = 1,2 keer sneller.'],
     ]);
+    kern(root, [
+      'CPU time = <b>instruction count × CPI × clock cycle time</b>. Eén factor alleen zegt niets.',
+      '<b>Execution time</b> is de tijd voor één taak. <b>Throughput</b> is het aantal taken per tijdseenheid.',
+      'De <b>ISA</b> zegt wat instructies doen. De <b>microarchitecture</b> zegt hoe een processor ze uitvoert.',
+      '<b>Amdahl</b>: het deel dat je niet versnelt, begrenst de winst.',
+    ]);
   },
 });

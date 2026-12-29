@@ -14,5 +14,11 @@ deel(3, 'begrip', 'Begrip toetsen', {
       [`Vertaal naar RV64. ${code('long max(long a, long b) {\n    if (a < b) return b;\n    return a;\n}')}`, code('max:\n  bge  a0, a1, klaar   # niet a < b\n  mv   a0, a1\nklaar:\n  ret')],
       [`Vertaal naar RV64. Welke registers moet je bewaren? ${code('long g(long x) {\n    return f(x) + x;\n}')}`, `${code('g:\n  addi sp, sp, -16\n  sd   ra, 8(sp)\n  sd   s0, 0(sp)\n  mv   s0, a0        # bewaar x\n  call f\n  add  a0, a0, s0\n  ld   s0, 0(sp)\n  ld   ra, 8(sp)\n  addi sp, sp, 16\n  ret')}<p>ra, want <code>call</code> overschrijft hem. En s0, want die moet voor onze oproeper onveranderd blijven. x moet de oproep van f overleven, dus a0 of een t-register volstaat niet.</p>`],
     ]);
+    kern(root, [
+      '<b>Compiler</b>: C naar assembly. <b>Assembler</b>: assembly naar object module. <b>Linker</b>: object modules samen tot een executable. <b>Loader</b>: executable in het geheugen, en starten.',
+      'Een <b>pointer</b> is een adres met een type. p + 1 gaat één element verder, niet één byte.',
+      '<b>Calling conventions</b>: argumenten in a0–a7, resultaat in a0, return address in ra.',
+      '<b>Callee-saved</b> (sp, s0–s11): de opgeroepen functie bewaart ze. <b>Caller-saved</b> (ra, t- en a-registers): de oproeper bewaart ze als hij ze nog nodig heeft.',
+    ]);
   },
 });

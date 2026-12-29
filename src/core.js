@@ -102,6 +102,11 @@ const App = {
     addEventListener('hashchange', () => this.toon());
     this.toon();
   },
+  /* Vinkje bij elk deel dat klaar is, en per module hoeveel */
+  voortgang() {
+    document.querySelectorAll('#menu a[data-d]').forEach(a => { const k = Klaar.is(a.hash.slice(1)); $('.nr', a).innerHTML = k ? `${ico('klaar')}<span class="onzichtbaar">klaar</span>` : a.dataset.d; });
+    document.querySelectorAll('#menu [data-m]').forEach(s => { const l = opgaven.filter(o => o.zitting === +s.dataset.m), k = l.filter(o => Klaar.is(o.id)).length; s.textContent = k ? `${k} / ${l.length}` : ''; s.title = `${k} van ${l.length} delen klaar`; });
+  },
   toon() {
     const menu = $('#menu');
     const [oid, tid] = location.hash.slice(1).split('/');
@@ -110,7 +115,8 @@ const App = {
     document.title = `${o.titel} · Computerarchitectuur`;
     $('#titel').textContent = o.titel;
     $('#menu').innerHTML = `<a class="merk" href="#${opgaven[0].id}">${MERK}<span><b>CA interactief</b>Computerarchitectuur</span></a>`
-      + COURSE.filter(([n]) => opgaven.some(x => x.zitting === n)).map(([n, t, naam]) => `${n === 1 ? '<p>Leerstof</p>' : n === 7 ? '<p>Oefenen</p>' : ''}<details${n === o.zitting ? ' open' : ''}><summary><b>${naam}</b>${t}</summary>` + opgaven.filter(x => x.zitting === n).map(x => `<a href="#${x.id}"${x === o ? ' aria-current="page"' : ''}><span class="nr">${x.nr}</span>${x.titel}</a>`).join('') + '</details>').join('');
+      + COURSE.filter(([n]) => opgaven.some(x => x.zitting === n)).map(([n, t, naam]) => `${n === 1 ? '<p>Leerstof</p>' : n === 7 ? '<p>Oefenen</p>' : ''}<details${n === o.zitting ? ' open' : ''}><summary><b>${naam}<span data-m="${n}"></span></b>${t}</summary>` + opgaven.filter(x => x.zitting === n).map(x => `<a href="#${x.id}" data-d="${x.nr}"${x === o ? ' aria-current="page"' : ''}><span class="nr">${x.nr}</span>${x.titel}</a>`).join('') + '</details>').join('');
+    this.voortgang();
     menu.querySelector('details[open]')?.scrollIntoView({ block: 'nearest' });
     const app = $('#app');
     app.innerHTML = '<div class="blad"></div>'; app.scrollTop = 0;
