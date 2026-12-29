@@ -81,7 +81,7 @@ deel(4, 'fsm', 'Finite state machines', {
         tekst(root, `<p>De Moore-uitgang verandert enkel na een klokflank en blijft precies één cyclus 1. De Mealy-uitgang reageert meteen op <code>in</code>, dus vroeger, maar hoe lang hij 1 blijft, hangt af van wanneer <code>in</code> verandert. Een Mealy-machine heeft vaak minder toestanden nodig. Een Moore-machine is makkelijker na te gaan en wordt daarom vaker gebruikt.</p>
       <p>In SystemVerilog volgt een FSM hetzelfde patroon van state register, next-state logic en output logic. Met <code>enum</code> geef je de toestanden een naam:</p>
       ${code("module edge_detect_moore(input logic clk, rst, in, output logic out);\n  typedef enum logic [1:0] {S1, S2, S3} state_t;\n  state_t state, next;\n\n  always_ff @(posedge clk)\n    if (rst) state <= S1;\n    else     state <= next;\n\n  always_comb begin\n    next = state;               // standaard: blijf\n    out  = 1'b0;                // standaard: uitgang 0\n    case (state)\n      S1: if (in) next = S2;\n      S2: begin\n        out = 1'b1;\n        if (in) next = S3; else next = S1;\n      end\n      S3: if (!in) next = S1;\n      default: next = S1;\n    endcase\n  end\nendmodule")}
-            <p>FSM’s dienen vooral als <b>control</b>: ze sturen een datapath over meerdere cycli, zoals bij de vermenigvuldiger, die moet weten in welke stap hij zit.</p>
+            <p>FSM’s dienen vooral als <b>control</b>. Ze sturen een datapath over meerdere cycli, zoals bij de vermenigvuldiger, die moet weten in welke stap hij zit.</p>
       ${BUITEN('FSM’s als apart onderwerp en <code>enum</code> staan enkel in de gids.')}
       <p>Naast toestanden beschrijf je in SystemVerilog ook hele geheugens.</p>`);
     vragen(root, 'Oefen zelf', [

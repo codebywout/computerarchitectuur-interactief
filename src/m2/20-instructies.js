@@ -5,7 +5,7 @@ deel(2, 'toestand', 'Registers en geheugen', {
   bouw(root) {
     tekst(root, `<p>Alles wat een instructie kan veranderen, noemen we de <b>toestand</b> van de computer. Een programma uitvoeren is die toestand stap voor stap aanpassen, tot het antwoord erin staat. In RISC-V heeft ze drie onderdelen.</p>
       <h2>1. Registers</h2>
-      <p>Een <b>register</b> is een vakje in de processor dat één getal bewaart. Er zijn er 32, <code>x0</code> tot <code>x31</code>. Rekenen kan <b>enkel</b> met getallen in registers. <code>x0</code> is bijzonder: daar staat altijd 0 in, en wat je erin schrijft, verdwijnt.</p>
+      <p>Een <b>register</b> is een vakje in de processor dat één getal bewaart. Er zijn er 32, <code>x0</code> tot <code>x31</code>. Rekenen kan <b>enkel</b> met getallen in registers. <code>x0</code> is bijzonder. Daar staat altijd 0 in, en wat je erin schrijft, verdwijnt.</p>
       <p>Waarom niet veel meer registers? Omdat ze dan trager worden: <i>smaller is faster</i>. Het verschil met het geheugen is groot (cijfers uit 2020):</p>
       ${tabel(['', 'Register', 'Geheugen'], [['Hoeveel', '32', 'miljarden bytes'], ['Tijd per toegang', '0,25 ns', '50 ns, 200 keer meer'], ['Energie per toegang', '0,1 pJ', '1000 pJ, 10 000 keer meer']])}
       <p>Elk register heeft ook een naam die zegt waarvoor je het gebruikt. In code schrijf je die naam, bijvoorbeeld <code>a0</code> in plaats van <code>x10</code>.</p>
@@ -14,7 +14,7 @@ deel(2, 'toestand', 'Registers en geheugen', {
       <p>Hoe breed een register is, hangt af van de versie. In <b>RV32I</b>, gebruikt in het boek en in kleine voorbeelden, is dat 32 bits. In <b>RV64I</b>, gebruikt in de oefeningen en op deze site, is het 64 bits. Die breedte heet de <b>machine word</b>. Een gewone <b>word</b> is in RISC-V altijd 32 bits.</p>
       <h2>2. Geheugen</h2>
       <p>Wat niet in de registers past, staat in het <b>geheugen</b>: een lange rij bytes, elk met een adres. Om ermee te rekenen, kopieer je een waarde eerst naar een register. Heeft een programma meer variabelen dan er registers zijn, dan zet de compiler de minst gebruikte in het geheugen (<b>spilling</b>).</p>
-      <p>Adressen zijn even breed als registers. Met 32 bits kan je 4 GiB aanduiden, met 64 bits veel meer dan er ooit in een computer zit. Niet elk adres bestaat dus echt: gebruik je er een waar niets zit, zoals adres 0, dan stopt het programma met een <b>fault</b>.</p>
+      <p>Adressen zijn even breed als registers. Met 32 bits kan je 4 GiB aanduiden, met 64 bits veel meer dan er ooit in een computer zit. Niet elk adres bestaat dus echt. Gebruik je er een waar niets zit, zoals adres 0, dan stopt het programma met een <b>fault</b>.</p>
       <h2>3. Program counter</h2>
       <p>De <b>Program Counter</b> (PC) bevat het adres van de instructie die aan de beurt is.</p>
       <p>Je kan de toestand bekijken: in de <a href="#sim-riscv">simulator</a> zie je na elke instructie wat er in de registers en het geheugen staat. Die toestand gaan we nu veranderen, te beginnen met rekenen in de registers.</p>`);
@@ -43,7 +43,7 @@ deel(2, 'rekenen', 'Rekenen met registers', {
     stop.push(programma(root, 'Voer de drie instructies uit', { bron: 'add  t0, a0, a1    # t0 = g + h\naddi t1, a2, 3     # t1 = i + 3\nsub  a0, t0, t1    # f = t0 - t1', start: { a0: 10, a1: 7, a2: 2 }, regs: ['a0', 'a1', 'a2', 't0', 't1'] }, 'Voorspel telkens welk register verandert, en druk dan op Volgende.'));
     tekst(root, `<p>Op het einde staat f in a0, en de oude waarde van g is daarmee weg. Dat mag, omdat we g niet meer nodig hebben, maar onthoud dat een register niets bijhoudt van wat er vroeger in stond.</p>`);
     uitgewerkt(root, 'Vertaal a = b − c + 2·d', 'b staat in a0, c in a1 en d in a2. Zet a in a0. Er is geen vermenigvuldiging nodig.', ['Splits op: eerst b − c, dan 2·d, dan de som.', '2·d is hetzelfde als d + d.', code('sub a0, a0, a1    # b - c\nadd t0, a2, a2    # 2 * d\nadd a0, a0, t0'), 'Drie bewerkingen, dus drie instructies.']);
-    tekst(root, `<p>Nu zie je ook waarom het handig is dat <code>x0</code> altijd 0 bevat: met die vaste 0 heb je voor allerlei eenvoudige opdrachten geen aparte instructie nodig.</p>
+    tekst(root, `<p>Nu zie je ook waarom het handig is dat <code>x0</code> altijd 0 bevat. Met die vaste 0 heb je voor allerlei eenvoudige opdrachten geen aparte instructie nodig.</p>
       ${tabel(['Je wil', 'Je schrijft', 'Kortere naam'], [['5 in t0 zetten', '<code>addi t0, zero, 5</code>', '<code>li t0, 5</code> (load immediate)'], ['a1 naar t0 kopiëren', '<code>addi t0, a1, 0</code>', '<code>mv t0, a1</code> (move)'], ['het teken van t0 omkeren', '<code>sub t0, zero, t0</code>', '<code>neg t0, t0</code>'], ['niets doen', '<code>addi zero, zero, 0</code>', '<code>nop</code> (no operation)']])}
       <p>De kortere namen heten <b>pseudo-instructions</b>. Je mag ze schrijven, maar de processor kent ze niet: de <b>assembler</b>, het programma dat assembly in bits omzet, vervangt ze door de echte instructie. Optellen en aftrekken bekijken een register als één getal. Soms wil je net elke bit apart behandelen.</p>`);
     quiz(root, 'Even controleren', [
@@ -57,7 +57,7 @@ deel(2, 'rekenen', 'Rekenen met registers', {
 });
 
 deel(2, 'bitwise', 'Werken met losse bits', {
-  lead: 'Een register hoeft geen getal voor te stellen: je kan de 64 bits ook zien als 64 losse <b>schakelaars</b>. Hoe zet je er één aan zonder de andere te veranderen?',
+  lead: 'Een register hoeft geen getal voor te stellen. Je kan de 64 bits ook zien als 64 losse <b>schakelaars</b>. Hoe zet je er één aan zonder de andere te veranderen?',
   bron: 'Les 2 · slides 2 · boek §2.6',
   bouw(root) {
     tekst(root, `<p>Neem de rechten van een bestand: lezen, schrijven en uitvoeren. Elk recht is ja of nee, dus drie bits volstaan, en 101 betekent dan dat je mag lezen en uitvoeren maar niet schrijven. Zo passen er acht ja-neevragen in één byte, op voorwaarde dat je één bit kan bekijken of veranderen zonder de andere te raken.</p>
