@@ -1,0 +1,21 @@
+{
+  "name": "Computerarchitectuur: huiswerk",
+  "image": "registry.gitlab.kuleuven.be/distrinet/education/computer-architecture/computer-architecture-exercises/comparch-image:latest",
+  "workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}/huiswerk",
+  "remoteUser": "ubuntu",
+  "overrideCommand": true,
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-python.python",
+        "ms-python.debugpy",
+        "vadimcn.vscode-lldb",
+        "llvm-vs-code-extensions.vscode-clangd",
+        "sunshaoce.RISC-V",
+        "surfer-project.surfer",
+        "mshr-h.veriloghdl",
+        "ms-vscode.hexeditor"
+      ]
+    }
+  }
+}
