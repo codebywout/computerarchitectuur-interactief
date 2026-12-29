@@ -103,4 +103,11 @@ textarea{display:block;width:100%;min-height:300px;padding:10px 12px;resize:vert
 .figuur{max-width:78ch;margin:4px 0 8px;padding:8px 0;font-size:16px;text-align:center}.figuur .bits{justify-content:center;gap:6px;margin:0 0 18px;flex-wrap:nowrap}.figuur .bits button{flex:0 1 56px;padding:8px 0;font-size:24px;min-width:0}
 .figuur dl{display:grid;grid-template-columns:repeat(3,minmax(0,140px));justify-content:center;margin:0}.figuur dt{color:var(--zacht)}.figuur dd{display:flex;align-items:center;justify-content:center;height:52px;margin:0;font-size:32px}.figuur .pixel{width:40px;height:40px;border:1px solid var(--veld)}
 .figuur figcaption{margin-top:10px;color:var(--zacht)}
-.proef .vak{background:none;border:0;border-top:1px solid var(--rand);border-radius:0;padding:18px 0 4px}
+/* doorlopend hoofdstuk: één kolom, geen kaarten of gekleurde vlakken */
+.handboek.doorlopend{max-width:760px}.doorlopend .prose>*{max-width:none}.doorlopend .figuur{max-width:none}
+.doorlopend .vak{background:none;border:0;border-block:1px solid var(--rand);border-radius:0;padding:16px 0}.doorlopend .schuif{--vlak:var(--bg)}
+.doorlopend .speler{box-shadow:none;border:0;padding:4px 0}
+.doorlopend .uitgewerkt{background:none;border-left:3px solid var(--veld);border-radius:0;padding:2px 0 2px 16px}
+.doorlopend .kern{border:0;border-radius:0;padding:12px 0 0}
+.doorlopend .uitgewerkt{display:flex;flex-direction:column;align-items:flex-start}.doorlopend .uitgewerkt ol{order:1;margin:10px 0 0}
+.doorlopend .bericht:not(.goed):not(.laat){background:none;border:0;padding-inline:0;align-content:start}
