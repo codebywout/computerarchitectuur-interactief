@@ -99,3 +99,8 @@ textarea{display:block;width:100%;min-height:300px;padding:10px 12px;resize:vert
 .ascii :is(th,td){padding:3px 7px;text-align:center}
 .bits button.s-teken[aria-pressed]{border-bottom-color:var(--laat)}.bits button.s-exp[aria-pressed]{border-bottom-color:var(--goed)}.bits button.s-frac[aria-pressed]{border-bottom-color:var(--stam)}
 .uitgewerkt .schuif{background:none}
+/* proef: figuur en vraag zonder kaart */
+.figuur{max-width:78ch;margin:4px 0 8px;padding:8px 0;font-size:16px;text-align:center}.figuur .bits{justify-content:center;gap:6px;margin:0 0 18px;flex-wrap:nowrap}.figuur .bits button{flex:0 1 56px;padding:8px 0;font-size:24px;min-width:0}
+.figuur dl{display:grid;grid-template-columns:repeat(3,minmax(0,140px));justify-content:center;margin:0}.figuur dt{color:var(--zacht)}.figuur dd{display:flex;align-items:center;justify-content:center;height:52px;margin:0;font-size:32px}.figuur .pixel{width:40px;height:40px;border:1px solid var(--veld)}
+.figuur figcaption{margin-top:10px;color:var(--zacht)}
+.proef .vak{background:none;border:0;border-top:1px solid var(--rand);border-radius:0;padding:18px 0 4px}

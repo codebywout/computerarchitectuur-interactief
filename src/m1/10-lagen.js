@@ -5,44 +5,23 @@ deel(1, 'digitaal', 'Eén machine voor alles', {
   lead: 'Je smartphone is telefoon, kaart, camera en spelconsole tegelijk. Hoe kan <b>één toestel</b> dat allemaal?',
   bron: 'Les 1 · slides 1 · boek §1.1',
   bouw(root) {
-    tekst(root, `<p>Vijftig jaar geleden had je voor elke soort informatie iets anders nodig. Geluid zat als een groef in een plaat. Een foto zat op lichtgevoelig papier. Tekst stond gedrukt. Elk toestel kon maar één ding.</p>
-      <p>Drie ideeën hebben dat veranderd. Samen maakten ze de <b>informatierevolutie</b> mogelijk.</p>
-      <h2>Idee 1: alles wordt bits</h2>
-      <p>Een <b>bit</b> is een 0 of een 1. Met een rij bits kan je bijna elke soort informatie voorstellen. De truc is telkens dezelfde: maak er eerst getallen van, en schrijf die getallen in bits.</p>`);
-    const d = demo(root, 'Maak er bits van', '<p>Kies een soort informatie en verander ze.</p>');
-    wissel(d, 'Soort informatie', [['getal', 'Getal'], ['tekst', 'Tekst'], ['beeld', 'Beeld'], ['geluid', 'Geluid']], 'getal', (u, v) => {
-      if (v === 'getal') regelaars(u, [['g', 'Getal', 0, 255, 1, 77]], ({ g }) => { const w = $('[data-u]', u) || add(u, '<div data-u style="margin-top:12px"></div>'); w.innerHTML = `${tabel([128, 64, 32, 16, 8, 4, 2, 1], [bits8(g).split('').map(b => `<b>${b}</b>`)], { cls: 'regs' })}<p style="margin-top:8px">${g} = ${[128, 64, 32, 16, 8, 4, 2, 1].filter(x => g & x).join(' + ') || 0}. Elke plaats is twee keer zoveel waard als de plaats rechts ervan.</p>`; }, 0);
-      if (v === 'tekst') {
-        const i = add(u, '<div><label for="m1-t">Typ een woord (zonder accenten)</label><input id="m1-t" type="text" maxlength="8" value="Hallo" style="max-width:240px;display:block;margin-top:4px"></div>'), w = add(u, '<div style="margin-top:12px"></div>');
-        const toon = () => { const t = [...$('input', i).value].filter(c => c.charCodeAt(0) < 128); w.innerHTML = `${tabel(['Teken', 'Getal', 'Bits'], t.map(c => [c === ' ' ? 'spatie' : veiligTekst(c), c.charCodeAt(0), `<code>${bits8(c.charCodeAt(0))}</code>`]), { cls: 'regs' })}<p style="margin-top:8px">Elk teken heeft een afgesproken getal. ${t.length} tekens zijn ${t.length * 8} bits.</p>`; };
-        $('input', i).addEventListener('input', toon); toon();
-      }
-      if (v === 'beeld') {
-        const P = [0, 0, 255, 255, 0, 0, 0, 255, 90, 90, 255, 0, 255, 90, 255, 255, 90, 255, 255, 90, 90, 90, 90, 255, 0, 255, 90, 90, 255, 0, 0, 0, 255, 255, 0, 0], S = [0, 90, 180, 255]; let n = 8;
-        const el = add(u, `<div class="pixels"><div class="puzzel" role="group" aria-label="Pixels">${P.map((_, i) => `<button type="button" data-px="${i}"></button>`).join('')}</div><div></div></div>`);
-        const toon = () => { el.querySelectorAll('[data-px]').forEach((b, i) => { b.style.background = `rgb(${P[i]},${P[i]},${P[i]})`; b.setAttribute('aria-label', `Pixel ${i + 1}: ${P[i]}`); b.setAttribute('aria-pressed', i === n); }); el.lastElementChild.innerHTML = `<p>Klik op een vakje om het lichter of donkerder te maken.</p><p>Een beeld is een rooster van <b>pixels</b>. Elke pixel is een getal: 0 is zwart, 255 is wit.</p><p>Pixel ${n + 1} heeft waarde <b>${P[n]}</b>, dus <code>${bits8(P[n])}</code>.</p><p>Het hele beeld: 36 pixels × 8 bits = 288 bits.</p>`; };
-        el.addEventListener('click', e => { const b = e.target.closest('[data-px]'); if (b) { n = +b.dataset.px; P[n] = S[(S.indexOf(P[n]) + 1) % 4]; toon(); } }); toon();
-      }
-      if (v === 'geluid') regelaars(u, [['n', 'Metingen', 4, 40, 4, 12], ['b', 'Bits per meting', 1, 6, 1, 3]], ({ n, b }) => {
-        const w = $('[data-u]', u) || add(u, '<div data-u style="margin-top:12px"></div>'), f = x => .5 + .3 * Math.sin(x * 9) + .15 * Math.sin(x * 23 + 1), X = x => 10 + x * 600, Y = y => 150 - y * 130, L = 2 ** b - 1;
-        const q = Array.from({ length: n }, (_, k) => Math.round(f((k + .5) / n) * L));
-        w.innerHTML = `<svg class="beeld golfje" style="max-width:640px" viewBox="0 0 620 160" role="img" aria-label="Geluidsgolf met ${n} metingen">${q.map((g, k) => `<rect x="${X(k / n) + 1}" y="${Y(g / L)}" width="${600 / n - 2}" height="${Math.max(1, 150 - Y(g / L))}"/>`).join('')}<path d="M${Array.from({ length: 121 }, (_, k) => `${X(k / 120)} ${Y(f(k / 120))}`).join('L')}"/></svg><p style="margin-top:8px">Geluid is een golf. Je meet haar hoogte op vaste momenten. Meer metingen en meer bits volgen de golf beter, maar kosten meer plaats: ${n} × ${b} = <b>${n * b} bits</b>.</p>`;
-      }, 0);
-    });
-    tekst(root, `<p>Video is een reeks beelden, dus ook dat zijn getallen. Zelfs een <b>programma</b> stel je voor met bits. Dat wordt belangrijk in module 2.</p>
-      <p>Niet alles lukt al. Voor geur bijvoorbeeld bestaat nog geen goede digitale voorstelling.</p>
-      <h2>Idee 2: één machine, elk programma</h2>
-      <p>Is alles bits, dan hoef je maar één soort machine te bouwen: een machine die bits verwerkt. Wat ze met die bits doet, staat in een <b>programma</b>. Een ander programma maakt er een ander toestel van. Zo’n machine heet een <b>universele digitale computer</b>.</p>`);
-    const e = demo(root, 'Zelfde machine, zelfde data, ander programma', '<p>De data zijn steeds dezelfde 16 bits. Kies welk programma de computer uitvoert.</p>');
-    wissel(e, 'Programma', [['som', 'Tel op'], ['tekst', 'Toon als tekst'], ['pixels', 'Toon als pixels']], 'som', (u, v) => {
-      u.innerHTML = `${keten([['Data', '01001000 01101001'], ['Computer', { som: 'programma “tel op”', tekst: 'programma “tekst”', pixels: 'programma “pixels”' }[v]], ['Resultaat', { som: '72 + 105 = 177', tekst: 'Hi', pixels: '<span class="tint" style="background:rgb(72,72,72)"></span><span class="tint" style="background:rgb(105,105,105)"></span>' }[v]]])}<p>${{ som: 'Dit programma leest twee getallen: 72 en 105.', tekst: 'Dit programma zoekt welke tekens bij 72 en 105 horen: H en i.', pixels: 'Dit programma tekent twee grijze vakjes met helderheid 72 en 105.' }[v]} De bits zeggen zelf niet wat ze betekenen. Dat bepaalt het programma.</p>`;
-    });
-    tekst(root, `<p>Er zijn grenzen. Een echte computer heeft geen oneindig geheugen. En er bestaan vragen waarvan bewezen is dat geen enkele computer ze ooit kan berekenen.</p>
-      <h2>Idee 3: alles verbonden</h2>
-      <p>Bits kan je kopiëren en over een draad of door de lucht sturen. Eén wereldwijd netwerk, het internet, verbindt al die computers. Dat heet <b>universele digitale communicatie</b>.</p>
-      <h2>Waarover gaat deze cursus?</h2>
-      <p>Deze cursus gaat over idee 2: <b>hoe bouw je zo’n universele computer?</b> Daarvoor heb je ook een deel van idee 1 nodig. Idee 3 hoort bij andere vakken.</p>
-      <p>Kan je programmeren in Python, dan weet je al hoe je een computer iets laat doen. Je weet dan nog niet hoe je een toestel bouwt dat Python uitvoert. Dat tweede leer je hier.</p>`);
+    root.classList.add('proef');
+    tekst(root, `<p>Vijftig jaar geleden had je voor elk van die taken een apart toestel nodig, omdat elke soort informatie op haar eigen manier werd bewaard: geluid als een groef in een plaat, een foto op lichtgevoelig papier en een tekst in inkt. Een platenspeler kan niets met een foto. Wil je één toestel dat alles kan, dan moet alle informatie dus eerst dezelfde vorm krijgen.</p>
+      <p>Die vorm is de <b>bit</b>, iets met maar twee standen: 0 of 1. Eén bit zegt weinig, maar acht bits na elkaar, een <b>byte</b>, kunnen al op 256 verschillende manieren staan. Klik hieronder op de bits en kijk wat er met de byte gebeurt.</p>`);
+    const f = add(root, `<figure class="figuur"><div class="bits" role="group" aria-label="Acht bits"></div><dl></dl><figcaption>Dezelfde acht bits, op drie manieren gelezen.</figcaption></figure>`);
+    let g = 72;
+    const rij = $('.bits', f), uit = $('dl', f);
+    const toon = () => {
+      rij.innerHTML = [128, 64, 32, 16, 8, 4, 2, 1].map(w => `<button type="button" data-w="${w}" aria-pressed="${!!(g & w)}" aria-label="Bit met waarde ${w}"><small>${w}</small>${g & w ? 1 : 0}</button>`).join('');
+      uit.innerHTML = `<div><dt>als getal</dt><dd>${g}</dd></div><div><dt>als teken</dt><dd>${g > 32 && g < 127 ? veiligTekst(String.fromCharCode(g)) : '<span class="zacht">geen</span>'}</dd></div><div><dt>als grijze pixel</dt><dd><span class="pixel" style="background:rgb(${g},${g},${g})"></span></dd></div>`;
+    };
+    rij.addEventListener('click', e => { const k = e.target.closest('button'); if (!k) return; g ^= +k.dataset.w; toon(); $(`[data-w="${k.dataset.w}"]`, rij).focus(); });
+    toon();
+    tekst(root, `<p>Aan de bits zelf kan je niet zien wat ze voorstellen. Dezelfde byte is het getal 72, de letter H of een donkergrijze pixel, naargelang wie haar leest. Juist daardoor kan je er zoveel mee: een tekst wordt een rij tekencodes, een foto een rooster van pixelwaarden en geluid een lange reeks metingen van de geluidsgolf. Video is op zijn beurt een reeks beelden. Voor geur bestaat er nog geen goede manier, maar bijna al de rest kan je als bits opschrijven.</p>
+      <h2>Dan volstaat één machine</h2>
+      <p>Als alle informatie uit bits bestaat, heb je maar één soort machine nodig, namelijk een machine die bits verwerkt. Wat ze ermee doet, wordt bepaald door het <b>programma</b>, en dat programma is zelf ook een rij bits die je kan opslaan, kopiëren en vervangen. Daarom kan je smartphone de weg leren wijzen doordat je een app installeert, zonder dat er iets aan de hardware verandert. Zo’n machine heet een <b>universele digitale computer</b>. Universeel betekent wel niet onbeperkt: het geheugen is eindig, en er bestaan vragen waarvan bewezen is dat geen enkele computer ze kan beantwoorden.</p>
+      <p>Omdat bits bovendien makkelijk te versturen zijn, konden al die computers ook met elkaar verbonden worden in één netwerk, het internet. Deze drie stappen samen, alles als bits, één machine voor elk programma en alles verbonden, vormen de <b>informatierevolutie</b>.</p>
+      <p>Deze cursus gaat over de middelste stap. Als je in Python programmeert, weet je al hoe je een computer iets laat doen, maar nog niet hoe je een toestel bouwt dat Python kan uitvoeren. Dat leer je hier. Eerst bekijken we welke soorten computers er bestaan, want niet elke computer ziet eruit als een computer.</p>`);
     check(root, 'Een muziekspeler uit 1980 kan geen navigatie. Een smartphone krijgt navigatie door een app te installeren. Welk idee zie je hier?', [['Alles wordt bits', 'Dat helpt, maar verklaart niet waarom hetzelfde toestel iets nieuws kan.'], ['Eén machine voert elk programma uit', ''], ['Alles is verbonden', 'Het netwerk brengt de app naar je toestel, maar voert ze niet uit.']], 1, 'De hardware blijft gelijk. Enkel het programma is nieuw.');
     kern(root, ['<b>Universele digitale voorstelling</b>: getallen, tekst, beeld, geluid en programma’s schrijf je allemaal als bits.', '<b>Universele digitale computer</b>: één machine voert in principe elke verwerking uit. Het programma bepaalt welke.', '<b>Universele digitale communicatie</b>: één netwerk verbindt alle computers.']);
   },
