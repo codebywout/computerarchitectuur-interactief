@@ -29,8 +29,8 @@ deel(2, 'kommagetallen', 'Kommagetallen', {
 /* Getallenlijn met alle positieve waarden van het formaat 1-4-3 tot max */
 function floatlijn(max, t) {
   const A = []; for (let v = 0; v < 120; v++) { const e = v >> 3, f = v & 7, w = e ? (1 + f / 8) * 2 ** (e - 7) : f / 8 * 2 ** -6; if (w <= max) A.push([w, e]); }
-  const X = w => 20 + w / max * 600;
-  return `<div class="schuif"><svg class="beeld floatlijn" style="max-width:700px;--min:560px" viewBox="0 0 640 74" role="img" aria-label="Alle voorstelbare getallen van 0 tot ${komma(max)}"><path class="aslijn" d="M20 44H620"/>${A.map(([w, e]) => `<path class="${e ? 'n' : 'd'}" d="M${X(w).toFixed(1)} 20V44"/>`).join('')}${t.map(([w, l]) => `<text class="as" x="${X(w)}" y="60">${l}</text>`).join('')}</svg></div>`;
+  const X = w => 12 + w / max * 404;
+  return `<svg class="beeld floatlijn" style="max-width:516px" viewBox="0 0 430 74" role="img" aria-label="Alle voorstelbare getallen van 0 tot ${komma(max)}"><path class="aslijn" d="M12 44H418"/>${A.map(([w, e]) => `<path class="${e ? 'n' : 'd'}" d="M${X(w).toFixed(1)} 20V44"/>`).join('')}${t.map(([w, l]) => `<text class="as" x="${X(w)}" y="60">${l}</text>`).join('')}</svg>`;
 }
 
 deel(2, 'floats', 'Floating point in bits', {

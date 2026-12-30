@@ -40,16 +40,19 @@ function padfiguur(w = {}, { namen = false } = {}) {
 /* De 12 bits van een I-type immediate komen achteraan, en de linkse bit wordt herhaald */
 const immfiguur = woord => {
   const b = bit5(woord, 32), W = 12.6, x = i => 12 + i * W, vak = (van, n, y, t, k, o) => doos(x(van), y, n * W - 2, 30, t, k, '', 'c as') + (o ? label(x(van) + n * W / 2, y + (y < 40 ? -12 : 44), o, 'as') : '');
-  return tekening(428, 160, `De immediate ${b.slice(0, 12)} staat vooraan in de instructie. Ze komt achteraan in de uitgang, en haar linkse bit wordt 20 keer herhaald.`, vak(0, 12, 26, b.slice(0, 12), 'blauw', 'immediate') + vak(12, 5, 26, b.slice(12, 17), '', 'rs1') + vak(17, 3, 26, b.slice(17, 20), '') + vak(20, 5, 26, b.slice(20, 25), '', 'rd') + vak(25, 7, 26, b.slice(25), '', 'opcode')
-    + pijl([[x(8), 58], [x(26), 102]], 'b') + pijl([[x(.5), 58], [x(4), 102]], 'b') + vak(0, 20, 104, `20 × ${b[0]}`, '', '') + vak(20, 12, 104, b.slice(0, 12), 'blauw', '') + label(x(16), 148, 'uitgang van de Imm Gen: 32 bits', 'as'));
+  return tekening(428, 160, `De immediate ${b.slice(0, 12)} staat vooraan in de instructie. Ze komt achteraan in de uitgang, en haar linkse bit wordt 20 keer herhaald.`, vak(0, 12, 26, b.slice(0, 12), 'geel', 'immediate') + vak(12, 5, 26, b.slice(12, 17), 'blauw', 'rs1') + vak(17, 3, 26, b.slice(17, 20), '') + vak(20, 5, 26, b.slice(20, 25), 'groen', 'rd') + vak(25, 7, 26, b.slice(25), '', 'opcode')
+    + pijl([[x(8), 58], [x(26), 102]], 'b') + pijl([[x(.5), 58], [x(4), 102]], 'b') + vak(0, 20, 104, `20 × ${b[0]}`, '', '') + vak(20, 12, 104, b.slice(0, 12), 'geel', '') + label(x(16), 148, 'uitgang van de Imm Gen: 32 bits', 'as'));
 };
+
+/* Van opcode naar bewerking in twee stappen */
+const alustapfiguur = () => tekening(430, 142, 'De control maakt van de opcode 0110011 de ALUOp 10. De ALU control maakt daar met bit 30 en funct3 de code 0010 van, en de ALU telt op.', label(30, 28, 'opcode', 'as') + label(30, 64, '0110011', 'c as b vet') + pijl([[4, 46], [66, 46]], 'b') + doos(67, 22, 74, 48, 'control') + label(174, 28, 'ALUOp', 'c as') + label(174, 64, '10', 'c b vet') + pijl([[142, 46], [207, 46]], 'b') + doos(208, 22, 90, 48, 'ALU control') + label(334, 28, 'aluControl', 'c mini') + label(334, 64, '0010', 'c b vet') + pijl([[299, 46], [369, 46]], 'b') + doos(370, 22, 56, 48, 'ALU', '', 'telt op') + pijl([[253, 112], [253, 71]], 'b') + label(253, 122, 'bit 30 en funct3: 0 000', 'as'));
 
 /* ---- Pipelinediagrammen: een rij per instructie, een kolom per klokcyclus ---- */
 /* rijen: [[tekst, [[cyclus, stage, klasse]]]]. pijlen: [[rij, cyclus, rij, cyclus]] van het einde van een stage naar het begin van een andere. */
 function rooster(rijen, n, aria, pijlen = [], { L = 124, H = 36 } = {}) {
   const U = (428 - L) / n, X = c => L + (c - 1) * U, y = i => 22 + i * H;
   return tekening(430, 24 + rijen.length * H, aria, Array.from({ length: n }, (_, c) => label(X(c + 1) + U / 2, 9, c + 1, 'as')).join('')
-    + rijen.map(([t, cel], i) => label(2, y(i) + 12, t, 'c as links') + cel.map(([c, s, k = '']) => `<rect class="${k}" x="${X(c) + 2.5}" y="${y(i)}" width="${U - 5}" height="24" rx="3"/>${label(X(c) + U / 2, y(i) + 12, s, `${U < 32 ? 'mini' : 'as'} ${k === 'leeg' ? 'grijs' : ''}`)}`).join('')).join('')
+    + rijen.map(([t, cel], i) => label(2, y(i) + 12, t, 'c as links') + cel.map(([c, s, k = '']) => `<rect class="${k}" x="${X(c) + 2.5}" y="${y(i)}" width="${U - 5}" height="24" rx="3"/>${label(X(c) + U / 2, y(i) + 12, s, `${U < 32 || (U < 36 && s === 'MEM') ? 'mini' : 'as'} ${k === 'leeg' ? 'grijs' : ''}`)}`).join('')).join('')
     + pijlen.map(([p, c, q, d]) => { const x = X(c + 1), z = X(d); return pijl([[x - 3, y(p) + 18], [x, y(p) + 26], ...(q - p > 1 ? [[x, y(q) - 11]] : []), [z + 9, y(q)]], 'b'); }).join(''));
 }
 /* Diagram van een programma, berekend door Pijp. Blauw = krijgt een waarde via forwarding, geel = wacht. */
@@ -119,9 +122,9 @@ const momentfiguur = (bron, c) => { const pl = Pijp.plan(instr5(bron), true), l 
 /* De mux voor de eerste ingang van de ALU. keuze: '00' | '10' | '01' */
 const forwardfiguur = keuze => {
   const bar = (x, t) => `<rect class="blauw" x="${x}" y="24" width="14" height="172" rx="2"/>` + label(x + 7, 12, t, 'as'), a = +(keuze === '00'), b = +(keuze === '10'), c = +(keuze === '01'), D = [['M34 74H112', a], ['M248 98H258V212H74V98H112', b], ['M388 98H402V236H92V122H112', c]].sort((p, q) => p[1] - q[1]);
-  return circuit(424, 262, `De eerste ingang van de ALU komt uit ${{ '00': 'ID/EX', 10: 'EX/MEM', '01': 'MEM/WB' }[keuze]}.`, D.map(([d, k]) => draad(d, k)).join('') + draad('M138 98H168', 1) + draad('M42 156H168M218 125H234M248 98H272M334 98H374', 0) + knoop5([258, 98])
+  return circuit(424, 262, `De eerste ingang van de ALU komt uit ${{ '00': 'ID/EX', 10: 'EX/MEM', '01': 'MEM/WB' }[keuze]}.`, D.map(([d, k]) => draad(d, k)).join('') + draad('M138 98H168', 1) + draad('M34 156H168M218 125H234M248 98H272M334 98H374', 0) + knoop5([258, 98])
     + bar(20, 'ID/EX') + bar(234, 'EX/MEM') + bar(374, 'MEM/WB') + `<path class="vol" d="M112 56l26 14v56l-26 14z"/>` + [['00', 74, a], ['10', 98, b], ['01', 122, c]].map(([t, y, k]) => label(116, y, t, `links mini c ${k ? 'b vet' : ''}`)).join('')
-    + `<path class="vol" d="M168 78L218 102V148L168 172V136L178 125L168 114Z"/>` + label(198, 125, 'ALU') + doos(272, 74, 62, 48, 'data', '', 'memory') + label(125, 46, 'ForwardA', 'as') + label(166, 204, '1 instructie ouder', 'as') + label(246, 250, '2 instructies ouder', 'as'));
+    + `<path class="vol" d="M168 78L218 102V148L168 172V136L178 125L168 114Z"/>` + label(198, 125, 'ALU') + doos(272, 74, 62, 48, 'data', '', 'memory') + label(125, 46, 'ForwardA', 'as') + label(166, 199, '1 instructie ouder', 'as') + label(246, 250, '2 instructies ouder', 'as'));
 };
 const knoop5 = (...p) => p.map(([x, y]) => `<circle class="knoopje" cx="${x}" cy="${y}" r="3.5"/>`).join('');
 

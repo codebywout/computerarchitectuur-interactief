@@ -77,10 +77,14 @@ deel(5, 'immgen', 'Getallen uit de instructie halen', {
   lead: 'In <code>lw x6, 16(x3)</code> zit het getal 16 in de instructie zelf. De processor moet het daar uithalen, en er een getal van 32 bits van maken voor hij ermee kan rekenen.',
   bron: 'Opname 05 Les 1, 47:42–55:18 en 1:18:34–1:21:01 · slides 5, p. 15–16 en 26 · boek §4.3–4.4',
   bouw(root) {
-    const w = t => bit5(instr5(t)[0].woord >>> 0, 32), lwN = instr5('lw x6, -4(x3)')[0].woord >>> 0, sw = w(VOLG.sw.t), R = w(VOLG.add.t), q = (b, ...n) => { let i = 0; return n.map(k => `<code>${b.slice(i, i += k)}</code>`); };
+    const w = t => bit5(instr5(t)[0].woord >>> 0, 32), lwN = instr5('lw x6, -4(x3)')[0].woord >>> 0, sw = w(VOLG.sw.t), q = (b, ...n) => { let i = 0; return n.map(k => `<code>${b.slice(i, i += k)}</code>`); };
     tekst(root, `<p>In module 2 zag je dat elke instructie 32 bits telt, verdeeld in velden. De nummers van de registers staan daar altijd op dezelfde plaats, met rs1 in bits 19 tot 15, rs2 in bits 24 tot 20 en rd in bits 11 tot 7. Om ze te lezen, leid je gewoon die vijf draden af naar de register file.</p>
-      <p>Vergelijk de bits van <code>${VOLG.add.t}</code> en <code>${VOLG.sw.t}</code>, van links (boven) naar rechts (onder).</p>
-      ${tabel(['Bits', '<code>add</code>', '<code>sw</code>', 'Bevat'], ['31 tot 25', '24 tot 20', '19 tot 15', '14 tot 12', '11 tot 7', '6 tot 0'].map((n, i) => [n, q(R, 7, 5, 5, 3, 5, 7)[i], q(sw, 7, 5, 5, 3, 5, 7)[i], ['funct7 of getal', 'rs2', 'rs1', 'funct3', 'rd of getal', 'opcode'][i]]), { cls: 'smal' })}
+      <p>Onze processor gebruikt vier formaten. De rekeninstructies zijn van het R-type, <code>lw</code> is een I-type en <code>sw</code> een S-type. <code>beq</code> heeft het formaat dat in module 2 B-type heette. De slides en het boek noemen het <b>SB</b>, en die naam gebruiken we hier ook.</p>
+      ${formaten([['R', 'R'], ['I', 'I'], ['S', 'S'], ['SB', 'B']])}
+      <p>Bovenaan staan de nummers van de bits. De blauwe velden, rs1 en rs2, blijven op hun plaats. Enkel de immediate, in het geel, ziet er telkens anders uit.</p>
+      <p>Hier zijn de echte bits van <code>${VOLG.add.t}</code>, en daaronder die van <code>${VOLG.sw.t}</code>.</p>
+      ${velden('R', instr5(VOLG.add.t)[0].woord)}
+      ${velden('S', instr5(VOLG.sw.t)[0].woord)}
       <p>In bits 19 tot 15 staat rs1, dus 7 bij de <code>add</code> en 3 bij de <code>sw</code>. In bits 24 tot 20 staat rs2, dus 11 en 6. De <code>add</code> heeft in bits 11 tot 7 zijn rd, namelijk 3. De <code>sw</code> heeft geen rd, en gebruikt die plaats voor een stuk van zijn getal 20.</p>
       <p>Die vaste plaatsen zijn een bewuste keuze. De processor kan de registers al lezen voor hij weet over welke instructie het gaat. Een <code>lw</code> heeft geen rs2, en leest dan een register dat hij niet nodig heeft. Dat kost geen tijd, wel een beetje energie.</p>
       <h2>Bits verzamelen en verlengen</h2>
@@ -89,12 +93,12 @@ deel(5, 'immgen', 'Getallen uit de instructie halen', {
       ${immfiguur(lwN)}
       <p>In SystemVerilog plakken accolades bits aan elkaar, en <code>{21{x}}</code> herhaalt x 21 keer. De code schrijft het teken 21 keer en daarna bits 30 tot 20. Dat is hetzelfde als in de figuur, want bit 31 is zelf het teken.</p>
       ${code("module ImmGen(\n  input  logic [31:0] i,\n  output logic [31:0] imm\n);\n  logic [31:0] I_imm, S_imm, SB_imm;\n  assign I_imm  = {{21{i[31]}},\n                   i[30:20]};\n  assign S_imm  = {{21{i[31]}},\n                   i[30:25], i[11:7]};\n  assign SB_imm = {{20{i[31]}}, i[7],\n                   i[30:25], i[11:8],\n                   1'b0};\n  always_comb\n    case (i[6:0])\n      7'b0000011: imm = I_imm;   // lw\n      7'b0100011: imm = S_imm;   // sw\n      7'b1100011: imm = SB_imm;  // beq\n      default:    imm = 0;\n    endcase\nendmodule")}
-      <p>Er worden dus drie versies tegelijk gemaakt. De opcode, bits 6 tot 0, kiest de juiste. Bij een <code>sw</code> komt het getal uit twee stukken. In de tabel zie je ze staan. Daar vormen ${q(sw, 7)[0]} en <code>${sw.slice(20, 25)}</code> samen ${parseInt(sw.slice(0, 7) + sw.slice(20, 25), 2)}.</p>
+      <p>Er worden dus drie versies tegelijk gemaakt. De opcode, bits 6 tot 0, kiest de juiste. Bij een <code>sw</code> komt het getal uit twee stukken. Dat zijn de twee gele velden in de figuur hierboven. Daar vormen ${q(sw, 7)[0]} en <code>${sw.slice(20, 25)}</code> samen ${parseInt(sw.slice(0, 7) + sw.slice(20, 25), 2)}.</p>
       <p>Bij een <code>beq</code> komt er achteraan nog een 0 bij. Een sprong is altijd een even aantal bytes, dus die laatste bit staat niet in de instructie.</p>
       <p>Neem een <code>beq</code> die 12 bytes terugspringt. De tabel toont de bits uit die instructie, in de volgorde waarin de Imm Gen ze aan elkaar plakt.</p>
       ${tabel(['Stuk in de code', 'Bits', 'Wat is het?'], [['<code>{20{i[31]}}</code>', '20 keer 1', 'het teken'], ['<code>i[7]</code>', '1', 'bit 11'], ['<code>i[30:25]</code>', '111111', 'bit 10 tot 5'], ['<code>i[11:8]</code>', '1010', 'bit 4 tot 1'], ["<code>1'b0</code>", '0', 'bit 0']])}
       <p>Samen zijn dat 20 + 1 + 6 + 4 + 1 = 32 bits. Achteraan staat 11110100 en ervoor enkel enen, en dat is −12 in two’s complement.</p>
-      <p>In module 2 heette dit formaat B-type. De slides en het boek noemen het <b>SB</b>, en vandaar komt de naam <code>SB_imm</code>. Door de vreemde volgorde staan de meeste bits op dezelfde plaats als bij <code>sw</code>. Dat spaart muxen uit. Het formaat van <code>jal</code>, dat <b>UJ</b> heet, is om dezelfde reden zo ingedeeld.</p>`);
+      <p>Door die vreemde volgorde staan de meeste bits op dezelfde plaats als bij <code>sw</code>. Dat spaart muxen uit. Het formaat van <code>jal</code>, dat <b>UJ</b> heet, is om dezelfde reden zo ingedeeld.</p>`);
     kern(root, ['rs1, rs2 en rd staan altijd op dezelfde bits, dus kan je registers lezen zonder de instructie te kennen.', 'De <b>Imm Gen</b> zoekt de bits van de immediate bij elkaar en maakt er 32 bits van met sign extension.', 'De opcode bepaalt het formaat, en dus welke bits hij neemt.']);
   },
 });
@@ -159,7 +163,8 @@ deel(5, 'alucontrol', 'De ALU instellen', {
       <p>Een klein circuit, de <b>ALU control</b>, zet dat om in de vier bits die de ALU verwacht. Van funct7 volstaat één bit, bit 30, want de andere zijn bij deze vier instructies altijd 0.</p>
       ${tabel(['', 'ALUOp', 'bit 30', 'funct3', 'ALU doet', 'code'], [['<code>lw</code>, <code>sw</code>', '00', 'X', 'XXX', '+', '0010'], ['<code>beq</code>', '01', 'X', 'XXX', '−', '0110'], ['<code>add</code>', 10, 0, '000', '+', '0010'], ['<code>sub</code>', 10, 1, '000', '−', '0110'], ['<code>and</code>', 10, 0, '111', 'AND', '0000'], ['<code>or</code>', 10, 0, '110', 'OR', '0001']], { cls: 'waarheid smal' })}
       <p>Een X wil zeggen dat de bit niet uitmaakt, een don’t care. Bij een <code>lw</code> staan er op die plaatsen bits van de immediate. De ALU control mag er dan niet naar kijken.</p>
-      <p>Neem <code>${VOLG.add.t}</code>. De opcode is die van een R-type, dus ALUOp is 10. Bit 30 is 0 en funct3 is 000. Dat is de derde rij, en de ALU krijgt 0010, dus optellen. Bij een <code>sub</code> verandert enkel bit 30, en dat maakt er 0110 van.</p>
+      <p>Neem <code>${VOLG.add.t}</code>. De opcode is die van een R-type, dus ALUOp is 10. Bit 30 is 0 en funct3 is 000. Dat is de derde rij, en de ALU krijgt 0010, dus optellen. Bij een <code>sub</code> verandert enkel bit 30, en dat maakt er 0110 van. De figuur toont de twee stappen voor de <code>add</code>.</p>
+      ${alustapfiguur()}
       <h2>In code</h2>
       <p>In een <code>casez</code> betekent <code>?</code> hetzelfde als de X in de tabel. De zes regels zijn dus gewoon de zes rijen. Eerst komen de twee bits van ALUOp, dan bit 30 en dan funct3. De <code>default</code> vangt alle andere combinaties op. De code 1111 kent onze ALU niet, en ze geeft dan gewoon 0.</p>
       ${code("module AluControl(\n  input  logic [3:0] in, // 30, 14, 13, 12\n  input  logic [1:0] ALUOp,\n  output logic [3:0] aluControl\n);\n  always_comb\n    casez ({ALUOp, in})\n      6'b00????: aluControl = 4'b0010;\n      6'b01????: aluControl = 4'b0110;\n      6'b100000: aluControl = 4'b0010;\n      6'b101000: aluControl = 4'b0110;\n      6'b100111: aluControl = 4'b0000;\n      6'b100110: aluControl = 4'b0001;\n      default:   aluControl = 4'b1111;\n    endcase\nendmodule")}

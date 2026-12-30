@@ -77,4 +77,10 @@ const VELDEN = {
 };
 const veldKlasse = n => n.startsWith('imm') ? 'v-imm' : `v-${n}`;
 const bitsVan = (w, h, l) => (w >>> 0).toString(2).padStart(32, '0').slice(31 - h, 32 - l);
-const velden = (fmt, woord) => `<div class="schuif"><div class="velden">${VELDEN[fmt].map(([h, l, n]) => `<div class="${veldKlasse(n)}" style="--b:${h - l + 1}"><small>${h}–${l}</small><code>${woord === undefined ? `${h - l + 1} bits` : bitsVan(woord, h, l)}</code><b>${n}</b></div>`).join('')}</div></div>`;
+const VELDKLEUR = { 'v-imm': 'geel', 'v-rd': 'groen', 'v-rs1': 'blauw', 'v-rs2': 'blauw' };
+/* Eén rij velden vanaf x, U breed per bit: de namen, of de bits van een woord */
+const veldrij = (fmt, woord, x, y, U, H = 28) => VELDEN[fmt].map(([h, l, n]) => { const b = (h - l + 1) * U - 2, t = woord === undefined ? n : bitsVan(woord, h, l); return doos(x + (31 - h) * U, y, b, H, t, VELDKLEUR[veldKlasse(n)] || '', '', woord !== undefined ? 'c as' : n.length * 6.2 > b - 4 ? 'mini' : 'as'); }).join('');
+const veldlabels = (fmt, x, y, U, f) => VELDEN[fmt].map(([h, l, n]) => label(x + (31.5 - (h + l) / 2) * U - 1, y, f(h, l, n), 'mini grijs')).join('');
+const velden = (fmt, woord) => { const U = 13.3, x = 3; return tekening(430, 66, `${fmt}-type: ${VELDEN[fmt].map(([h, l, n]) => `bits ${h} tot ${l} ${n}${woord === undefined ? '' : ` = ${bitsVan(woord, h, l)}`}`).join(', ')}`, veldlabels(fmt, x, 8, U, (h, l) => `${h}–${l}`) + veldrij(fmt, woord, x, 18, U) + veldlabels(fmt, x, 57, U, (h, l, n) => woord === undefined ? `${h - l + 1} bits` : n)); };
+/* Formaten onder elkaar, zodat je ziet welke velden op dezelfde plaats blijven. rijen: [[naam, formaat]] */
+const formaten = rijen => { const U = 12.35, x = 34; return tekening(430, 20 + rijen.length * 36, `De formaten ${rijen.map(r => r[0]).join(', ')} onder elkaar. rs1 en rs2 staan telkens op dezelfde bits, de immediate niet.`, veldlabels('R', x, 8, U, (h, l) => `${h}–${l}`) + rijen.map(([n, k], i) => label(2, 34 + i * 36, n, 'links vet') + veldrij(k, undefined, x, 20 + i * 36, U)).join('')); };
