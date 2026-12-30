@@ -10,6 +10,7 @@ deel(4, 'delen', 'Delen in stappen', {
   nietles: 'Dit onderdeel staat enkel in het boek. De zuinigere vermenigvuldiger maak je wel in het <a href="#m4-huiswerk">huiswerk</a>.',
   bouw(root) {
     const A = 7, B = 2, N = 4, R = []; let d = B << N, r = A, q = 0;
+    const Z = []; { let p = 5; const h = x => `<code>${bin(x, 8).replace(/(....)/, '$1 ')}</code>`; Z.push(['begin', '', '', h(p)]); for (let i = 1; i <= 4; i++) { const t = p & 1; if (t) p += 6 << 4; const s = p; p >>= 1; Z.push([i, t, h(s), h(p)]); } }
     for (let i = 1; i <= N + 1; i++) { const v = r - d; R.push([i, d, `${r} − ${d} = ${komma(v)}`, v < 0 ? 0 : 1]); if (v >= 0) r = v; R.at(-1).push(r); q = q << 1 | (v >= 0); d >>= 1; }
     tekst(root, `<p>Je kent het van de staartdeling. Je kijkt telkens of de deler erin past, en als dat zo is, trek je hem af. Het getal dat je deelt heet het <b>dividend</b>, de deler de <b>divisor</b>. Je krijgt een <b>quotient</b> en een rest, de <b>remainder</b>.</p>
       <p class="formule">dividend = quotient × divisor + remainder</p>
@@ -25,7 +26,12 @@ deel(4, 'delen', 'Delen in stappen', {
       ${tabel(['Instructie', 'Geeft'], [['<code>mul</code>', 'de onderste helft van het product'], ['<code>mulh</code>', 'de bovenste helft, twee signed getallen'], ['<code>mulhu</code>', 'de bovenste helft, twee unsigned getallen'], ['<code>mulhsu</code>', 'de bovenste helft, één signed en één unsigned'], ['<code>div</code>, <code>divu</code>', 'het quotient, signed of unsigned'], ['<code>rem</code>, <code>remu</code>', 'de rest, signed of unsigned']])}
       <p>Het product van twee registers is dubbel zo breed als een register, en daarom zijn er twee instructies voor nodig. Met de bovenste helft zie je ook of het product in één register past. Bij een deling door 0 geeft RISC-V geen fout. Het programma moet dat zelf nakijken.</p>
       <h2>Zuiniger en sneller</h2>
-      <p>De vermenigvuldiger kan met minder hardware. In plaats van de multiplicand naar links schuif je het product naar rechts. Dan volstaat een opteller van 32 bits in plaats van 64. De multiplier past in de helft van het productregister die nog niet gebruikt is. Met bijna dezelfde hardware kan je ook delen.</p>
+      <p>De <a href="#m4-vermenigvuldiger">vermenigvuldiger</a> kan met minder hardware. In plaats van de multiplicand naar links schuif je het product naar rechts. De multiplicand blijft dan staan, en je telt hem altijd bij de linkse helft van het product op. Daarvoor volstaat een opteller van 32 bits in plaats van 64.</p>
+      <p>De rechtse helft van het productregister is in het begin nog leeg, en daar zet je de multiplier. Bij elke ronde schuift er rechts een gebruikte bit van de multiplier uit, en komt er links een plaats vrij voor het product. Een apart register voor de multiplier is niet meer nodig.</p>
+      <p>Hier is opnieuw 6 × 5, met getallen van 4 bits. Links begint het product op 0000 en rechts staat de multiplier 0101. Is de rechtse bit 1, dan komt de multiplicand 0110 bij de linkse helft. Daarna schuift alles een plaats naar rechts.</p>
+      ${tabel(['Ronde', 'Bit', 'Na optellen', 'Na schuiven'], Z, { cls: 'smal' })}
+      <p>In ronde 1 is de rechtse bit 1, en wordt de linkse helft 0110. In ronde 2 is hij 0, en wordt er enkel geschoven. In ronde 3 is hij weer 1, en geeft 0001 + 0110 links 0111. Na vier rondes is de multiplier volledig weggeschoven. Er staat dan 00011110, of 30.</p>
+      <p>Een optelling van 32 bits kan een carry geven, en ook die moet mee naar rechts schuiven. Het productregister krijgt daarom één bit extra, en telt er dus 65. Met bijna dezelfde hardware kan je ook delen.</p>
       <p>Het kan ook sneller, met meer hardware. Je maakt alle 32 tussenproducten tegelijk, en telt ze twee per twee op. Dat is dezelfde boom als bij de population count. Er staan dan maar log₂(32) = 5 optellers na elkaar.</p>
       <p>Bij delen lukt dat niet. Je weet pas of je mag aftrekken als de vorige ronde klaar is. Snelle delers voorspellen daarom enkele bits van het quotient tegelijk, en verbeteren een foute gok in een latere stap.</p>`);
     kern(root, ['Delen is proberen af te trekken. Wordt het negatief, dan herstel je en is de bit 0.', 'De rest krijgt het teken van het dividend.', 'Vermenigvuldigen kan met een boom van optellers. Bij delen wacht elke stap op de vorige.']);
@@ -48,8 +54,8 @@ deel(4, 'structuur', 'Vaste structuren en een volledige ALU', {
       <h2>De ALU afwerken</h2>
       <p>Onze ALU kende AND, OR en optellen. Voor aftrekken komt er één stuursignaal bij, <b>Bnegate</b>. Is het 1, dan worden alle bits van b omgekeerd en is de eerste CarryIn 1. Zo wordt ${a} − ${b} in 4 bits:</p>
       <p class="formule">${bin(a, 4)} + ${bin(~b & 15, 4)} + 1 = ${bin(a + (~b & 15) + 1, 5)}</p>
-      <p>De vijfde bit valt weg, en er blijft ${bin(a - b, 4)} over, dus ${a - b}. Met diezelfde aftrekking kan je ook vergelijken:</p>
-      <ul><li>Voor <code>beq</code> kijk je of a − b gelijk is aan 0. De ALU krijgt een uitgang <b>Zero</b>, een NOR van alle bits van het resultaat. Die is enkel 1 als alle bits 0 zijn.</li><li>Voor <code>slt</code> (set less than) kijk je naar de tekenbit van a − b. Is die 1, dan is a kleiner dan b. Bij een overflow is de tekenbit fout, en is een correctie nodig.</li></ul>
+      <p>De bits van ${b} zijn ${bin(b, 4)}, en omgekeerd is dat ${bin(~b & 15, 4)}. De vijfde bit van de som valt weg, en er blijft ${bin(a - b, 4)} over, dus ${a - b}. Met diezelfde aftrekking kan je ook vergelijken:</p>
+      <ul><li>Voor <code>beq</code> kijk je of a − b gelijk is aan 0. De ALU krijgt een uitgang <b>Zero</b>, een NOR van alle bits van het resultaat. Die is enkel 1 als alle bits 0 zijn.</li><li>De instructie <code>slt</code> (set less than) zet een register op 1 als a kleiner is dan b, en anders op 0. De ALU kijkt daarvoor naar de tekenbit van a − b. Is die 1, dan is het verschil negatief, en is a dus kleiner. Bij een overflow is de tekenbit fout, en is een correctie nodig.</li></ul>
       <p>Een laatste signaal, <b>Ainvert</b>, keert a om. Samen met Bnegate krijg je NOR, want a′&nbsp;·&nbsp;b′ is (a + b)′. Dat is weer De Morgan. De vier stuurbits samen vormen de ALU control.</p>
       ${tabel(['Code', 'Ainvert', 'Bnegate', 'Operation', 'Doet'], [['0000', 0, 0, '00', 'AND'], ['0001', 0, 0, '01', 'OR'], ['0010', 0, 0, '10', 'optellen'], ['0110', 0, 1, '10', 'aftrekken'], ['0111', 0, 1, '11', 'slt'], ['1100', 1, 1, '00', 'NOR']], { cls: 'smal' })}
       <p>De eerste vier codes staan in een tabel van het boek, en kom je in module 5 weer tegen. De laatste twee volgen uit de figuur van de ALU.</p>
@@ -63,7 +69,7 @@ deel(4, 'timing', 'Setup time en de register file', {
   bron: 'Aanvulling uit het boek §A.7 en §A.8',
   nietles: 'Dit onderdeel staat enkel in het boek.',
   bouw(root) {
-    tekst(root, `<p>Dan weet je niet wat hij bewaart, en kan hij zelfs metastable worden. De ingang moet daarom al even stilstaan voor de flank. Die tijd heet de <b>setup time</b>. Ook net na de flank moet hij nog even stil blijven. Dat is de <b>hold time</b>, die meestal 0 of heel klein is.</p>
+    tekst(root, `<p>Bij zo’n verandering vlak op de flank ligt niet vast of hij de oude of de nieuwe waarde bewaart. Hij kan zelfs even tussen 0 en 1 blijven hangen, en dat heet metastable. De ingang moet daarom al even stilstaan voor de flank. Die tijd heet de <b>setup time</b>. Ook net na de flank moet hij nog even stil blijven. Dat is de <b>hold time</b>, die meestal 0 of heel klein is.</p>
       <p>De klokcyclus moet dus iets langer zijn dan het traagste pad. Stel dat dat pad 900 ps duurt, en de setup time 100 ps is. Een picoseconde (ps) is een duizendste van een nanoseconde. Een cyclus duurt dan minstens 900 + 100 = 1000 ps, of 1 ns. De klok tikt hoogstens een miljard keer per seconde, en dat is 1 GHz.</p>
       <h2>Alles samen: de register file</h2>
       <p>Met de onderdelen van deze module bouw je de registers van een processor. Bij RISC-V moet je per cyclus twee registers kunnen lezen en één schrijven. In de figuur staan er maar vier registers en één uitgang. We schrijven in register 2 en lezen register 1.</p>

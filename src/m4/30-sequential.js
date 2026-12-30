@@ -24,7 +24,7 @@ deel(4, 'flipflop', 'De klok en de flip-flop', {
       ${kringfiguur('toestand', 'volgende toestand', 'Het register geeft de toestand van nu aan de combinational logic. Die berekent de volgende toestand, en die gaat op de flank terug naar het register.')}
       <p>Vervang de ene flip-flop door alle registers en het geheugen van een computer. Vervang de NOT door een schakeling die één instructie uitvoert. Dan voert het circuit bij elke tik een instructie uit. Dat bouwen we in module 5.</p>
       <h2>Hoe snel mag de klok tikken?</h2>
-      <p>Na een flank veranderen de uitgangen van de flip-flops, en die waarden lopen door de poorten. Ze moeten aan de andere kant aangekomen zijn voor de volgende flank. Een klokcyclus duurt dus minstens zo lang als het traagste pad door de logica. Duurt dat 2 ns, dan zijn er hoogstens 1 / 2 ns = 500 miljoen cycli per seconde, of 500 MHz.</p>
+      <p>Na een flank veranderen de uitgangen van de flip-flops, en die waarden lopen door de poorten. Ze moeten aan de andere kant aangekomen zijn voor de volgende flank. Een klokcyclus duurt dus minstens zo lang als het traagste pad door de logica. Duurt dat 2 ns, dan passen er hoogstens 500 miljoen cycli in een seconde. Een nanoseconde (ns) is immers een miljardste van een seconde. De clock rate is dan 1 / 2 ns = 500 MHz.</p>
       <p>Tijdens die hele cyclus staat de oude waarde klaar om mee te rekenen. Pas op het einde komt de nieuwe erin. Je kan een register dus lezen en schrijven in dezelfde cyclus. Een <b>register</b> van n bits is trouwens niets anders dan n flip-flops met dezelfde klok.</p>`);
     kern(root, ['Een <b>sequential</b> circuit heeft een toestand (state).', 'Een <b>D flip-flop</b> neemt d over op de stijgende flank en houdt die waarde tot de volgende.', 'Elk synchronous circuit is geheugen plus combinational logic die de volgende toestand berekent.', 'De klokcyclus is minstens zo lang als het traagste pad.']);
   },
@@ -45,7 +45,7 @@ deel(4, 'latches', 'Een flip-flop uit poorten', {
       ${tabel(['S', 'R', 'Wat gebeurt er?'], [[0, 0, 'Q blijft wat hij was'], [1, 0, 'Q wordt 1 (set)'], [0, 1, 'Q wordt 0 (reset)'], [1, 1, 'mag niet: Q en Q′ zijn allebei 0']])}
       <p>Het laatste geval is gevaarlijk. Laat je S en R op hetzelfde moment los, dan ligt niet vast welke kant het circuit kiest. Het kan heen en weer blijven springen, of even tussen 0 en 1 blijven hangen. Dat laatste heet <b>metastable</b> ${NIET}.</p>
       <h2>Eén ingang voor de waarde</h2>
-      <p>De <b>D latch</b> lost dat op. In plaats van S en R krijgt hij de waarde D die je wil bewaren, en een tweede ingang C die zegt wanneer. De twee AND-poorten laten enkel iets door als C 1 is. Door de NOT kunnen S en R nooit samen 1 zijn.</p>
+      <p>De <b>D latch</b> lost dat op. In plaats van S en R krijgt hij de waarde D die je wil bewaren, en een tweede ingang C die zegt wanneer. Links van de S-R latch komen daarvoor twee AND-poorten en een NOT. De ene AND maakt S = D&nbsp;·&nbsp;C, de andere R = D′&nbsp;·&nbsp;C. Is C 1 en D ook, dan is S 1 en wordt de bit 1. Is C 1 en D 0, dan is R 1 en wordt de bit 0. Omdat D en D′ nooit allebei 1 zijn, kunnen S en R dat ook niet zijn.</p>
       ${dfiguur(1, 1)}
       <p>Is C gelijk aan 1, dan volgt Q gewoon D. De latch is dan doorzichtig, of <b>transparent</b>. Wordt C 0, dan zijn S en R allebei 0 en houdt Q zijn laatste waarde. De latch is dan dicht, of <b>opaque</b>.</p>
       <h2>Enkel op de flank</h2>
@@ -74,7 +74,7 @@ deel(4, 'registers', 'Registers in SystemVerilog', {
       <p>De gewone <code>=</code> is de <b>blocking assignment</b>, en die werkt zoals in Python. De eerste regel wordt helemaal afgewerkt, en de tweede ziet al de nieuwe waarde. Twee flip-flops die hun inhoud wisselen, tonen het verschil.</p>
       ${naast('always_ff @(posedge clk)\nbegin\n  q <= r;\n  r <= q;\nend', 'always_ff @(posedge clk)\nbegin\n  q = r;\n  r = q;\nend', 'Juist: non-blocking', 'Fout: blocking')}
       ${tabel(['Na flank', 'q en r met &lt;=', 'q en r met ='], n.map((x, i) => [i || 'begin', x.join(' en '), b[i].join(' en ')]))}
-      <p>Links leest de tweede regel nog de oude q, en de twee waarden wisselen bij elke flank. Rechts is q al overschreven. De 1 is dan verloren, en alles blijft 0. Echte flip-flops nemen hun ingang allemaal op hetzelfde moment over, zoals links. Gebruik daarom in <code>always_ff</code> altijd <code>&lt;=</code>, en in <code>always_comb</code> altijd <code>=</code>.</p>
+      <p>Links leest de tweede regel nog de oude q, en de twee waarden wisselen bij elke flank. Rechts begint q met 1 en r met 0. De eerste regel maakt q meteen 0, en de tweede geeft r die nieuwe 0. De 1 is dan verloren, en alles blijft 0. Echte flip-flops nemen hun ingang allemaal op hetzelfde moment over, zoals links. Gebruik daarom in <code>always_ff</code> altijd <code>&lt;=</code>, en in <code>always_comb</code> altijd <code>=</code>.</p>
       <h2>Bewaren en herbeginnen</h2>
       <p>Een register moet zijn waarde vaak enkele cycli houden. Het heeft ook een bekende beginwaarde nodig, want bij het aanzetten is die onbekend. Daarvoor krijgt het twee extra ingangen. Met <b>enable</b> (<code>en</code>) zeg je dat het de nieuwe waarde mag overnemen, en met <b>reset</b> (<code>rst</code>) zet je het op 0.</p>
       ${code('always_ff @(posedge clk)\n  if      (rst) q <= 0;\n  else if (en)  q <= d;\n  // anders houdt q zijn waarde')}
@@ -115,14 +115,14 @@ deel(4, 'tellers', 'Tellen, schuiven en Fibonacci', {
 
 deel(4, 'testbench', 'Een circuit testen', {
   lead: 'Een fout in een chip kan je achteraf niet meer verbeteren. Daarom laat je een circuit eerst simuleren op een computer, voor het gemaakt wordt.',
-  bron: 'Opname 04 Les 2, 9:35–15:24, 19:32–25:41 en 42:48–50:16 · slides 4, p. 43–44, 48–49 en 58',
+  bron: 'Opname 04 Les 2, 9:35–15:24, 19:32–25:41 en 42:48–50:16 · slides 4, p. 43–44, 48–49 en 58 · tests van het huiswerk',
   bouw(root) {
     const rst = [1, 0, 0, 0, 0, 0], din = [0, 1, 0, 1, 1, 0], c = ['X']; din.forEach((x, i) => c.push(rst[i] ? 0 : c[i] + x));
     tekst(root, `<p>Een beschrijving doet uit zichzelf niets, dus iemand moet waarden op de ingangen zetten en de uitgangen nakijken. Dat doet een <b>testbench</b>, een gewoon programma. In deze cursus is het in Python geschreven, met de bibliotheek cocotb. Je krijgt de testbenches, maar je moet ze kunnen lezen.</p>
       <p>We testen een AND die uit een NAND en een NOT bestaat.</p>
       ${code('module myand(\n  input  logic x, y,\n  output logic out\n);\n  logic w;\n  nand n1(w, x, y);\n  not  n2(out, w);\nendmodule')}
       ${code('@cocotb.test()\nasync def test_myand(dut):\n  for x in (0, 1):\n    for y in (0, 1):\n      dut.x.value = x\n      dut.y.value = y\n      await Timer(1, "ns")\n      assert dut.out.value == (x & y)', { titel: 'De testbench in Python' })}
-      <p>De eerste regel zegt dat deze functie een test is. <code>dut</code> staat voor <b>design under test</b>, het circuit dat je test. De twee lussen proberen de vier combinaties. Telkens zet de test x en y klaar. Met <code>await Timer(1, "ns")</code> laat ze de simulatie 1 ns verder lopen. Dan gaat <code>assert</code> na of de uitgang klopt. Zo niet, dan mislukt de test.</p>
+      <p>De eerste regel zegt dat deze functie een test is. Misschien ken je <code>async</code> en <code>await</code> uit Python nog niet. Een functie met <code>async</code> ervoor kan pauzeren, en dat doet ze bij elke <code>await</code>. In die pauze rekent de simulator verder aan het circuit. <code>dut</code> staat voor <b>design under test</b>, het circuit dat je test. De twee lussen proberen de vier combinaties. Telkens zet de test met <code>.value</code> een waarde op x en y. Met <code>await Timer(1, "ns")</code> laat ze de simulatie 1 ns verder lopen. Dan gaat <code>assert</code> na of de uitgang klopt. Zo niet, dan mislukt de test.</p>
       <h2>In de waveform kijken</h2>
       <p>Mislukt een test, dan wil je weten waarom. De simulator bewaart daarvoor het verloop van alle signalen, ook van de draad w binnenin. Hier staat het voor de vier combinaties.</p>
       ${golf([{ naam: 'x', bit: [0, 0, 1, 1] }, { naam: 'y', bit: [0, 1, 0, 1] }, { naam: 'w', bit: [1, 1, 1, 0] }, { naam: 'out', bit: [0, 0, 0, 1], cls: 'uit' }], { n: 4, B: 60, aria: 'Waveform van myand voor de vier combinaties', cls: 'geenflank' })}
@@ -133,8 +133,14 @@ deel(4, 'testbench', 'Een circuit testen', {
       ${code("module ones_counter(\n  input  logic clk, rst, din,\n  output logic [7:0] count\n);\n  always_ff @(posedge clk)\n    if (rst) count <= '0;\n    else     count <= count + din;\nendmodule")}
       <p>De schrijfwijze <code>'0</code> betekent ‘overal nullen’, hoe breed count ook is. Kijk in de waveform telkens op een stippellijn wat rst en din zijn, en net erna wat count wordt.</p>
       ${golf([{ naam: 'clk', klok: true }, { naam: 'rst', bit: rst }, { naam: 'din', bit: din }, { naam: 'count', bus: c.map(String), na: true, cls: 'uit' }], { n: 6, B: 55, aria: 'count telt de flanken waarop din 1 is' })}
-      <p>Voor flank 1 is count X. De reset maakt er 0 van. Op flank 2, 4 en 5 is din 1, en komt er telkens 1 bij. Zonder reset bleef count de hele tijd X. Daarom begint elke test van een sequential circuit met een reset.</p>`);
-    kern(root, ['Een <b>testbench</b> zet waarden op de ingangen en controleert de uitgangen.', 'In een <b>waveform</b> zoek je van de foute uitgang terug naar de oorzaak.', 'Begin de test van een sequential circuit altijd met een reset.']);
+      <p>Voor flank 1 is count X. De reset maakt er 0 van. Op flank 2, 4 en 5 is din 1, en komt er telkens 1 bij. Zonder reset bleef count de hele tijd X. Daarom begint elke test van een sequential circuit met een reset.</p>
+      <h2>De klok in de testbench</h2>
+      <p>Bij een circuit met een klok moet de testbench ook die klok laten tikken. Zo ziet een test van <code>ones_counter</code> eruit. De tests van het huiswerk zijn op dezelfde manier opgebouwd.</p>
+      ${code('@cocotb.test()\nasync def test_ones(dut):\n  Clock(dut.clk, 2).start()\n\n  await FallingEdge(dut.clk)\n  dut.rst.value = 1\n  await FallingEdge(dut.clk)\n  dut.rst.value = 0\n\n  total = 0\n  for bit in (1, 0, 1, 1):\n    dut.din.value = bit\n    await FallingEdge(dut.clk)\n    total += bit\n    assert dut.count.value == total')}
+      <p><code>Clock(dut.clk, 2).start()</code> laat <code>clk</code> op de achtergrond wisselen, met een periode van 2 tijdstappen. <code>await FallingEdge(dut.clk)</code> wacht tot de klok van 1 naar 0 gaat, op de <b>dalende flank</b>. Het circuit zelf reageert op de stijgende flank. De test werkt dus telkens halverwege tussen twee stijgende flanken, wanneer er in de registers niets verandert.</p>
+      <p>Volg één ronde van de lus. De test zet een bit op <code>din</code> en wacht op de volgende dalende flank. Onderweg komt er precies één stijgende flank voorbij, en daarop telt het circuit de bit mee. Daarna vergelijkt <code>assert</code> de uitgang met <code>total</code>, dat de test zelf bijhoudt. De reset gaat op dezelfde manier. <code>rst</code> blijft 1 tot er één stijgende flank voorbij is.</p>
+      <p>In het huiswerk zie je ook <code>await ReadOnly()</code>. Dat wacht tot alle signalen op dat moment hun eindwaarde hebben, zodat de test geen tussenstand leest.</p>`);
+    kern(root, ['Een <b>testbench</b> zet waarden op de ingangen en controleert de uitgangen.', 'In een <b>waveform</b> zoek je van de foute uitgang terug naar de oorzaak.', 'Begin de test van een sequential circuit altijd met een reset.', 'De testbench zet ingangen klaar op de dalende flank, zodat ze stilstaan als het circuit op de stijgende flank reageert.']);
   },
 });
 
@@ -157,6 +163,7 @@ deel(4, 'vermenigvuldiger', 'Vermenigvuldigen in stappen', {
       <p>De registers en de opteller doen het rekenwerk. Samen heten ze het <b>datapath</b>. Ze weten niet zelf wanneer ze moeten optellen of schuiven. Dat regelt een apart circuit, de <b>control</b>.</p>
       ${maalfiguur()}
       <p>Control leest de rechtse bit van de multiplier, het signaal <code>test</code>. Met <code>write</code> laat het de som in het product schrijven. Met <code>shiftleft</code> en <code>shiftright</code> laat het de twee andere registers schuiven. Dezelfde verdeling in datapath en control vind je terug in de processor van module 5.</p>
+      <p>Control is zelf een klein sequential circuit. Het onthoudt aan welke van de drie stappen het bezig is, en gaat op elke flank naar de volgende. Na stap 3 begint het weer bij stap 1. <code>write</code> is enkel 1 in stap 1, en dan nog maar als <code>test</code> 1 is.</p>
       <p>Een product van twee getallen van 32 bits kan 64 bits lang zijn. Het register product heeft dus 64 bits. De multiplicand ook, want hij schuift 32 plaatsen op. Er zijn 32 rondes van drie stappen. Krijgt elke stap een eigen klokcyclus, dan duurt het bijna honderd cycli. Je kan ook tegelijk optellen en schuiven, en dan volstaat één cyclus per ronde.</p>
       <h2>Afspreken met de gebruiker</h2>
       <p>De figuur zegt niet hoe de getallen binnenkomen, en ook niet hoe een ander circuit weet dat het product klaar is. Zodra je het circuit in SystemVerilog schrijft, moet je dat wel vastleggen. In het huiswerk gelden deze ports.</p>

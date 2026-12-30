@@ -23,9 +23,9 @@ deel(4, 'svcombi', 'Valkuilen in combinational code', {
       ${tabel(['Code', 'Soort', 'Resultaat'], [['<code>a &amp; b</code>', 'bitwise', bin(a & b, 4)], ['<code>a &amp;&amp; b</code>', 'logical', +!!(a && b)], ['<code>~a</code>', 'bitwise', bin(~a & 15, 4)], ['<code>!a</code>', 'logical', +!a]])}
       <p>Er is geen enkele plaats waar a en b allebei een 1 hebben, dus de eerste geeft enkel nullen. Toch zijn ze allebei verschillend van 0, en is de tweede waar. De gids raadt aan om de logical operatoren enkel met signalen van 1 bit te gebruiken.</p>
       <h2>Breder maken</h2>
-      <p>Ken je een signaal van 16 bits toe aan een van 32, dan komen er links nullen bij. Een <code>logic</code> is immers unsigned. Bedoel je een negatief getal in two’s complement, dan klopt het resultaat niet meer. Zo heeft −2 in 16 bits de bits fffe. Met nullen ervoor staat er 0000fffe, en dat is ${duizend(`${0xfffe}`)}. Je moet de tekenbit dus zelf herhalen, zestien keer.</p>
+      <p>Ken je een signaal van 16 bits toe aan een van 32, dan komen er links nullen bij. Een <code>logic</code> is immers unsigned. Bedoel je een negatief getal in two’s complement, dan klopt het resultaat niet meer. Zo heeft −2 in 16 bits de bits fffe. Met nullen ervoor staat er 0000fffe, en dat is ${duizend(`${0xfffe}`)}. Je moet de tekenbit dus zelf herhalen, zestien keer. Hieronder is <code>a[15]</code> de tekenbit, <code>{16{a[15]}}</code> herhaalt hem, en de buitenste accolades plakken a erachter.</p>
       ${code("assign y = {{16{a[15]}}, a};")}
-      <p>Bij naar rechts schuiven geldt hetzelfde. <code>&gt;&gt;</code> vult links aan met nullen. <code>&gt;&gt;&gt;</code> herhaalt de tekenbit, maar enkel als het signaal als <code>signed</code> aangegeven is.</p>
+      <p>Bij naar rechts schuiven geldt hetzelfde. <code>&gt;&gt;</code> vult links aan met nullen. <code>&gt;&gt;&gt;</code> herhaalt de tekenbit, maar enkel als je het signaal als <code>signed</code> aangeeft, bijvoorbeeld met <code>logic signed [15:0] a</code>.</p>
       <h2>Een vergeten geval</h2>
       <p>Een <code>if</code> met een <code>else</code> wordt een mux. Maar wat wordt een <code>if</code> zonder <code>else</code>?</p>
       ${naast('always_comb\n  if (add) z = x + y;', 'always_comb begin\n  z = x - y;\n  if (add) z = x + y;\nend', 'Fout', 'Juist')}
@@ -48,11 +48,11 @@ deel(4, 'svseq', 'Toestand en logica uit elkaar houden', {
   bouw(root) {
     const st = [['10', '–', 13], ['01', 0], ['01', 1], ['00', '–'], ['01', 0]]; let v = 0;
     const r = st.map(([c, s, d]) => { v = c === '10' ? d : c === '01' ? s << 3 | v >> 1 : v; return [c, s, bin(v, 4), v & 1]; });
-    tekst(root, `<p>Je splitst het circuit in drie stukken. Het <b>state register</b> onthoudt de toestand. De <b>next-state logic</b> berekent de volgende toestand uit de huidige en de ingangen. De <b>output logic</b> maakt de uitgangen. Enkel het middelste stuk heeft een klok.</p>
+    tekst(root, `<p>Je splitst het circuit in drie stukken. Het <b>state register</b> onthoudt de toestand. De <b>next-state logic</b> berekent de volgende toestand uit de huidige en de ingangen. De <b>output logic</b> maakt de uitgangen. Enkel het state register heeft een klok.</p>
       ${drieluik()}
       <p>Neem een shift register van 4 bits dat drie dingen kan. De ingang <code>ctrl</code> kiest: 00 is niets doen, 01 is naar rechts schuiven, en 10 is een nieuw getal d inladen. Bij het schuiven komt <code>s_in</code> links binnen, en valt de rechtse bit eraf.</p>
       ${code("module shift_reg(\n  input  logic clk, rst, s_in,\n  input  logic [1:0] ctrl,\n  input  logic [3:0] d,\n  output logic [3:0] q,\n  output logic s_out\n);\n  logic [3:0] state, next;\n\n  // state register\n  always_ff @(posedge clk)\n    if (rst) state <= 0;\n    else     state <= next;\n\n  // next-state logic\n  always_comb\n    case (ctrl)\n      2'b01:   next = {s_in, state[3:1]};\n      2'b10:   next = d;\n      default: next = state;\n    endcase\n\n  // output logic\n  assign q = state;\n  assign s_out = state[0];\nendmodule")}
-      <p>Het blok <code>always_ff</code> is altijd hetzelfde en neemt <code>next</code> over. Al het denkwerk zit in het <code>always_comb</code>-blok. We laden 1101, schuiven twee keer, doen niets, en schuiven nog eens.</p>
+      <p>Het blok <code>always_ff</code> is altijd hetzelfde en neemt <code>next</code> over. Al het denkwerk zit in het <code>always_comb</code>-blok. Bij het schuiven neemt <code>state[3:1]</code> de drie linkse bits, en komt <code>s_in</code> ervoor. Daardoor staat elke bit een plaats meer naar rechts. We laden 1101, schuiven twee keer, doen niets, en schuiven nog eens. De kolommen q en s_out tonen de waarde net na de flank.</p>
       ${tabel(['Flank', 'ctrl', 's_in', 'q', 's_out'], r.map((x, i) => [i + 1, ...x]), { cls: 'waarheid' })}
       <p>Zo haal je uit een getal van 4 bits de bits een voor een naar buiten, op één draad.</p>
       <h2>Twee blokken, één klok</h2>
@@ -82,9 +82,9 @@ deel(4, 'fsm', 'Finite state machines', {
       ${moorefiguur()}
       <p>Begin in S1. Wordt <code>in</code> 1, dan ga je naar S2 en geeft het circuit een 1. Blijft de knop ingedrukt, dan ga je naar S3 en blijf je daar. Bij het loslaten keer je terug naar S1.</p>
       <h2>In SystemVerilog</h2>
-      <p>De code volgt hetzelfde patroon als het shift register. Met <code>typedef enum</code> geef je de toestanden een naam, zodat je geen nummers moet onthouden.</p>
+      <p>De code volgt hetzelfde patroon als het shift register. Met <code>typedef enum</code> maak je een nieuw type, hier <code>state_t</code>. Een signaal van dat type heeft 2 bits, en zijn waarden heten S1, S2 en S3. De tool geeft ze de nummers 0, 1 en 2, zodat jij die niet moet onthouden.</p>
       ${code("module druk(\n  input  logic clk, rst, in,\n  output logic out\n);\n  typedef enum logic [1:0]\n    {S1, S2, S3} state_t;\n  state_t state, next;\n\n  always_ff @(posedge clk)\n    if (rst) state <= S1;\n    else     state <= next;\n\n  always_comb begin\n    next = S1;            // standaard\n    case (state)\n      S1:      if (in) next = S2;\n      S2:      if (in) next = S3;\n      S3:      if (in) next = S3;\n      default: next = S1;\n    endcase\n  end\n\n  assign out = (state == S2);\nendmodule")}
-      <p>Leg de code naast de tekening. Elke pijl met een 1 is een regel in de <code>case</code>. De pijlen met een 0 gaan allemaal naar S1, en dat is de standaardwaarde.</p>
+      <p>Leg de code naast de tekening. Elke pijl met een 1 is een regel in de <code>case</code>. De pijlen met een 0 gaan allemaal naar S1, en dat is de standaardwaarde. Met 2 bits bestaat er nog een vierde code, die we niet gebruiken. De <code>default</code> stuurt de machine ook daar terug naar S1.</p>
       <h2>Moore en Mealy</h2>
       <p>In dit circuit hangt de uitgang enkel af van de toestand. Dat heet een <b>Moore</b>-machine. Bij een <b>Mealy</b>-machine hangt de uitgang ook af van de ingang. Dan staat hij niet in de cirkel maar bij de pijl, als ‘ingang / uitgang’. Er volstaan nu twee toestanden: <code>in</code> was 0 (S1) of <code>in</code> was 1 (S2).</p>
       ${mealyfiguur()}
@@ -107,16 +107,16 @@ deel(4, 'svgeheugen', 'Geheugen beschrijven', {
       ${code('logic [31:0] mem [0:127];')}
       <p>Links van de naam staat de breedte van één plaats, 32 bits. Rechts staan de nummers, en dus zijn er 128 plaatsen. Met <code>mem[addr]</code> kies je er één. Het adres <code>addr</code> mag een signaal zijn. De tool maakt er dan een decoder van om te schrijven, en een grote mux om te lezen. Voor 128 plaatsen zijn er 7 adresbits nodig, want 2⁷ = 128. SystemVerilog rekent dat voor je uit met <code>$clog2(128)</code>.</p>
       <h2>Wanneer verschijnt de waarde?</h2>
-      <p>Schrijven gebeurt altijd op de flank, en enkel als <code>we</code> (write enable) 1 is. Voor lezen zijn er twee mogelijkheden.</p>
+      <p>Schrijven gebeurt altijd op de flank, en enkel als <code>we</code> (write enable) 1 is. De waarde die je schrijft, heet <code>wd</code> (write data). Wat je leest, komt op <code>rd</code> (read data). Voor dat lezen zijn er twee mogelijkheden.</p>
       ${naast('always_ff @(posedge clk)\n  if (we) mem[addr] <= wd;\n\nassign rd = mem[addr];', 'always_ff @(posedge clk)\nbegin\n  if (we) mem[addr] <= wd;\n  rd <= mem[addr];\nend', 'Lezen zonder klok', 'Lezen op de flank')}
       <p>Stel dat 10 op adres 0 staat en 20 op adres 1. We lezen enkel, en veranderen het adres.</p>
       ${golf([{ naam: 'clk', klok: true }, { naam: 'addr', bus: w.map(String) }, { naam: 'zonder', bus: r, cls: 'uit' }, { naam: 'op flank', bus: ['X', ...r], na: true, cls: 'uit' }], { n: 5, B: 66, aria: 'Zonder klok volgt de waarde meteen op het adres, anders pas na de flank' })}
       <p>Zonder klok staat de waarde er zodra het adres verandert. Op de flank komt ze pas later. In cyclus 2 vraag je adres 1, en 20 verschijnt na flank 2.</p>
       <p>De registers van een processor lees je zonder klok, want je hebt hun waarde nodig in dezelfde cyclus. Zo’n groep registers heet een <b>register file</b>. Grote geheugens op een chip (<b>RAM</b>) werken op de flank. Ze nemen veel minder plaats in dan flip-flops. Om er een te krijgen, volg je precies de rechtse code, in een aparte module.</p>
       <h2>Register x0</h2>
-      <p>In RISC-V geeft x0 altijd 0. Dat los je op bij het lezen. Is het registernummer 0, dan geef je 0 in plaats van de inhoud.</p>
+      <p>In RISC-V geeft x0 altijd 0. Dat los je op bij het lezen. Is het registernummer 0, dan geef je 0 in plaats van de inhoud. In de code is <code>rf</code> de array met de 32 registers. <code>ra1</code> (read address) is het nummer van het register dat je leest, en <code>rd1</code> de waarde die eruit komt.</p>
       ${code("assign rd1 =\n  (ra1 != 5'b0) ? rf[ra1] : 32'b0;")}
-      <p>In een simulatie wil je een geheugen vooraf vullen, bijvoorbeeld met machine code. Deze regel leest hexadecimale getallen uit een bestand.</p>
+      <p>In een simulatie wil je een geheugen vooraf vullen, bijvoorbeeld met machine code. Deze regel leest hexadecimale getallen uit een bestand. <code>initial</code> betekent dat dat één keer gebeurt, bij het begin van de simulatie.</p>
       ${code('initial $readmemh("mem.txt", mem);')}
       ${GIDS('Lezen op de flank, <code>$clog2</code> en <code>$readmemh</code> staan')}`);
     kern(root, ['Een geheugen is een array van vectoren. Schrijven gebeurt op de flank.', 'Een <b>register file</b> lees je zonder klok, een <b>RAM</b> op de flank.', 'Met n adresbits bereik je 2ⁿ plaatsen.']);

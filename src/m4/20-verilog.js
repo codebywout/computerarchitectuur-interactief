@@ -20,9 +20,9 @@ deel(4, 'sv', 'Een circuit als tekst', {
       <p>Eens je een module hebt, kan je ze als onderdeel gebruiken in een grotere. Dat heet <b>instantiation</b>. Met drie kleine muxen maak je een mux met vier ingangen.</p>
       ${mux4figuur()}
       ${code('module mux4(\n  input  logic i0, i1, i2, i3,\n  input  logic s1, s0,\n  output logic o\n);\n  logic w0, w1;\n\n  mux m0(i0, i1, s0, w0);\n  mux m1(i2, i3, s0, w1);\n  mux m2(.i0(w0), .i1(w1),\n         .sel(s1), .o(o));\nendmodule')}
-      <p>Bij m0 en m1 staan de draden in de volgorde van de ports: i0, i1, sel, o. Bij m2 staat de naam van elke port erbij, met een punt ervoor. Dat is langer maar veiliger, want je kan de volgorde niet meer verwisselen. Bij een poort zoals <code>and</code> kan het enkel op volgorde.</p>
+      <p>Bij m0 en m1 staan de draden in de volgorde van de ports: i0, i1, sel, o. Bij m2 staat de naam van elke port erbij, met een punt ervoor. Zo betekent <code>.i0(w0)</code> dat de port i0 van deze kleine mux aan onze draad w0 hangt. Buiten de haakjes staat dus de naam in de kleine module, en erbinnen die in de grote. Dat is langer maar veiliger, want je kan de volgorde niet meer verwisselen. Bij een poort zoals <code>and</code> kan het enkel op volgorde.</p>
       <h2>Wat doe je ermee?</h2>
-      <p>Met zo’n beschrijving kan je twee dingen. Bij <b>simulation</b> rekent je computer uit hoe het circuit zich zou gedragen. Zo vind je fouten voor je iets bouwt. Bij <b>synthesis</b> zoekt een programma een echt circuit dat aan de beschrijving voldoet. Dat lijkt op wat een compiler met C doet. In deze cursus simuleren we enkel.</p>`);
+      <p>Met zo’n beschrijving kan je twee dingen. Bij <b>simulation</b> rekent je computer uit hoe het circuit zich zou gedragen. Zo vind je fouten voor je iets bouwt. Bij <b>synthesis</b> zoekt een programma een echt circuit dat aan de beschrijving voldoet. Dat lijkt op wat een compiler met C doet. We noemen dat programma verder kortweg de tool. In deze cursus simuleren we enkel.</p>`);
     kern(root, ['Een <b>module</b> beschrijft een circuit, met ports aan de buitenkant.', '<b>Structural</b>: uit welke onderdelen. <b>Behavioral</b>: welk gedrag.', 'De volgorde van de regels maakt niet uit, want alle onderdelen werken tegelijk.', 'Bij een poort staat de uitgang eerst.']);
   },
 });
@@ -48,7 +48,8 @@ deel(4, 'signalen', 'Signalen van meer dan één bit', {
       <p>De meeste bewerkingen schrijf je zoals in Python.</p>
       ${tabel(['Bewerking', 'Schrijfwijze'], [['bit per bit', '<code>a &amp; b</code>, <code>a | b</code>, <code>a ^ b</code> (XOR), <code>~a</code> (NOT)'], ['rekenen', '<code>a + b</code>, <code>a - b</code>, <code>a * b</code>'], ['schuiven', '<code>a &lt;&lt; b</code>, <code>a &gt;&gt; b</code>'], ['vergelijken', '<code>a == b</code>, <code>a != b</code>, <code>a &lt; b</code>'], ['waar of onwaar', '<code>a &amp;&amp; b</code> (en), <code>a || b</code> (of), <code>!a</code> (niet)']])}
       <p>Nieuw zijn de <b>reduction operators</b>. Die staan voor één vector en combineren al zijn bits tot één bit. Met d = ${d} is <code>&amp;d</code> gelijk aan 0, want niet alle bits zijn 1. <code>|d</code> is 1, want er is minstens één 1. En <code>~|d</code> is enkel 1 als alle bits 0 zijn. Zo test je of een getal nul is.</p>
-      <p>Schuiven over een vast aantal plaatsen kost geen poorten, maar optellen en vermenigvuldigen wel. Een korte regel kan dus een groot circuit zijn. Ook een decoder past op één regel. Die schuift een 1 evenveel plaatsen op als het nummer i zegt.</p>
+      <p>Staan er meerdere bewerkingen in één regel, dan gaat <code>~</code> voor op <code>&amp;</code>, en <code>&amp;</code> voor op <code>|</code>. De keuze met <code>? :</code> komt het laatst. Zet haakjes als je twijfelt.</p>
+      <p>Schuiven over een vast aantal plaatsen kost geen poorten, maar optellen en vermenigvuldigen wel. Een korte regel kan dus een groot circuit zijn. Ook een decoder past op één regel. Die schuift een 1 evenveel plaatsen op als het nummer i zegt. Is i gelijk aan 5, dan wordt 00000001 zo 00100000, en is enkel uitgang 5 gelijk aan 1.</p>
       ${code("module decoder(\n  input  logic [2:0] i,\n  output logic [7:0] o\n);\n  assign o = 8'b1 << i;\nendmodule")}
       <h2>X en Z</h2>
       <p>In een simulatie kan een draad naast 0 en 1 nog twee waarden hebben. <b>X</b> betekent onbekend, want de draad kreeg nooit een waarde. <b>Z</b> betekent dat hij nergens mee verbonden is. In deze cursus wijzen ze allebei op een fout in je ontwerp.</p>`);
@@ -62,7 +63,7 @@ deel(4, 'keuzes', 'Keuzes en lussen in hardware', {
   bouw(root) {
     tekst(root, `<p>Met <code>assign</code> beschrijf je een circuit in één formule. Is er veel te kiezen, dan wordt die formule onleesbaar. Dan gebruik je een blok <code>always_comb</code>. Daarin mag je <code>if</code>, <code>case</code> en <code>for</code> schrijven. Zo ziet een mux met vier ingangen eruit.</p>
       ${code("module mux4(\n  input  logic i0, i1, i2, i3,\n  input  logic [1:0] op,\n  output logic o\n);\n  always_comb\n    case (op)\n      2'b00: o = i0;\n      2'b01: o = i1;\n      2'b10: o = i2;\n      2'b11: o = i3;\n    endcase\nendmodule")}
-      <p><code>case</code> zoekt de regel die bij <code>op</code> past, en voert die uit. Je leest de code dus als een klein programma, van boven naar onder. Dat programma loopt niet op de chip. Het zegt enkel welke uitgang bij welke ingangen hoort, en de tool maakt daar één circuit van.</p>
+      <p>Binnen zo’n blok schrijf je geen <code>assign</code>, maar gewoon <code>o = i0</code>. <code>case</code> zoekt de regel die bij <code>op</code> past, en voert die uit. Je leest de code dus als een klein programma, van boven naar onder. Dat programma loopt niet op de chip. Het zegt enkel welke uitgang bij welke ingangen hoort, en de tool maakt daar één circuit van.</p>
       <h2>Vergeet geen geval</h2>
       <p>Er is één eis. Elke uitgang moet in elk geval een waarde krijgen. Laat je de regel voor 11 weg, dan staat er niet wat o dan is. Het circuit zou de vorige waarde moeten onthouden, en is niet meer combinational. Heb je maar drie ingangen, dan schrijf je voor de rest een <code>default</code>.</p>
       <p>Soms doen niet alle bits ertoe. In een <code>casez</code> schrijf je op die plaats een vraagteken. Dit blok geeft het nummer van de hoogste 1 in een signaal van drie bits.</p>
@@ -71,7 +72,9 @@ deel(4, 'keuzes', 'Keuzes en lussen in hardware', {
       <h2>Een lus is geen herhaling</h2>
       <p>Hoeveel van de 8 bits van x zijn er 1? Zo’n circuit heet een <b>population count</b>. De uitkomst gaat van 0 tot 8, en heeft dus 4 bits nodig. Met een lus lijkt het op Python.</p>
       ${code("always_comb begin\n  count = 4'b0;\n  for (int i = 0; i < 8; i++)\n    count += x[i];\nend")}
-      <p><code>begin</code> en <code>end</code> houden de regels samen, zoals inspringen in Python. Op een chip bestaan geen lussen. De tool rolt de lus uit, zodat elke ronde een aparte opteller wordt, die op de vorige wacht. Je kan de bits ook twee per twee optellen. De tussenresultaten p0 tot p3 hebben 2 bits, en q0 en q1 hebben er 3.</p>
+      <p><code>begin</code> en <code>end</code> houden de regels samen, zoals inspringen in Python. Op een chip bestaan geen lussen. De tool rolt de lus uit, zodat elke ronde een aparte opteller wordt, die op de vorige wacht.</p>
+      <p>In de code krijgt <code>count</code> negen keer een waarde, eerst 0 en dan een keer per ronde. Toch wisselt de uitgang op de chip niet negen keer. De tussenstanden zijn gewoon de draden tussen de optellers, en enkel de laatste stand komt op <code>count</code>.</p>
+      <p>Je kan de bits ook twee per twee optellen. De tussenresultaten p0 tot p3 hebben 2 bits, en q0 en q1 hebben er 3.</p>
       ${code('assign p0 = x[0] + x[1];\nassign p1 = x[2] + x[3];\nassign p2 = x[4] + x[5];\nassign p3 = x[6] + x[7];\nassign q0 = p0 + p1;\nassign q1 = p2 + p3;\nassign count = q0 + q1;')}
       ${telfiguur()}
       <p>In beide circuits staan zeven echte optellers. De eerste ronde van de lus telt enkel x[0] bij nul, en dat kost niets. Toch is de boom sneller. Duurt een optelling 1 ns, dan is de lus na 7 ns klaar, en de boom na 3 ns. Wie hardware schrijft, denkt dus aan het circuit dat eruit komt.</p>

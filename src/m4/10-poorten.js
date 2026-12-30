@@ -14,12 +14,14 @@ deel(4, 'poorten', 'Schakelaars en poorten', {
       ${notfiguur()}
       <p>Links is A gelijk aan 0. De pMOS is gesloten en verbindt Y met de hoge spanning, dus Y is 1. Rechts is A gelijk aan 1. Nu verbindt de nMOS Y met de lage spanning, en is Y 0. Y is dus altijd het omgekeerde van A.</p>
       <h2>Poorten</h2>
-      <p>Een klein circuit dat één logische bewerking uitvoert, heet een <b>logic gate</b> of poort. Wat je net zag, is de NOT-poort. Met vier transistoren maak je op dezelfde manier een NAND, die enkel 0 geeft als zijn twee ingangen 1 zijn. Een gewone AND is lastiger, want die is een NAND met een NOT erachter.</p>
+      <p>Een klein circuit dat één logische bewerking uitvoert, heet een <b>logic gate</b> of poort. Wat je net zag, is de NOT-poort. Een <b>NAND</b> heeft twee ingangen en geeft enkel 0 als ze allebei 1 zijn. Je maakt hem met vier transistoren. Onderaan staan twee nMOS na elkaar, zodat Y enkel aan de lage spanning hangt als ze allebei gesloten zijn. Bovenaan staan twee pMOS naast elkaar. Is minstens één ingang 0, dan verbindt een van die twee Y met de hoge spanning.</p>
+      <p>Een gewone AND geeft enkel 1 als beide ingangen 1 zijn, en is dus het omgekeerde. Je maakt hem met een NAND en een NOT erachter. Dat kost zes transistoren in plaats van vier.</p>
       <p>Vanaf nu vergeten we de transistoren. Ze zijn er nog, maar we tekenen enkel een symbool. De ingangen staan links, de uitgang rechts. Een bolletje betekent dat de uitkomst omgekeerd wordt.</p>
       ${poortfiguur()}
       <p>Een <b>truth table</b> geeft bij elke combinatie van ingangen de uitgang. Met twee ingangen A en B zijn er vier combinaties.</p>
       ${waarheid(['A', 'B', ...P], rijen(2).map(r => [...r, ...P.map(p => POORT[p](...r))]))}
       <p>AND geeft 1 als beide ingangen 1 zijn, OR als er minstens één 1 is, en XOR als er precies één 1 is. NAND en NOR zijn het omgekeerde van AND en OR. In formules schrijf je A&nbsp;·&nbsp;B voor AND, A + B voor OR, A ⊕ B voor XOR en A′ voor NOT. De slides en het boek zetten voor NOT een streep boven de letter.</p>
+      <p>De plus betekent hier dus niet ‘optellen’. Zijn A en B allebei 1, dan is A + B gewoon 1, want een draad kan geen 2 dragen. Net als bij maal en plus gaat de AND voor op de OR, zodat A&nbsp;·&nbsp;B + C hetzelfde is als (A&nbsp;·&nbsp;B) + C.</p>
       <p>Een poort mag ook meer ingangen hebben. Een AND met vier ingangen geeft enkel 1 als ze alle vier 1 zijn.</p>`);
     kern(root, ['In een digitaal circuit staat op elke draad een 0 of een 1.', 'Een transistor is een schakelaar die je met een spanning bedient. nMOS sluit bij 1, pMOS bij 0.', 'Een <b>poort</b> voert één logische bewerking uit. Een <b>truth table</b> beschrijft wat ze doet.']);
   },
@@ -53,18 +55,22 @@ deel(4, 'combinational', 'Van truth table naar circuit', {
       <p>Neem het waarschuwingslampje in een auto. Het brandt als de motor draait (A = 1) terwijl er een deur open is (B = 1) of een gordel los (C = 1). Met drie ingangen zijn er acht rijen.</p>
       ${waarheid(['A', 'B', 'C', 'Y', 'Term'], T.map(r => [...r, f(...r), f(...r) ? term(r) : '']), i => f(...T[i]))}
       <h2>Een term per rij</h2>
-      <p>Zoek de rijen waar Y 1 moet zijn. Schrijf voor elke rij een AND die enkel in die rij 1 geeft. Staat er in de rij een 0, dan keer je die ingang om. De rij 1, 0, 1 wordt zo A&nbsp;·&nbsp;B′&nbsp;·&nbsp;C. Zo’n term heet een <b>minterm</b>. Verbind daarna alle mintermen met een OR.</p>
+      <p>Zoek de rijen waar Y 1 moet zijn. Schrijf voor elke rij een AND die enkel in die rij 1 geeft. Een AND geeft maar 1 als al zijn ingangen 1 zijn. Staat er in de rij een 0, dan keer je die ingang dus eerst om. De rij 1, 0, 1 wordt zo A&nbsp;·&nbsp;B′&nbsp;·&nbsp;C. Enkel als A 1 is, B 0 en C 1, is dat 1&nbsp;·&nbsp;1&nbsp;·&nbsp;1. Zo’n term heet een <b>minterm</b>. Verbind daarna alle mintermen met een OR.</p>
       <p class="formule">Y = ${M.join(' + ')}</p>
       ${mintermfiguur(M)}
       <p>In de drie rijen is telkens één AND gelijk aan 1, en dan is Y ook 1. In de andere rijen zijn ze alle drie 0. Dat klopt met de tabel.</p>
       <h2>Enkel met NAND</h2>
       <p>Dit recept werkt voor elke tabel. Met AND, OR en NOT kan je dus elk combinational circuit bouwen. Zo’n verzameling poorten heet <b>universal</b>. Zelfs NAND alleen is universal, want je kan er de drie andere mee maken.</p>
       ${nandfiguur()}
-      <p>Bij OR gebruik je een wet van De Morgan: A + B is hetzelfde als (A′&nbsp;·&nbsp;B′)′. AND alleen is niet universal. Zijn alle ingangen 1, dan geeft elke AND een 1, en krijg je nooit een 0. Een NOT kan je er dus niet mee maken.</p>
+      <p>Geef je een NAND twee keer dezelfde A, dan krijgt hij 0 en 0 of 1 en 1. In de truth table staat daar 1 en 0, precies het omgekeerde van A. Met een NOT achter een NAND heb je weer een AND.</p>
+      <p>Voor OR draai je de vraag om. A of B is waar, behalve als ze allebei 0 zijn. Ze zijn allebei 0 als A′ en B′ allebei 1 zijn, en net dan geeft een NAND van A′ en B′ een 0. In een formule is A + B dus gelijk aan (A′&nbsp;·&nbsp;B′)′. Dat is een wet van <b>De Morgan</b>.</p>
+      <p>AND alleen is niet universal. Zijn alle ingangen 1, dan geeft elke AND een 1, en krijg je nooit een 0. Een NOT kan je er dus niet mee maken.</p>
       <h2>Korter schrijven</h2>
       <p>Het recept geeft een juist circuit, maar zelden het kleinste. Met de regels van de <b>Boolean algebra</b> maak je een formule korter.</p>
       ${tabel(['Regel', 'In woorden'], [['A + A′ = 1', 'A of niet A is altijd waar'], ['A · A′ = 0', 'A en niet A samen kan niet'], ['A · 1 = A', 'een 1 in een AND verandert niets'], ['A + A = A', 'dezelfde term mag je twee keer schrijven'], ['A · (B + C) = A · B + A · C', 'zoals bij gewone getallen'], ['(A + B)′ = A′ · B′', 'De Morgan'], ['(A · B)′ = A′ + B′', 'De Morgan']])}
-      <p>De eerste en de laatste term van het lampje verschillen enkel in B. Samen geven ze A&nbsp;·&nbsp;C&nbsp;·&nbsp;(B′ + B), en dat is A&nbsp;·&nbsp;C. Zo geven de tweede en de laatste A&nbsp;·&nbsp;B. Wat overblijft, is A&nbsp;·&nbsp;B + A&nbsp;·&nbsp;C, of korter:</p>
+      <p>De eerste en de laatste term van het lampje verschillen enkel in B. Je zet voorop wat ze gemeen hebben. Tussen de haakjes staat dan B′ + B, en dat is altijd 1.</p>
+      <p class="formule">A&nbsp;·&nbsp;B′&nbsp;·&nbsp;C + A&nbsp;·&nbsp;B&nbsp;·&nbsp;C<br>= A&nbsp;·&nbsp;C&nbsp;·&nbsp;(B′ + B)<br>= A&nbsp;·&nbsp;C&nbsp;·&nbsp;1<br>= A&nbsp;·&nbsp;C</p>
+      <p>De tweede en de laatste term verschillen enkel in C, en geven op dezelfde manier A&nbsp;·&nbsp;B. De laatste term gebruik je zo twee keer. Dat mag, want volgens de regel A + A = A verandert een dubbele term niets. Er blijft A&nbsp;·&nbsp;B + A&nbsp;·&nbsp;C over, of korter:</p>
       <p class="formule">Y = A&nbsp;·&nbsp;(B + C)</p>
       <p>Dat is net de zin waarmee we begonnen. De motor draait, en er is een deur open of een gordel los. In plaats van drie grote AND-poorten volstaan één AND en één OR. Vandaag zoekt een programma zo’n klein circuit voor je. Dat heet <b>logic synthesis</b>.</p>
       <p>Voor grote circuits is een truth table geen goed begin. Wie twee getallen van 32 bits optelt, heeft 64 ingangen, en dus 2⁶⁴ rijen. Zo’n circuit stel je beter samen uit kleine blokken.</p>`);
@@ -79,7 +85,7 @@ deel(4, 'bouwstenen', 'Kiezen met een mux en een decoder', {
     tekst(root, `<p>In Python kies je tussen twee waarden met <code>i1 if sel else i0</code>. In hardware doet een <b>multiplexer</b> dat, kort mux. Hij heeft twee ingangen, i0 en i1, en een stuuringang sel. Is sel 0, dan komt i0 op de uitgang. Is sel 1, dan komt i1 erop.</p>
       <p>Binnenin werken twee AND-poorten als een deur. Een AND met een 1 op zijn ene ingang laat de andere ingang gewoon door. Met een 0 geeft hij altijd 0. Hieronder is i0 = 1, i1 = 0 en sel = 0.</p>
       ${muxfiguur()}
-      <p>Door de NOT krijgt de bovenste AND een 1, en komt i0 erdoor. De onderste krijgt sel zelf, dus een 0, en blijft dicht. De OR voegt de twee samen. Wordt sel 1, dan gaat de onderste deur open en de bovenste dicht.</p>
+      <p>Door de NOT krijgt de bovenste AND een 1, en komt i0 erdoor. De onderste krijgt sel zelf, dus een 0, en blijft dicht. De OR voegt de twee samen. Wordt sel 1, dan gaat de onderste deur open en de bovenste dicht. Als formule is dat o = i0&nbsp;·&nbsp;sel′ + i1&nbsp;·&nbsp;sel.</p>
       <p>Een mux kan ook uit meer ingangen kiezen. Voor vier ingangen heb je twee stuurbits nodig, voor acht drie. De ingangen mogen ook breder zijn dan één bit. Zo kan een mux een van vier getallen van 32 bits doorlaten.</p>
       <h2>Eén draad aanwijzen</h2>
       <p>Een <b>decoder</b> doet iets verwants. Hij krijgt een nummer in bits, en zet enkel de uitgang met dat nummer op 1. Met drie ingangen zijn er 2³ = 8 uitgangen. Komt er 101 binnen, dan is dat nummer 5.</p>
@@ -103,7 +109,7 @@ deel(4, 'alu', 'Optellen en de ALU', {
       <p>In kolom 1 is 1 + 1 gelijk aan 2, dus schrijf je 0 en draag je 1 over. In kolom 2 gebeurt dat opnieuw. De som is 1001, en dat is 9. Met 32 adders tel je getallen van 32 bits op, met enkele honderden poorten in plaats van een tabel met 2⁶⁴ rijen.</p>
       <p>De laatste CarryOut wordt weggegooid. RISC-V meldt het dus niet als de som niet in het register past, zoals je in <a href="#m2-overflow">module 2</a> zag.</p>
       <h2>Eén schakeling voor alle bewerkingen</h2>
-      <p>RISC-V moet niet enkel optellen, maar ook AND en OR berekenen. Het circuit dat dat allemaal kan, heet de <b>arithmetic logic unit</b>, kort <b>ALU</b>. Hieronder zie je een ALU van 1 bit. Het stuursignaal Operation kiest de bewerking: 0 voor AND, 1 voor OR en 2 voor optellen. We tellen 1 en 1 op.</p>
+      <p>RISC-V moet niet enkel optellen, maar ook AND en OR berekenen. Het circuit dat dat allemaal kan, heet de <b>arithmetic logic unit</b>, kort <b>ALU</b>. Hieronder zie je een ALU van 1 bit. Het stuursignaal Operation kiest de bewerking: 0 voor AND, 1 voor OR en 2 voor optellen. Voor drie mogelijkheden zijn er twee stuurbits nodig, dus op de draden staat 00, 01 of 10. We tellen 1 en 1 op.</p>
       ${alufiguur(1, 1, 0, 2)}
       <p>Merk op dat de ALU altijd de drie uitkomsten berekent. De mux, hier getekend als een trapezium, laat er één door, en de andere twee gaan verloren. Dat lijkt verspilling. In hardware werken alle poorten toch voortdurend, en iets niet uitvoeren zou extra poorten kosten.</p>
       <h2>Van 1 naar 32 bits</h2>
