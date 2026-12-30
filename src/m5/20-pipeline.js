@@ -149,9 +149,9 @@ deel(5, 'loaduse', 'Wachten op een load', {
       ${code(I)}
       <p>Bij de <code>lw</code> berekent de ALU enkel het adres. De waarde zelf komt pas op het einde van MEM uit het geheugen, in cyclus 4.</p>
       <p>De <code>and</code> vlak erachter wil in het begin van cyclus 4 al met x2 rekenen. Dat is te vroeg, en geen enkele draad brengt een waarde terug in de tijd. Dit heet een <b>load-use hazard</b>. Er zit niets anders op dan één cyclus te wachten.</p>
-      ${pijpfiguur(I, true, 'De and wacht één cyclus in ID, en de or daarachter in IF.')}
+      ${pijpfiguur(I, true, 'De and wacht één cyclus in ID, en de or daarachter in IF. Tussen de lw en de and loopt een bubble door EX, MEM en WB.', { bubbles: true })}
       <p>In cyclus 3 blijft de <code>and</code> in ID, en doet ze die stage in cyclus 4 gewoon opnieuw. De gele vakjes zijn dat verloren werk. De <code>or</code> kan er niet voorbij, en wacht mee in IF. In cyclus 5 staat de waarde in MEM/WB, en brengt forwarding ze naar de ALU.</p>
-      <p>Zo’n verloren cyclus heet een <b>stall</b>. In EX valt er in cyclus 4 een gat, want daar komt niemand aan. Dat gat noemt men een <b>bubble</b>.</p>
+      <p>Zo’n verloren cyclus heet een <b>stall</b>. In EX valt er in cyclus 4 een gat, want daar komt niemand aan. Dat gat noemt men een <b>bubble</b>, en in de figuur zijn dat de wolkjes. Het gat schuift in de volgende cycli mee door MEM en WB, alsof er een instructie loopt die niets doet.</p>
       <h2>Herkennen</h2>
       <p>De <b>hazard detection unit</b> kijkt in ID of het nodig is. Zit er een load in EX, en schrijft die een register dat ik lees?</p>
       ${code('stall = ID_EX.MemRead\n  && (ID_EX.rd == IF_ID.rs1 ||\n      ID_EX.rd == IF_ID.rs2);')}

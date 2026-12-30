@@ -56,17 +56,21 @@ const alustapfiguur = () => tekening(430, 142, 'De control maakt van de opcode 0
 
 /* ---- Pipelinediagrammen: een rij per instructie, een kolom per klokcyclus ---- */
 /* rijen: [[tekst, [[cyclus, stage, klasse]]]]. pijlen: [[rij, cyclus, rij, cyclus]] van het einde van een stage naar het begin van een andere. */
+/* Wolkje voor een bubble, met (x, y) als midden en b als breedte */
+const wolk = (x, y, b) => { const u = b / 30, f = n => +(n * u).toFixed(1); return `<path class="wolk" d="M${(x - f(9)).toFixed(1)} ${y + 10}a${f(6)} 6 0 0 1 ${f(-3)} -11a${f(6.5)} 6.5 0 0 1 ${f(8)} -7a${f(7)} 6.5 0 0 1 ${f(11)} 1a${f(6)} 6 0 0 1 ${f(5)} 8a${f(5)} 5 0 0 1 ${f(-3)} 9z"/>`; };
 function rooster(rijen, n, aria, pijlen = [], { L = 124, H = 36 } = {}) {
   const U = (428 - L) / n, X = c => L + (c - 1) * U, y = i => 22 + i * H;
   return tekening(430, 24 + rijen.length * H, aria, Array.from({ length: n }, (_, c) => label(X(c + 1) + U / 2, 9, c + 1, 'as')).join('')
-    + rijen.map(([t, cel], i) => label(2, y(i) + 12, t, 'c as links') + cel.map(([c, s, k = '']) => `<rect class="${k}" x="${X(c) + 2.5}" y="${y(i)}" width="${U - 5}" height="24" rx="3"/>${label(X(c) + U / 2, y(i) + 12, s, `${U < 32 || (U < 36 && s === 'MEM') ? 'mini' : 'as'} ${k === 'leeg' ? 'grijs' : ''}`)}`).join('')).join('')
+    + rijen.map(([t, cel], i) => label(2, y(i) + 12, t, 'c as links') + cel.map(([c, s, k = '']) => `${k === 'wolk' ? wolk(X(c) + U / 2, y(i) + 12, U - 3) : `<rect class="${k}" x="${X(c) + 2.5}" y="${y(i)}" width="${U - 5}" height="24" rx="3"/>`}${label(X(c) + U / 2, y(i) + 12, s, `${U < 32 || (U < 36 && s === 'MEM') ? 'mini' : 'as'} ${k === 'leeg' ? 'grijs' : ''}`)}`).join('')).join('')
     + pijlen.map(([p, c, q, d]) => { const x = X(c + 1), z = X(d); return pijl([[x - 3, y(p) + 18], [x, y(p) + 26], ...(q - p > 1 ? [[x, y(q) - 11]] : []), [z + 9, y(q)]], 'b'); }).join(''));
 }
 /* Diagram van een programma, berekend door Pijp. Blauw = krijgt een waarde via forwarding, geel = wacht. */
-function pijpfiguur(bron, forward, aria, { n = 0, pijlen = true } = {}) {
+function pijpfiguur(bron, forward, aria, { n = 0, pijlen = true, bubbles = false } = {}) {
   const pl = Pijp.plan(instr5(bron), forward), N = Math.max(n, Pijp.cycli(pl));
   const rijen = pl.map(o => { const c = [[o.IF, 'IF']]; for (let k = o.IF + 1; k < o.start; k++) c.push([k, 'IF', 'geel']); for (let k = o.start; k < o.ID; k++) c.push([k, 'ID', 'geel']); c.push([o.ID, 'ID'], [o.EX, 'EX', o.fw.length && pijlen ? 'blauw' : ''], [o.MEM, 'MEM'], [o.WB, 'WB']); return [o.i.tekst.replace(/\s+/g, ' '), c]; });
-  return rooster(rijen, N, `${aria} In totaal ${Pijp.cycli(pl)} cycli.`, pijlen ? pl.flatMap((o, k) => o.fw.map(f => [f.p, f.van === 'EX/MEM' ? pl[f.p].EX : pl[f.p].MEM, k, o.EX])) : []);
+  /* Elke cyclus wachten in ID laat een bubble na in EX, MEM en WB. Die krijgt een eigen rij boven de wachtende instructie. */
+  const plaats = pl.map((_, k) => k); if (bubbles) for (let k = pl.length - 1; k >= 0; k--) for (let c = pl[k].ID - 1; c >= pl[k].start; c--) { rijen.splice(k, 0, ['bubble', ['EX', 'MEM', 'WB'].map((s, j) => [c + 1 + j, s, 'wolk'])]); for (let q = k; q < plaats.length; q++) plaats[q]++; }
+  return rooster(rijen, N, `${aria} In totaal ${Pijp.cycli(pl)} cycli.`, pijlen ? pl.flatMap((o, k) => o.fw.map(f => [plaats[f.p], f.van === 'EX/MEM' ? pl[f.p].EX : pl[f.p].MEM, plaats[k], o.EX])) : []);
 }
 const pijpcycli = (bron, forward) => Pijp.cycli(Pijp.plan(instr5(bron), forward));
 
