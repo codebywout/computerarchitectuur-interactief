@@ -43,7 +43,7 @@ deel(4, 'latches', 'Een flip-flop uit poorten', {
       ${srfiguur(1, 0, 1)}
       <p>De onderste NOR krijgt een 1 van S, dus Q′ wordt 0. De bovenste krijgt nu twee nullen, en Q wordt 1. Laat S weer los. De onderste NOR krijgt dan nog altijd de 1 van Q, en er verandert niets. De bit is bewaard. Met R gebeurt hetzelfde, maar dan wordt Q 0.</p>
       ${tabel(['S', 'R', 'Wat gebeurt er?'], [[0, 0, 'Q blijft wat hij was'], [1, 0, 'Q wordt 1 (set)'], [0, 1, 'Q wordt 0 (reset)'], [1, 1, 'mag niet: Q en Q′ zijn allebei 0']])}
-      <p>Het laatste geval is gevaarlijk. Laat je S en R op hetzelfde moment los, dan ligt niet vast welke kant het circuit kiest. Het kan heen en weer blijven springen, of even tussen 0 en 1 blijven hangen. Dat laatste heet <b>metastable</b>.</p>
+      <p>Het laatste geval is gevaarlijk. Laat je S en R op hetzelfde moment los, dan ligt niet vast welke kant het circuit kiest. Het kan heen en weer blijven springen, of even tussen 0 en 1 blijven hangen. Dat laatste heet <b>metastable</b> ${NIET}.</p>
       <h2>Eén ingang voor de waarde</h2>
       <p>De <b>D latch</b> lost dat op. In plaats van S en R krijgt hij de waarde D die je wil bewaren, en een tweede ingang C die zegt wanneer. De twee AND-poorten laten enkel iets door als C 1 is. Door de NOT kunnen S en R nooit samen 1 zijn.</p>
       ${dfiguur(1, 1)}
@@ -54,7 +54,7 @@ deel(4, 'latches', 'Een flip-flop uit poorten', {
       <p>In cyclus 1 wordt D pas 1 na de flank. De latch laat dat meteen door, de flip-flop wacht op flank 2. De korte puls in cyclus 3 glipt door de latch, maar niet door de flip-flop.</p>
       <p>De oplossing is twee D latches na elkaar. De tweede krijgt de klok omgekeerd. Zo staat er altijd één open en één dicht, en is er nooit een open weg van D naar Q.</p>
       ${paarfiguur()}
-      <p>Is de klok 1, dan volgt latch 1 de ingang D. Latch 2 is dicht, dus Q verandert niet. Valt de klok naar 0, dan sluit latch 1 met de waarde die D net had, en laat latch 2 die door naar Q. Het boek noemt de eerste de master en de tweede de slave.</p>
+      <p>Is de klok 1, dan volgt latch 1 de ingang D. Latch 2 is dicht, dus Q verandert niet. Valt de klok naar 0, dan sluit latch 1 met de waarde die D net had, en laat latch 2 die door naar Q. Het boek noemt de eerste de master en de tweede de slave ${NIET}.</p>
       <p>Deze flip-flop reageert dus op de <b>dalende</b> flank. Met nog een NOT op de klok wordt dat de stijgende. Vanaf nu vergeten we ook deze laag, en is de flip-flop gewoon één onderdeel.</p>`);
     kern(root, ['Geheugen ontstaat door een uitgang terug te koppelen naar een ingang.', 'Een <b>latch</b> laat D door zolang de klok 1 is. Een <b>flip-flop</b> neemt D enkel over op de flank.', 'Twee D latches met een omgekeerde klok vormen een flip-flop.']);
   },

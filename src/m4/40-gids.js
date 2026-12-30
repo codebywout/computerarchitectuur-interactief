@@ -14,6 +14,7 @@ const drieluik = () => tekening(430, 112, 'De next-state logic berekent uit de i
 deel(4, 'svcombi', 'Valkuilen in combinational code', {
   lead: 'Je code ziet er juist uit, maar het circuit doet iets anders. Waar moet je dan kijken?',
   bron: 'Aanvulling uit de gids over SystemVerilog, hoofdstuk 3 en 4',
+  nietles: 'Dit onderdeel komt uit de gids over SystemVerilog. Enkel <code>casez</code> kwam kort in de les (04 Les 2, 36:50).',
   bouw(root) {
     const a = 6, b = 1;
     tekst(root, `<p>De meeste fouten komen uit drie hoeken: de verkeerde operator, een verkeerde breedte, of een geval dat je vergat.</p>
@@ -43,6 +44,7 @@ deel(4, 'svcombi', 'Valkuilen in combinational code', {
 deel(4, 'svseq', 'Toestand en logica uit elkaar houden', {
   lead: 'Een teller past in twee regels. Hoe houd je een groter circuit met geheugen leesbaar?',
   bron: 'Aanvulling uit de gids over SystemVerilog, hoofdstuk 5',
+  nietles: 'Dit onderdeel staat enkel in de gids over SystemVerilog.',
   bouw(root) {
     const st = [['10', '–', 13], ['01', 0], ['01', 1], ['00', '–'], ['01', 0]]; let v = 0;
     const r = st.map(([c, s, d]) => { v = c === '10' ? d : c === '01' ? s << 3 | v >> 1 : v; return [c, s, bin(v, 4), v & 1]; });
@@ -69,6 +71,7 @@ deel(4, 'svseq', 'Toestand en logica uit elkaar houden', {
 deel(4, 'fsm', 'Finite state machines', {
   lead: 'Een liftdeur is open, dicht, of aan het bewegen. Hoe bouw je een circuit dat weet in welke situatie het zit?',
   bron: 'Aanvulling uit de gids over SystemVerilog, hoofdstuk 6',
+  nietles: 'Dit onderdeel staat enkel in de gids over SystemVerilog.',
   bouw(root) {
     const w = [0, 1, 1, 1, 0, 1], mo = [1], me = [1], u = [];
     w.forEach((v, t) => { mo.push(v ? mo[t] === 1 ? 2 : 3 : 1); u.push(+(v && me[t] === 1)); me.push(v ? 2 : 1); u.push(+(v && me[t + 1] === 1)); });
@@ -97,6 +100,7 @@ deel(4, 'fsm', 'Finite state machines', {
 deel(4, 'svgeheugen', 'Geheugen beschrijven', {
   lead: 'Een processor heeft 32 registers en miljoenen geheugenplaatsen. Hoe schrijf je dat op?',
   bron: 'Aanvulling uit de gids over SystemVerilog, hoofdstuk 7',
+  nietles: 'Dit onderdeel komt uit de gids over SystemVerilog. De register file zelf kwam wel in de les.',
   bouw(root) {
     const w = [0, 1, 1, 0, 1], r = w.map(a => a ? '20' : '10');
     tekst(root, `<p>Met een array van vectoren, net zoals een lijst in Python.</p>

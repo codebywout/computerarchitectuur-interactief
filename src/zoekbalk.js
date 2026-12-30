@@ -23,7 +23,7 @@ const Zoekbalk = (() => {
     const loop = e => {
       for (const k of e.childNodes) {
         if (k.nodeType === 3) { schrijf(k); continue; }
-        if (k.nodeType !== 1 || k.matches('svg,canvas,button,select,output,script,.speler,.blader,.begin>.zacht,.onzicht,[hidden],[aria-hidden=true]')) continue;
+        if (k.nodeType !== 1 || k.matches('svg,canvas,.nietles,button,select,output,script,.speler,.blader,.begin>.zacht,.onzicht,[hidden],[aria-hidden=true]')) continue;
         const naam = k.textContent.replace(/\s+/g, ' ').trim();
         if (k.matches('h2,h3')) { nu = nieuw(k, naam); los = ''; continue; }
         const kop = k.matches('.kader') ? $(':scope>b', k) : k.matches('details') ? $(':scope>summary', k) : null;

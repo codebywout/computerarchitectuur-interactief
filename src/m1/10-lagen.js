@@ -54,6 +54,7 @@ deel(1, 'digitaal', 'Eén machine voor alles', {
 deel(1, 'soorten', 'Soorten computers', {
   lead: 'Hoeveel computers heb je thuis? Tel ook de wasmachine, de tv en de auto mee.',
   bron: 'Aanvulling uit het boek §1.1',
+  nietles: 'Dit onderdeel staat enkel in het boek.',
   bouw(root) {
     tekst(root, `<p>Het zijn er waarschijnlijk meer dan je dacht, want de meeste computers zitten verstopt in een ander toestel. Ze gebruiken allemaal dezelfde technologie, maar elk soort dient een ander doel. Daarom letten de ontwerpers telkens op iets anders.</p>
       ${tabel(['Soort', 'Waarvoor?', 'Wat telt?'], [
@@ -96,13 +97,13 @@ deel(1, 'computer', 'Wat zit er in een computer?', {
         ['4', 'primary memory', 'processor en terug', 'de getallen van de foto, en de berekende kleur van elke pixel'],
         ['5', 'primary memory', 'scherm', 'de pixels']])}
       <p>Stap 2 lijkt een omweg. Eigenlijk wil je één geheugen dat snel, groot en goedkoop is en dat niets vergeet. Zo’n geheugen bestaat niet, en daarom combineert een computer er twee. <b>Primary memory</b> (ook main memory) is snel maar duur, en het is <b>volatile</b>: valt de stroom weg, dan is de inhoud verdwenen. Hier staan de programma’s die nu lopen. <b>Secondary memory</b> is trager maar goedkoper, dus ook groter, en het is <b>nonvolatile</b>. Hier staat alles wat je bewaart. Valt de stroom uit voor je een tekst opslaat, dan ben je hem kwijt, omdat hij enkel in primary memory stond.</p>
-      <h2>Hoe groot is het verschil?</h2>
+      ${extra(`<h2>Hoe groot is het verschil?</h2>
       <p>Primary memory bestaat uit <b>DRAM</b> (dynamic random access memory). Random access betekent dat elke plaats even snel bereikbaar is, anders dan bij een band die je eerst moet doorspoelen. Voor secondary memory gebruikt men flash of een magnetische schijf. Een <b>magnetische schijf</b> heeft draaiende platen en is daardoor traag. <b>Flash</b> heeft geen bewegende delen, is stevig en zuinig, en zit dus in elke smartphone. Het verslijt wel: na 100 000 tot 1 000 000 keer schrijven gaat een bit stuk. Daarom spreidt het systeem het schrijven over het hele geheugen.</p>
       <p>In de tabel is een nanoseconde (ns) een miljardste van een seconde, een microseconde (µs) een miljoenste en een milliseconde (ms) een duizendste. De laatste kolom vergroot alles, alsof DRAM één seconde nodig had.</p>
-      ${tabel(['', 'Toegangstijd', 'Prijs per GB', 'Als DRAM 1 s duurde'], [['DRAM', '50 ns', '$ 5–10 (2012)', '1 seconde'], ['Flash', '5–50 µs', '$ 0,06–0,12 (2020)', `${komma(5e-6 / 50e-9 / 60, 1)} tot ${komma(50e-6 / 50e-9 / 60, 0)} minuten`], ['Schijf', '5–20 ms', '$ 0,01–0,02 (2020)', `${komma(5e-3 / 50e-9 / 86400, 1)} tot ${komma(20e-3 / 50e-9 / 86400, 1)} dagen`]])}
+      ${tabel(['', 'Toegangstijd', 'Prijs per GB', 'Als DRAM 1 s duurde'], [['DRAM', '50 ns', '$ 5–10 (2012)', '1 seconde'], ['Flash', '5–50 µs', '$ 0,06–0,12 (2020)', `${komma(5e-6 / 50e-9 / 60, 1)} tot ${komma(50e-6 / 50e-9 / 60, 0)} minuten`], ['Schijf', '5–20 ms', '$ 0,01–0,02 (2020)', `${komma(5e-3 / 50e-9 / 86400, 1)} tot ${komma(20e-3 / 50e-9 / 86400, 1)} dagen`]])}`, 'uit het boek; module 6 geeft de tijden wel')}
       <p>Zelfs DRAM is voor de processor nog traag. Daarom zit er in de processor een klein en heel snel geheugen, de <b>cache</b>, met een kopie van wat hij vaak nodig heeft. Een cache bestaat uit <b>SRAM</b> (static random access memory), dat sneller is dan DRAM, maar ook duurder. Module 6 gaat daarover.</p>
-      <h2>Een echte smartphone</h2>
-      <p>Het boek opent een iPhone XS Max. De meeste onderdelen dienen voor input en output: het aanraakscherm, twee camera’s, microfoon, luidsprekers, wifi en bluetooth. Het rekenwerk gebeurt op één klein plaatje elektronica, een <b>chip</b>, met zes processoren erop. Daarbij zitten het DRAM en 64 GiB flash. Alles samen past dat op een printplaat die veel kleiner is dan de batterij.</p>
+      ${extra(`<h2>Een echte smartphone</h2>
+      <p>Het boek opent een iPhone XS Max. De meeste onderdelen dienen voor input en output: het aanraakscherm, twee camera’s, microfoon, luidsprekers, wifi en bluetooth. Het rekenwerk gebeurt op één klein plaatje elektronica, een <b>chip</b>, met zes processoren erop. Daarbij zitten het DRAM en 64 GiB flash. Alles samen past dat op een printplaat die veel kleiner is dan de batterij.</p>`)}
       <p>De processor en het geheugen vullen de rest van deze cursus. Input en output nemen de meeste plaats in, en die bekijken we daarom eerst kort.</p>`);
     kern(root, ['De vijf onderdelen zijn <b>input, output, memory, datapath en control</b>. Datapath en control vormen samen de <b>processor</b>.', '<b>Primary memory</b> is snel, duur en volatile. <b>Secondary memory</b> is traag, goedkoop en nonvolatile.', 'Een programma moet in primary memory staan voor de processor het uitvoert.']);
   },
@@ -126,10 +127,10 @@ deel(1, 'scherm', 'Input, output en netwerk', {
         ['Beeld', 'een <b>tweedimensionale array</b> van pixels: rijen en kolommen, elk met een kleur', 'de pixel op rij 10, kolom 20 wordt rood'],
         ['Muis en toetsen', 'een stroom van <b>events</b>: gebeurtenissen na elkaar', 'er werd geklikt op rij 300, kolom 40']])}
       <h2>Een beeld in bits</h2>
-      <p>Neem het beeld. Bij een kleurenscherm krijgt elke pixel drie getallen, voor rood, groen en blauw (<b>RGB</b>). Met 8 bits per getal is dat 24 bits per pixel, genoeg voor ${macht(2, 24)} of ruim 16 miljoen kleuren.</p>
+      ${extra(`<p>Neem het beeld. Bij een kleurenscherm krijgt elke pixel drie getallen, voor rood, groen en blauw (<b>RGB</b>). Met 8 bits per getal is dat 24 bits per pixel, genoeg voor ${macht(2, 24)} of ruim 16 miljoen kleuren.</p>
       ${tabel(['Kleur', 'Rood', 'Groen', 'Blauw', 'Bits'], [kleur('rood', 255, 0, 0), kleur('geel', 255, 255, 0), kleur('wit', 255, 255, 255), kleur('donkergrijs', 72, 72, 72)])}
-      <p>Het hele beeld staat in een stuk geheugen dat de <b>frame buffer</b> heet, en het scherm leest dat telkens opnieuw uit. Wil een programma iets anders tonen, dan past het de bits in de frame buffer aan. Een tablet met 2048 bij 1536 pixels heeft daarvoor 2048 × 1536 × 3 bytes nodig, ongeveer ${komma(P * 3 / 1e6, 1)} MB per beeld.</p>
-      <h2>Van bits naar licht</h2>
+      <p>Het hele beeld staat in een stuk geheugen dat de <b>frame buffer</b> heet, en het scherm leest dat telkens opnieuw uit. Wil een programma iets anders tonen, dan past het de bits in de frame buffer aan. Een tablet met 2048 bij 1536 pixels heeft daarvoor 2048 × 1536 × 3 bytes nodig, ongeveer ${komma(P * 3 / 1e6, 1)} MB per beeld.</p>`)}
+      ${extra(`<h2>Van bits naar licht</h2>
       <p>De meeste schermen zijn een <b>liquid crystal display</b> (LCD). Zo’n scherm maakt zelf geen licht. Erachter zit een lamp, en elke pixel laat dat licht door of houdt het tegen. Licht is een golf die in een bepaalde richting trilt. Het eerste filter laat enkel licht door dat verticaal trilt, het tweede enkel licht dat horizontaal trilt. Samen zouden ze dus alles tegenhouden, maar ertussen zitten vloeibare kristallen.</p>
       <p>Zonder stroom vormen de kristallen een spiraal. Die draait het licht een kwartslag, zodat het ook door het tweede filter geraakt. De pixel is licht.</p>
       ${lcd(false)}
@@ -140,9 +141,9 @@ deel(1, 'scherm', 'Input, output en netwerk', {
       <h2>Verbonden met andere computers</h2>
       <p>Ook een netwerk is input en output, want er gaan bits in en uit. Het levert drie voordelen op. Computers wisselen snel gegevens uit (<b>communication</b>) en delen toestellen zoals een printer (<b>resource sharing</b>). Je kan ook een computer gebruiken die ver weg staat (<b>nonlocal access</b>).</p>
       <p>Een <b>local area network</b> (LAN) verbindt computers in één gebouw. Ethernet is het bekendste voorbeeld, met kabels tot een kilometer lang en snelheden tot 100 gigabit per seconde. Een <b>wide area network</b> (WAN) overspant honderden kilometers of een continent, meestal via glasvezel die een telecombedrijf verhuurt. Zulke netwerken zijn de ruggengraat van het internet. Bij een draadloos netwerk delen alle toestellen in de buurt dezelfde radiogolven, en dus ook de snelheid. Doordat de chips ervoor goedkoop werden, konden smartphones doorbreken.</p>
-      <p>Let op de eenheid: netwerken meet je in <b>bits</b> per seconde, bestanden in <b>bytes</b>. Een film van 4 GB telt 32 gigabit. Over het eerste Ethernet, van 10 megabit per seconde, duurt dat minstens ${komma(32e9 / 1e7 / 60, 0)} minuten. Over een netwerk van 1 gigabit per seconde zijn het ${komma(32e9 / 1e9, 0)} seconden.</p>
+      <p>Let op de eenheid: netwerken meet je in <b>bits</b> per seconde, bestanden in <b>bytes</b>. Een film van 4 GB telt 32 gigabit. Over het eerste Ethernet, van 10 megabit per seconde, duurt dat minstens ${komma(32e9 / 1e7 / 60, 0)} minuten. Over een netwerk van 1 gigabit per seconde zijn het ${komma(32e9 / 1e9, 0)} seconden.</p>`)}
       <p>Een programma hoeft van kristallen of glasvezel niets te weten. Het ziet pixels, tekens en events. Details zo verbergen is het belangrijkste idee van deze module, en het volgende deel gaat erover.</p>`);
-    kern(root, ['Een programma ziet tekst als een <b>stream</b>, een beeld als een <b>array van pixels</b> en de muis als een reeks <b>events</b>.', 'Een pixel telt vaak 24 bits. Het hele beeld staat in de <b>frame buffer</b>.', 'Een <b>LCD</b> maakt geen licht, maar laat licht door of houdt het tegen.', 'Een <b>LAN</b> verbindt computers dichtbij, een <b>WAN</b> over grote afstand.']);
+    kern(root, ['Een programma ziet tekst als een <b>stream</b>, een beeld als een <b>array van pixels</b> en de muis als een reeks <b>events</b>.', `Een pixel telt vaak 24 bits. Het hele beeld staat in de <b>frame buffer</b>. ${NIET}`, `Een <b>LCD</b> maakt geen licht, maar laat licht door of houdt het tegen. ${NIET}`, `Een <b>LAN</b> verbindt computers dichtbij, een <b>WAN</b> over grote afstand. ${NIET}`]);
   },
 });
 
@@ -215,12 +216,12 @@ deel(1, 'talen', 'Van C naar nullen en enen', {
         [h(0x200 + 28), 'de som van die twee: hier wordt er geschreven'],
         [h(0x01234567), 'de inhoud van register s0, die geschreven wordt']])}
       <p>De inhoud van alle registers en van het geheugen heet samen de <b>toestand</b>. Die bepaalt wat er op de draden staat. Een <b>klok</b> geeft het tempo aan. Dat is een signaal dat de hele tijd omhoog en omlaag gaat, en telkens als het omhooggaat, springt de schakeling naar haar volgende toestand. In de eenvoudigste processor hoort bij elke tik één instructie. Een programma uitvoeren is dan niets anders dan de klok laten tikken. Zo’n processor bouw je in module 5.</p>
-      <h2>Waarom niemand nog bits schrijft</h2>
+      ${extra(`<h2>Waarom niemand nog bits schrijft</h2>
       <p>De eerste programmeurs schreven wel rechtstreeks bits. Dat was zo vervelend dat ze de assembler uitvonden, en later de compiler. Een high-level language heeft drie voordelen. Je schrijft met woorden en formules, soms in een taal die voor één doel gemaakt is, zoals Fortran voor wetenschappelijk rekenen. Je hebt minder regels nodig, dus je werkt vlugger. En je programma hangt niet vast aan één processor, want met een andere compiler vertaal je het voor een andere machine.</p>
       <h2>Wat zit er nog tussen?</h2>
-      <p>Compilers en assemblers horen bij de <b>systems software</b>, de laag tussen je toepassing en de hardware. Daar hoort ook het <b>operating system</b> bij, zoals Windows, Linux, iOS of Android. Het regelt de input en output, verdeelt het geheugen en zorgt dat programma’s de computer veilig delen. Ook de <b>loader</b>, die een programma in het geheugen zet, hoort erbij.</p>
+      <p>Compilers en assemblers horen bij de <b>systems software</b>, de laag tussen je toepassing en de hardware. Daar hoort ook het <b>operating system</b> bij, zoals Windows, Linux, iOS of Android. Het regelt de input en output, verdeelt het geheugen en zorgt dat programma’s de computer veilig delen. Ook de <b>loader</b>, die een programma in het geheugen zet, hoort erbij.</p>`)}
       <p>Al die software steunt uiteindelijk op één afspraak met de hardware: de instructies die de processor begrijpt. Die afspraak bekijken we nu.</p>`);
-    kern(root, ['Een processor voert enkel <b>machine language</b> uit: eenvoudige instructies als bits.', '<b>Compiler</b>: van high-level language naar assembly. <b>Assembler</b>: van assembly naar machine language.', 'C is makkelijk te schrijven en moeilijk uit te voeren. Bij machine language is het omgekeerd.', 'Bij elke tik van de <b>klok</b> gaat de schakeling naar haar volgende toestand.', 'Het <b>operating system</b> regelt input en output, geheugen, en het delen van de computer.']);
+    kern(root, ['Een processor voert enkel <b>machine language</b> uit: eenvoudige instructies als bits.', '<b>Compiler</b>: van high-level language naar assembly. <b>Assembler</b>: van assembly naar machine language.', 'C is makkelijk te schrijven en moeilijk uit te voeren. Bij machine language is het omgekeerd.', 'Bij elke tik van de <b>klok</b> gaat de schakeling naar haar volgende toestand.', `Het <b>operating system</b> regelt input en output, geheugen, en het delen van de computer. ${NIET}`]);
   },
 });
 
@@ -243,11 +244,11 @@ deel(1, 'isa', 'ISA en implementatie', {
         ['Verandert het wat een programma berekent?', 'ja', 'nee, enkel hoe snel het klaar is'],
         ['Moet je opnieuw compileren?', 'ja, voor een andere ISA', 'nee']])}
       <p>Zo is ook de vraag van het begin beantwoord. De twee laptops hebben dezelfde ISA en een andere implementatie.</p>
-      <h2>De grens met het operating system</h2>
-      <p>Een gewoon programma gebruikt niet enkel instructies. Om een bestand te openen vraagt het hulp aan het operating system, dat de details van input en output verbergt. De instructies die gewone programma’s mogen gebruiken, vormen samen met de afspraken over het operating system de <b>application binary interface</b> (ABI). Hebben twee computers dezelfde ABI, dan werkt hetzelfde vertaalde programma op allebei.</p>
+      ${extra(`<h2>De grens met het operating system</h2>
+      <p>Een gewoon programma gebruikt niet enkel instructies. Om een bestand te openen vraagt het hulp aan het operating system, dat de details van input en output verbergt. De instructies die gewone programma’s mogen gebruiken, vormen samen met de afspraken over het operating system de <b>application binary interface</b> (ABI). Hebben twee computers dezelfde ABI, dan werkt hetzelfde vertaalde programma op allebei.</p>`, 'uit het boek; de les gebruikt ABI enkel voor de namen van registers')}
       <h2>Voordeel en nadeel</h2>
       <p>Dankzij die vaste afspraak kunnen software en hardware los van elkaar verbeteren. Je koopt een nieuwe processor en al je programma’s lopen er meteen op. Er staat een nadeel tegenover. Net omdat iedereen op de ISA rekent, kan je ze moeilijk veranderen, en een goed idee dat een andere ISA vraagt, komt er dan niet.</p>
       <p>De afspraak blijft dus lang gelijk. Hoe kan het dan dat computers toch zo snel vooruitgaan?</p>`);
-    kern(root, ['De <b>ISA</b> is de grens tussen software en hardware: welke instructies en registers er zijn, en wat ze doen.', 'Een <b>implementation</b> is een concrete processor die de ISA volgt. Haar bouw heet de <b>microarchitecture</b>.', 'Implementaties van dezelfde ISA voeren <b>dezelfde programma’s</b> uit. Ze verschillen in snelheid, kost en verbruik.', 'De <b>ABI</b> is het deel van de ISA voor gewone programma’s, samen met de afspraken over het operating system.']);
+    kern(root, ['De <b>ISA</b> is de grens tussen software en hardware: welke instructies en registers er zijn, en wat ze doen.', 'Een <b>implementation</b> is een concrete processor die de ISA volgt. Haar bouw heet de <b>microarchitecture</b>.', 'Implementaties van dezelfde ISA voeren <b>dezelfde programma’s</b> uit. Ze verschillen in snelheid, kost en verbruik.', `De <b>ABI</b> is het deel van de ISA voor gewone programma’s, samen met de afspraken over het operating system. ${NIET}`]);
   },
 });

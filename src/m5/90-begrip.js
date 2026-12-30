@@ -26,13 +26,13 @@ deel(5, 'begrip', 'Begrip toetsen', {
     ]);
     vragen(root, 'Branches, exceptions en meer', [
       ['Wat is het verschil tussen een stall en een flush?', '<p>Bij een stall wachten instructies en gaan ze daarna verder. Bij een flush worden ze weggegooid. In beide gevallen zet de hardware stuursignalen op 0.</p>'],
-      ['Een branch springt negen keer en dan één keer niet, telkens opnieuw. Hoe vaak is een predictor met 1 bit juist? En met 2 bits?', '<p>Met 1 bit gaat het twee keer op tien fout, dus 80% juist. Met 2 bits is enkel de laatste keer fout, dus 90%.</p>'],
-      ['Een branch springt om de beurt wel en niet. Helpt een predictor met 2 bits?', '<p>Nee. Vertrekt hij van ‘zeker T’, dan schuift hij heen en weer tussen ‘zeker T’ en ‘misschien T’. Hij voorspelt altijd T, en is dus de helft van de keren fout.</p>'],
-      ['Een <code>lw</code> geeft in MEM een exception, en een jongere instructie tegelijk in ID. Welke behandel je?', '<p>Die van de <code>lw</code>. In de volgorde van het programma was de jongere nog niet aan de beurt.</p>'],
+      [`Een branch springt negen keer en dan één keer niet, telkens opnieuw. Hoe vaak is een predictor met 1 bit juist? En met 2 bits? ${NIET}`, '<p>Met 1 bit gaat het twee keer op tien fout, dus 80% juist. Met 2 bits is enkel de laatste keer fout, dus 90%.</p>'],
+      [`Een branch springt om de beurt wel en niet. Helpt een predictor met 2 bits? ${NIET}`, '<p>Nee. Vertrekt hij van ‘zeker T’, dan schuift hij heen en weer tussen ‘zeker T’ en ‘misschien T’. Hij voorspelt altijd T, en is dus de helft van de keren fout.</p>'],
+      [`Een <code>lw</code> geeft in MEM een exception, en een jongere instructie tegelijk in ID. Welke behandel je? ${NIET}`, '<p>Die van de <code>lw</code>. In de volgorde van het programma was de jongere nog niet aan de beurt.</p>'],
       ['Wat is het verschil tussen een interrupt en een synchronous exception?', '<p>Een synchronous exception wordt veroorzaakt door één instructie. Een interrupt komt van buitenaf, bijvoorbeeld van het toetsenbord.</p>'],
       ['Wie beslist welke instructies samen starten bij static multiple issue? En bij dynamic?', '<p>Bij static de compiler, vooraf. Bij dynamic de processor, tijdens het uitvoeren.</p>'],
       ['Waarom schrijft een out-of-order processor zijn resultaten toch in volgorde weg?', '<p>Zo lijkt het alsof het programma gewoon in volgorde liep. Een exception blijft precise, en fout gespeculeerd werk kan nog weg.</p>'],
-      ['Kan forwarding een antidependence oplossen?', '<p>Nee, want er is geen waarde om door te geven. Een ander register kiezen helpt wel.</p>'],
+      [`Kan forwarding een antidependence oplossen? ${NIET}`, '<p>Nee, want er is geen waarde om door te geven. Een ander register kiezen helpt wel.</p>'],
     ], 'Meer oefenen kan in de <a href="#sim-pipeline">pipeline-simulator</a>.');
   },
 });

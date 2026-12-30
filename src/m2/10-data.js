@@ -82,7 +82,7 @@ deel(2, 'signed', 'Negatieve getallen', {
       <h2>Hoe ver kom je?</h2>
       ${tabel(['Bits', 'Unsigned', 'Signed'], [R(4), R(8), R(16), ['32', '0 tot 4 294 967 295', '−2 147 483 648 tot 2 147 483 647'], ['n', `0 tot 2${hoog('n')} − 1`, `−2${hoog('n−1')} tot 2${hoog('n−1')} − 1`]])}
       <p>Er is telkens één negatief getal meer dan er positieve zijn, omdat nul bij de patronen met een 0 vooraan hoort. Met 4 bits bestaat −8 dus wel, maar 8 niet. Wissel je −8 van teken, dan krijg je opnieuw 1000.</p>
-      <p>In het boek kom je nog twee andere afspraken tegen. Bij <b>one’s complement</b> draai je enkel de bits om, zonder er 1 bij te tellen, en dan zijn er weer twee nullen. Bij <b>biased notation</b> tel je bij elk getal een vaste waarde op, zodat alles nul of groter wordt. Die laatste komt terug bij <a href="#m2-floats">floating point</a>.</p>`);
+      ${extra(`<p>In het boek kom je nog twee andere afspraken tegen. Bij <b>one’s complement</b> draai je enkel de bits om, zonder er 1 bij te tellen, en dan zijn er weer twee nullen. Bij <b>biased notation</b> tel je bij elk getal een vaste waarde op, zodat alles nul of groter wordt. Die laatste komt terug bij <a href="#m2-floats">floating point</a>.</p>`)}`);
     kern(root, ['In <b>two’s complement</b> is de hoogste bit −2ⁿ⁻¹ waard.', 'Van teken wisselen: draai alle bits om en tel er 1 bij op.', 'Met n bits loopt unsigned van 0 tot 2ⁿ − 1 en signed van −2ⁿ⁻¹ tot 2ⁿ⁻¹ − 1.', 'Eén optelschakeling werkt voor signed en unsigned.']);
   },
 });

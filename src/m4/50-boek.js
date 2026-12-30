@@ -7,6 +7,7 @@ const filefiguur = (s, l) => circuit(420, 226, `Vier registers. De decoder kiest
 deel(4, 'delen', 'Delen in stappen', {
   lead: 'Vermenigvuldigen is schuiven en optellen. Is delen dan schuiven en aftrekken?',
   bron: 'Aanvulling uit het boek §3.3 en §3.4',
+  nietles: 'Dit onderdeel staat enkel in het boek. De zuinigere vermenigvuldiger maak je wel in het <a href="#m4-huiswerk">huiswerk</a>.',
   bouw(root) {
     const A = 7, B = 2, N = 4, R = []; let d = B << N, r = A, q = 0;
     for (let i = 1; i <= N + 1; i++) { const v = r - d; R.push([i, d, `${r} − ${d} = ${komma(v)}`, v < 0 ? 0 : 1]); if (v >= 0) r = v; R.at(-1).push(r); q = q << 1 | (v >= 0); d >>= 1; }
@@ -34,6 +35,7 @@ deel(4, 'delen', 'Delen in stappen', {
 deel(4, 'structuur', 'Vaste structuren en een volledige ALU', {
   lead: 'Moet je voor elke truth table een nieuw circuit ontwerpen?',
   bron: 'Aanvulling uit het boek §A.3 en §A.5',
+  nietles: 'Dit onderdeel staat enkel in het boek. Aftrekken en de test op nul maak je wel in het <a href="#m4-huiswerk">huiswerk</a>.',
   bouw(root) {
     const a = 7, b = 6;
     tekst(root, `<p>Nee. De formule met mintermen heeft altijd dezelfde vorm: een aantal AND-termen, verbonden met OR. Dat heet een <b>sum of products</b>. Er zijn dus maar twee lagen poorten nodig, buiten het omkeren van de ingangen. Zoiets kan je als een vast rooster op een chip zetten.</p>
@@ -59,6 +61,7 @@ deel(4, 'structuur', 'Vaste structuren en een volledige ALU', {
 deel(4, 'timing', 'Setup time en de register file', {
   lead: 'Een flip-flop neemt d over op de flank. Wat als d net op dat moment verandert?',
   bron: 'Aanvulling uit het boek §A.7 en §A.8',
+  nietles: 'Dit onderdeel staat enkel in het boek.',
   bouw(root) {
     tekst(root, `<p>Dan weet je niet wat hij bewaart, en kan hij zelfs metastable worden. De ingang moet daarom al even stilstaan voor de flank. Die tijd heet de <b>setup time</b>. Ook net na de flank moet hij nog even stil blijven. Dat is de <b>hold time</b>, die meestal 0 of heel klein is.</p>
       <p>De klokcyclus moet dus iets langer zijn dan het traagste pad. Stel dat dat pad 900 ps duurt, en de setup time 100 ps is. Een picoseconde (ps) is een duizendste van een nanoseconde. Een cyclus duurt dan minstens 900 + 100 = 1000 ps, of 1 ns. De klok tikt hoogstens een miljard keer per seconde, en dat is 1 GHz.</p>

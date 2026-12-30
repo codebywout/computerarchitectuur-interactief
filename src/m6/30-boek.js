@@ -2,6 +2,7 @@
 deel(6, 'amat', 'Gemiddelde toegangstijd en geheugenchips', {
   lead: 'Een grotere cache mist minder, maar elke hit duurt langer. Wat weegt het zwaarst?',
   bron: 'Aanvulling uit het boek §5.2, §5.3 en §5.4',
+  nietles: 'Dit onderdeel komt uit het boek. De les vermeldt enkel dat er aparte caches voor instructies en data bestaan (06 Les 1, 47:29).',
   bouw(root) {
     const amat = (h, m, p) => komma(h + m * p, 2), rij = p => [`${p} cycli`, `1 + 0,05 × ${p} = <b>${amat(1, .05, p)}</b>`, `2 + 0,03 × ${p} = <b>${amat(2, .03, p)}</b>`];
     tekst(root, `<p>Dat reken je uit met de <b>average memory access time</b>, kortweg <b>AMAT</b>. Dat is hoe lang een toegang gemiddeld duurt.</p>

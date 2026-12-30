@@ -34,7 +34,7 @@ deel(5, 'voorspellen', 'Beter gokken', {
     const echt = [1, 1, 1, 1, 0, 1, 1, 1, 1, 0], L = v => v ? 'T' : 'N', bits = soort => { let s = soort === 1 ? 0 : 2; return echt.map(e => { const p = soort === 1 ? s : +(s > 1); s = soort === 1 ? e : Math.max(0, Math.min(3, s + (e ? 1 : -1))); return p; }); };
     const rij = (n, p) => [n, ...p.map((v, i) => v === echt[i] ? L(v) : `<b class="nee">${L(v)}</b>`), p.filter((v, i) => v !== echt[i]).length], N = p => p.filter((v, i) => v !== echt[i]).length, een = bits(1), twee = bits(2);
     tekst(root, `<p>Ja, door te onthouden wat de branch vroeger deed. Dat heet <b>dynamic branch prediction</b>. Altijd ‘springt niet’ zeggen is ook een voorspelling, maar onderaan een lus is ze bijna altijd fout.</p>
-      <p>Het geheugen daarvoor heet de <b>branch prediction buffer</b>. Je zoekt erin op met de laatste bits van het adres van de branch. Twee branches kunnen zo op dezelfde plaats uitkomen en elkaar in de war brengen. Dat geeft een slechtere gok, maar nooit een fout resultaat, want na een foute gok volgt een flush.</p>
+      ${extra(`<p>Het geheugen daarvoor heet de <b>branch prediction buffer</b>. Je zoekt erin op met de laatste bits van het adres van de branch. Twee branches kunnen zo op dezelfde plaats uitkomen en elkaar in de war brengen. Dat geeft een slechtere gok, maar nooit een fout resultaat, want na een foute gok volgt een flush.</p>
       <h2>Eén bit</h2>
       <p>Het eenvoudigst is één bit per branch: voorspel wat hij de vorige keer deed. We schrijven T als een branch springt (taken) en N als hij dat niet doet (not taken).</p>
       <p>Neem een lus van vijf rondes, met onderaan een branch. Die springt vier keer terug en de vijfde keer niet. Het programma loopt twee keer door de lus, en deed dat vroeger ook al eens. Een rode letter is een foute voorspelling.</p>
@@ -43,13 +43,13 @@ deel(5, 'voorspellen', 'Beter gokken', {
       <h2>Twee bits</h2>
       <p>Eén uitzondering mag het geheugen niet meteen omgooien. Met twee bits zijn er vier toestanden, en elke uitkomst schuift er één op.</p>
       ${voorspelfiguur()}
-      <p>Uit ‘zeker T’ brengt één N je maar tot ‘misschien T’. De volgende voorspelling is dus nog altijd T, en de eerste ronde van de volgende lus klopt. In de tabel blijft enkel de laatste ronde fout. Dat is ${N(twee)} fout op ${echt.length}, tegenover ${N(een)} met één bit.</p>
+      <p>Uit ‘zeker T’ brengt één N je maar tot ‘misschien T’. De volgende voorspelling is dus nog altijd T, en de eerste ronde van de volgende lus klopt. In de tabel blijft enkel de laatste ronde fout. Dat is ${N(twee)} fout op ${echt.length}, tegenover ${N(een)} met één bit.</p>`, 'uit het boek; de les zegt enkel dat een predictor bijhoudt hoe vaak een branch sprong')}
       <h2>Nog beter</h2>
       <p>Soms hangt een branch af van andere branches. Een <b>correlating predictor</b> kijkt daarom ook naar wat de laatst uitgevoerde branches deden. Een <b>tournament predictor</b> heeft er meerdere, en volgt per branch degene die tot nu toe het vaakst juist was. Zo halen processors vandaag meer dan 90% juist.</p>
       <p>Wat levert dat op? Stel dat 20% van de instructies een branch is, dat 10% daarvan fout voorspeld wordt, en dat een fout één cyclus kost.</p>
       <p class="formule">CPI = 1 + 0,20 × 0,10 × 1 = ${komma(1 + .2 * .1, 2)}</p>
       <p>Branches kosten dan nog bijna niets. In een lange pipeline kost een fout veel meer cycli, en telt elke procent.</p>`);
-    kern(root, ['<b>Dynamic branch prediction</b> voorspelt op basis van wat een branch vroeger deed.', '1 bit gaat bij een lus twee keer fout: bij de laatste ronde en bij de eerste van de volgende keer.', 'Met 2 bits moet de voorspelling twee keer na elkaar fout zijn voor ze omslaat.', 'Een foute voorspelling kost tijd, maar geeft nooit een fout resultaat.']);
+    kern(root, ['<b>Dynamic branch prediction</b> voorspelt op basis van wat een branch vroeger deed.', `1 bit gaat bij een lus twee keer fout: bij de laatste ronde en bij de eerste van de volgende keer. ${NIET}`, `Met 2 bits moet de voorspelling twee keer na elkaar fout zijn voor ze omslaat. ${NIET}`, 'Een foute voorspelling kost tijd, maar geeft nooit een fout resultaat.']);
   },
 });
 
@@ -74,7 +74,7 @@ deel(5, 'exceptions', 'Als er iets misgaat', {
       <p>In hardware vraagt dat weinig nieuws. Er komen signalen bij om ook ID en EX te flushen, en de mux voor de PC krijgt een derde ingang met het adres van de handler.</p>
       <h2>Precies weten wie het was</h2>
       <p>In cyclus 5 zitten er vijf instructies in de processor. Toch moet in SEPC exact het adres van de <code>add</code> komen. Alles ervoor is dan uitgevoerd, en van de rest is er niets te merken. Zo’n exception heet <b>precise</b>, en RISC-V eist dat voor synchronous exceptions.</p>
-      <p>Geven twee instructies in dezelfde cyclus een exception, dan gaat de oudste voor. Zonder pipeline zou die ook de eerste geweest zijn.</p>
+      ${extra(`<p>Geven twee instructies in dezelfde cyclus een exception, dan gaat de oudste voor. Zonder pipeline zou die ook de eerste geweest zijn.</p>`)}
       <p>Een exception kost dus enkele cycli. Dat is niet erg, want ze komt zelden voor. Een branch heb je om de paar instructies.</p>`);
     kern(root, ['Een <b>synchronous exception</b> hoort bij één instructie. Een <b>interrupt</b> komt van buitenaf.', 'De hardware zet het adres in <b>SEPC</b> en de oorzaak in <b>SCAUSE</b>, en springt naar de <b>exception handler</b>.', 'In de pipeline werken oudere instructies af. De schuldige en alle jongere worden geflusht.', 'Een exception is <b>precise</b> als SEPC exact de schuldige instructie aanwijst.']);
   },
@@ -103,10 +103,10 @@ deel(5, 'ilp', 'Meer dan één instructie per cyclus', {
       <h2>De lus uitrollen</h2>
       <p>Met <b>loop unrolling</b> schrijft de compiler vier rondes na elkaar uit. Er is dan maar één <code>addi</code> en één <code>blt</code> nodig voor vier elementen. En instructies van verschillende rondes hebben niets met elkaar te maken, dus die kunnen samen.</p>
       ${schema(S4)}
-      <p>Elke ronde krijgt een eigen register, t0 tot t3. Met overal t0 zouden de rondes elkaars waarde overschrijven. Zo andere namen kiezen heet <b>register renaming</b>.</p>
+      <p>Elke ronde krijgt een eigen register, t0 tot t3. Met overal t0 zouden de rondes elkaars waarde overschrijven. Zo andere namen kiezen heet <b>register renaming</b> ${NIET}.</p>
       <p>Nu zijn het ${aantalI(S4)} instructies in ${S4.length} cycli, een CPI van ${cpi(S4)}. Belangrijker is dat vier elementen ${S4.length} cycli kosten in plaats van ${4 * S1.length}. De prijs is meer registers en langere code.</p>
       <p>Hazards wegen op zo’n processor zwaarder. Eén cyclus wachten betekent hier dat er twee plaatsen leeg kunnen blijven.</p>`);
-    kern(root, ['<b>ILP</b>: instructies van één programma voor een deel tegelijk uitvoeren.', '<b>Multiple issue</b> start meerdere instructies per cyclus, zodat de CPI onder 1 kan zakken.', 'Bij <b>static multiple issue</b> stelt de compiler de <b>issue packets</b> samen.', '<b>Loop unrolling</b> schrijft meerdere rondes uit, zodat er meer te combineren valt.', '<b>Register renaming</b> geeft onafhankelijke waarden elk een eigen register.']);
+    kern(root, ['<b>ILP</b>: instructies van één programma voor een deel tegelijk uitvoeren.', '<b>Multiple issue</b> start meerdere instructies per cyclus, zodat de CPI onder 1 kan zakken.', 'Bij <b>static multiple issue</b> stelt de compiler de <b>issue packets</b> samen.', '<b>Loop unrolling</b> schrijft meerdere rondes uit, zodat er meer te combineren valt.', `<b>Register renaming</b> geeft onafhankelijke waarden elk een eigen register. ${NIET}`]);
   },
 });
 

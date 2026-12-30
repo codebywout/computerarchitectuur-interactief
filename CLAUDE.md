@@ -9,6 +9,7 @@
 - De klasse `doorlopend` (gezet in src/les.js) geeft module 1 tot 6 hun rustige opmaak.
 - Gebruik enkel leerstof uit de slides en de boeksecties die erbij horen. Vermeld de bron in `bron`, als ‘Opname 02 Les 1, 3:05–7:00 · slides 2, p. 6–9 · boek §2.4’. De lesnummers zijn die van de opnames en beginnen per module opnieuw. Slidenummers zijn de nummers op de slide zelf, want bij slides 3 loopt de pdf-pagina vanaf slide 53 achter. Controleer elk tijdstip, elke slide en elke paragraaf in de bron zelf.
 - De verplichte paragrafen van het boek staan in `src/examen/10-voorbeelden.js`. Verwijs nooit naar andere paragrafen. Onderwerpen die enkel in het boek staan, krijgen als bron “Aanvulling uit het boek §…” (bestanden `*-boek.js`).
+- Leerstof die niet in de opnames zit, krijgt een aanduiding: `nietles: '…'` in `deel()` voor een volledig deel, `extra(html, waar)` voor een stuk tekst en `${NIET}` achter een term (`src/les.js`). Begrippen staan in `BUITEN_LES`. Zoek eerst in de transcripties, ook op vervormde Engelse termen. Eigen voorbeelden bij leerstof uit de les krijgen geen label. Beweer nooit dat iets niet op het examen komt.
 - Uit de SystemVerilog-gids horen hoofdstuk 8 en 9 (FPGA-borden, Vivado) niet bij de cursus. Zeg het als iets buiten de selectie van de slides valt.
 - De slides geven geen modeloplossingen voor de voorbeeldvragen van het examen. Zeg erbij dat een oplossing een eigen uitwerking is.
 - Bereken getallen in de code (`Riscv`, `Pijp`, `Cache`) in plaats van ze over te typen.

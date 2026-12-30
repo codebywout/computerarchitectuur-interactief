@@ -51,6 +51,9 @@ textarea{display:block;width:100%;min-height:300px;padding:10px 12px;resize:vert
 .opening{margin-top:14px;font-size:16px;line-height:1.6}.opening p{max-width:74ch}.opening ol{display:flex;flex-wrap:wrap;gap:4px 0;margin:10px 0 0;padding:0;list-style:none;font-size:var(--t-klein);color:var(--zacht)}.opening li:not(:last-child)::after{content:"→";margin:0 8px;color:var(--veld-sterk);font-weight:400}.opening .nu{color:var(--stam-d);font-weight:600}
 .afronden{display:flex;justify-content:flex-end;margin-top:8px}.afronden [aria-pressed=true]{background:var(--goed-l);border-color:transparent;color:var(--goed)}
 #menu summary b span{float:right;margin-right:8px;font-size:var(--t-mini);font-weight:400;color:var(--zacht);font-variant-numeric:tabular-nums}#menu .nr .ico{display:block;width:16px;height:16px;margin:0 auto;color:var(--goed)}.onzichtbaar{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* niet in de les: een term, een stuk tekst, een heel deel, en in het menu */
+.extra{margin:16px 0;padding-left:14px;border-left:3px solid var(--let)}.nietles{font-family:var(--letter);font-size:var(--t-mini);color:var(--let);line-height:1.4}small.nietles{display:inline-block;text-indent:0;padding:1px 6px;border-radius:var(--hoek-s);background:var(--let-l);white-space:nowrap;font-weight:400;font-style:normal}
+.nietdeel{margin:14px 0 0;padding:10px 14px;border-left:3px solid var(--let);background:var(--let-l);font-family:var(--letter);font-size:var(--t);line-height:1.5}.boek .begin .nietdeel{margin-top:16px}.extra :is(.smal td:first-child,td:has(.tint)){white-space:nowrap}.nietdeel b{color:var(--let)}#menu a small{display:block;font-size:var(--t-mini);font-weight:400;color:var(--let);line-height:1.3}
 /* module 1 */
 .tint{display:inline-block;width:22px;height:14px;border:1px solid var(--veld)}
 .schema rect{fill:var(--vlak);stroke:var(--veld-sterk);stroke-width:1.5}.schema .vet{font-weight:600}.schema .binnen rect{fill:var(--vul)}.schema .lijn{fill:none;stroke:var(--veld);stroke-width:4}
@@ -81,15 +84,15 @@ textarea{display:block;width:100%;min-height:300px;padding:10px 12px;resize:vert
 .boek{--letter-boek:"Sitka Text",Charter,"Iowan Old Style",Cambria,Georgia,serif}
 .handboek.boek{max-width:700px;font-family:var(--letter-boek);font-variant-numeric:lining-nums}
 .boek .prose{font-size:17px;line-height:1.65}
-.boek .prose p{margin:0;hyphens:auto}.boek .prose p+p{text-indent:1.6em}.boek .prose>*+:not(p){margin-top:16px}.boek .prose>:not(p)+p{margin-top:16px}.boek .prose p.formule+p{text-indent:0}.boek .prose>:last-child{margin-bottom:16px}
+.boek .prose p{margin:0;hyphens:auto}.boek .prose p+p{text-indent:1.6em}.boek :is(.prose,.extra)>*+:not(p){margin-top:16px}.boek :is(.prose,.extra)>:not(p)+p{margin-top:16px}.boek .prose p.nietles,.boek .prose p.nietles+p{margin:0;text-indent:0}.boek .prose p.formule+p{text-indent:0}.boek .prose>:last-child{margin-bottom:16px}
 .boek .prose p.codetitel{text-indent:0;margin-top:16px!important}.boek .prose p.formule{text-indent:0;margin:12px 0}
 .boek .prose :is(sup,sub){line-height:0}
 .boek h2,.boek h3{font-family:var(--letter-boek)}
 .boek .begin{padding-bottom:18px}.boek .begin .kop{margin:4px 0 2px;font-size:30px;line-height:1.25}.boek .kop span{margin-right:.35em;color:var(--zacht);font-weight:400}
 .boek .begin .bron{font-size:var(--t-mini)}.boek .begin .lead{margin-top:18px;font-style:italic;max-width:none}
 .boek .prose h2{margin-top:28px}
-.boek .prose>.schuif>table{border-block:1.5px solid var(--inkt)}.boek .prose>.schuif>table :is(th,td){border:0;padding:4px 14px 4px 0}.boek .prose>.schuif>table th{border-bottom:1px solid var(--inkt);color:var(--inkt)}.boek .prose>.schuif>table tr:nth-child(2)>*{padding-top:8px}
+.boek :is(.prose,.extra)>.schuif>table{border-block:1.5px solid var(--inkt)}.boek :is(.prose,.extra)>.schuif>table :is(th,td){border:0;padding:4px 14px 4px 0}.boek :is(.prose,.extra)>.schuif>table th{border-bottom:1px solid var(--inkt);color:var(--inkt)}.boek :is(.prose,.extra)>.schuif>table tr:nth-child(2)>*{padding-top:8px}
 .boek .vak,.boek .speler,.boek .keten,.boek .afronden{font-family:var(--letter)}.boek .vak>h2{font-size:18px}
 .boek .kern{font-size:17px}
 .boek .blader{gap:24px;margin-top:20px;padding-top:12px;border-top:1px solid var(--rand)}.boek .blader a{border:0;background:none;padding:4px 0}.boek .blader a:hover{background:none;color:var(--stam-d)}
-@media(min-width:700px){.boek .prose>p{text-align:justify}}
+@media(min-width:700px){.boek :is(.prose,.extra)>p{text-align:justify}}

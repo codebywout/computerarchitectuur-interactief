@@ -11,7 +11,7 @@ deel(2, 'kommagetallen', 'Kommagetallen', {
       <p>Omgekeerd vermenigvuldig je het deel na de komma telkens met 2. Het cijfer dat voor de komma verschijnt, is de volgende bit. Voor 0,625 gaat dat zo.</p>
       ${tabel(['Berekening', 'Bit', 'Rest'], (() => { const r = []; let x = .625; while (x) { r.push([`${komma(x)} · 2 = ${komma(2 * x)}`, `<b>${2 * x >= 1 ? 1 : 0}</b>`, komma(2 * x % 1)]); x = 2 * x % 1; } return r; })())}
       <p>De rest is 0, dus je bent klaar: 0,625 is binair 0,101. Dat klopt, want ½ + ⅛ = 0,625.</p>
-      <p>Probeer nu 0,1. Je krijgt 0,2, dan 0,4, 0,8, 1,6, 1,2 en opnieuw 0,4. Vanaf daar herhaalt alles zich. Binair heeft <b>0,1 oneindig veel cijfers</b>, zoals ⅓ decimaal. Een computer moet het dus afronden.</p>
+      ${extra(`<p>Probeer nu 0,1. Je krijgt 0,2, dan 0,4, 0,8, 1,6, 1,2 en opnieuw 0,4. Vanaf daar herhaalt alles zich. Binair heeft <b>0,1 oneindig veel cijfers</b>, zoals ⅓ decimaal. Een computer moet het dus afronden.</p>`)}
       <p>Zet je de komma altijd op dezelfde plaats, bijvoorbeeld in het midden van 32 bits, dan heet dat <b>fixed point</b>. Wat je achter de komma wint, verlies je ervoor. Met 16 bits voor de komma stopt het al bij 65 536, en heel kleine getallen kan je nog altijd niet schrijven.</p>
       <h2>Een komma die verschuift</h2>
       <p>Wetenschappers kennen dat probleem. De afstand tot de zon schrijven ze niet als 150 000 000 000 000 mm, maar als 1,5 · 10¹⁴ mm. Je noteert de belangrijke cijfers, en apart hoe ver de komma opschuift. Binair doe je hetzelfde met een macht van 2.</p>
@@ -22,7 +22,7 @@ deel(2, 'kommagetallen', 'Kommagetallen', {
       <p class="formule">13,25 = 1101,01 = 1,10101 · 2³</p>
       <p>Bij een klein getal schuift de komma naar rechts en is de exponent negatief. Zo is 0,0011 gelijk aan 1,1 · 2⁻³.</p>
       <p>Het aantal bits ligt vast, dus moet je ze verdelen. Meer bits voor M geven meer juiste cijfers, de <b>precisie</b>. Meer bits voor E laten grotere en kleinere getallen toe, het <b>bereik</b>. Welke verdeling heeft men gekozen?</p>`);
-    kern(root, ['Na de binaire komma zijn de plaatsen ½, ¼, ⅛, … waard.', 'Sommige getallen, zoals 0,1, hebben binair oneindig veel cijfers en worden afgerond.', '<b>Floating point</b>: (−1)<sup>s</sup> · M · 2<sup>E</sup>, met teken, significand en exponent.', '<b>Normalized</b>: precies één 1 voor de komma.']);
+    kern(root, ['Na de binaire komma zijn de plaatsen ½, ¼, ⅛, … waard.', `Sommige getallen, zoals 0,1, hebben binair oneindig veel cijfers en worden afgerond. ${NIET}`, '<b>Floating point</b>: (−1)<sup>s</sup> · M · 2<sup>E</sup>, met teken, significand en exponent.', '<b>Normalized</b>: precies één 1 voor de komma.']);
   },
 });
 
@@ -77,8 +77,8 @@ deel(2, 'floatriscv', 'Rekenen met floats', {
       <p class="formule"><code>${B(-6.5)}</code> = <code>${Riscv.hex(F(-6.5)).toUpperCase().replace('X', 'x')}</code></p>
       <p>Terug gaat het in de omgekeerde volgorde. <code>0x41480000</code> is <code>${B(12.5)}</code>. De tekenbit is 0 en in exp staat 130, dus E = 3. De significand is 1,1001 = 1,5625, en de waarde is 1,5625 · 8 = <b>12,5</b>.</p>
       <h2>Waar het misgaat</h2>
-      <p>Die twee getallen pasten precies. Voor 0,1 lukt dat niet, want binair heeft het oneindig veel cijfers. In single precision bewaart de computer het dichtstbijzijnde getal, en dat is ongeveer ${X(Math.fround(.1))}. Zulke kleine <b>afrondingsfouten</b> zie je terug in 0,1 + 0,2. Test daarom nooit zomaar of twee floats gelijk zijn.</p>
-      <p>Ook grote gehele getallen kunnen afgerond worden. De significand van single telt 24 bits, met de verborgen 1 erbij. Het getal 2²⁴ + 1 = 16 777 217 heeft er 25 nodig en wordt dus 16 777 216. Een float kan met andere woorden niet elk geheel getal van 32 bits voorstellen.</p>
+      ${extra(`<p>Die twee getallen pasten precies. Voor 0,1 lukt dat niet, want binair heeft het oneindig veel cijfers. In single precision bewaart de computer het dichtstbijzijnde getal, en dat is ongeveer ${X(Math.fround(.1))}. Zulke kleine <b>afrondingsfouten</b> zie je terug in 0,1 + 0,2. Test daarom nooit zomaar of twee floats gelijk zijn.</p>
+      <p>Ook grote gehele getallen kunnen afgerond worden. De significand van single telt 24 bits, met de verborgen 1 erbij. Het getal 2²⁴ + 1 = 16 777 217 heeft er 25 nodig en wordt dus 16 777 216. Een float kan met andere woorden niet elk geheel getal van 32 bits voorstellen.</p>`)}
       ${tabel(['', 'Single', 'Double'], [['Kleinste normalized getal', '≈ 1,2 · 10⁻³⁸', '≈ 2,2 · 10⁻³⁰⁸'], ['Grootste getal', '≈ 3,4 · 10³⁸', '≈ 1,8 · 10³⁰⁸'], ['Juiste decimale cijfers', 'ongeveer 7', 'ongeveer 16']])}
       <p>Buiten dat bereik gebeurt er iets anders. Is een resultaat te groot, dan spreekt men van <b>overflow</b> en krijg je oneindig. Is het te klein om van 0 te onderscheiden, dan is dat <b>underflow</b> en krijg je 0. In de les wordt het kleinste getal van single, ongeveer 1,4 · 10⁻⁴⁵, door 2 gedeeld, en het antwoord is 0.</p>
       <p>RISC-V stopt het programma in geen van deze gevallen. Het noteert enkel in een statusregister, <code>fcsr</code>, wat er gebeurd is. Programma’s schrijven die daar goed mee omgaan, is een vak apart.</p>

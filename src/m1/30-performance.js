@@ -33,16 +33,17 @@ deel(1, 'performance', 'Wat is snel?', {
       <p>De eerste aanvraag is bij A sneller klaar, de tiende bij B.</p>
       ${tabel(['Aanvragen', 'A is klaar na', 'B is klaar na', 'Wie wint?'], [1, 10, 100].map(n => [n, `${n} ms`, `${B(n)} ms`, n < B(n) ? 'A' : 'B']))}
       <p>A heeft de beste execution time, B de beste throughput. Met een snellere processor verbeter je allebei. Zet je er processoren bij, dan verbetert enkel de throughput, tenzij taken op elkaar stonden te wachten. Dan daalt ook hun wachttijd.</p>
-      <p>In het boek heet de execution time ook response time, elapsed time of wall clock time. Wees voorzichtig met response time, want in besturingssystemen betekent dat soms iets anders.</p>
+      ${extra(`<p>In het boek heet de execution time ook response time, elapsed time of wall clock time. Wees voorzichtig met response time, want in besturingssystemen betekent dat soms iets anders.</p>`)}
       <h2>Hoeveel sneller?</h2>
       <p>Minder tijd betekent betere performance. Daarom definieert men performance als het omgekeerde van de tijd:</p>
       <p class="formule">performance = 1 / execution time</p>
       <p>Is A n keer zo snel als B, dan doet B er n keer zo lang over. Je deelt dus de tijd van B door die van A. Duurt een programma 10 s op A en 15 s op B, dan is A 15 / 10 = 1,5 keer zo snel.</p>
       <h2>De tijd van de processor zelf</h2>
-      <p>In de execution time zit ook tijd waarin de processor niets voor jou doet. Hij wacht op de schijf of het netwerk, of hij werkt aan een ander programma. Wil je enkel de processor beoordelen, dan neem je de <b>CPU time</b> (CPU execution time), de tijd dat hij echt aan jouw taak rekent. Die bestaat uit twee delen. De <b>user CPU time</b> gaat naar het programma zelf, de <b>system CPU time</b> naar het operating system dat iets voor je programma doet. Een programma van 10 s kan er zo uitzien.</p>
+      <p>In de execution time zit ook tijd waarin de processor niets voor jou doet. Hij wacht op de schijf of het netwerk, of hij werkt aan een ander programma. Wil je enkel de processor beoordelen, dan neem je de <b>CPU time</b> (CPU execution time), de tijd dat hij echt aan jouw taak rekent.</p>
+      ${extra(`<p>Die bestaat uit twee delen. De <b>user CPU time</b> gaat naar het programma zelf, de <b>system CPU time</b> naar het operating system dat iets voor je programma doet. Een programma van 10 s kan er zo uitzien.</p>
       <div class="tijdstrook" role="img" aria-label="6 seconden user CPU time, 1 seconde system CPU time, 3 seconden wachten"><span class="u" style="flex:6">6 s user</span><span class="s" style="flex:1">1 s</span><span class="w" style="flex:3">3 s wachten</span></div>
       <p>De execution time is 10 s, de CPU time 6 + 1 = 7 s. Het boek noemt een vergelijking op basis van de user CPU time <b>CPU performance</b>. Neem je de totale tijd op een computer die verder niets doet, dan spreekt het van <b>system performance</b>.</p>
-      <p>Dat onderscheid is nuttig als je iets wil versnellen. Je zoekt dan eerst wat het meest vertraagt, de <b>bottleneck</b>. Wacht een app op je telefoon vooral op het netwerk, dan helpt een snellere processor weinig. Ligt het wel aan de processor, dan wil je weten waar zijn tijd naartoe gaat.</p>`);
+      <p>Dat onderscheid is nuttig als je iets wil versnellen. Je zoekt dan eerst wat het meest vertraagt, de <b>bottleneck</b>. Wacht een app op je telefoon vooral op het netwerk, dan helpt een snellere processor weinig. Ligt het wel aan de processor, dan wil je weten waar zijn tijd naartoe gaat.</p>`)}`);
     kern(root, ['<b>Execution time</b>: hoelang duurt één taak? <b>Throughput</b>: hoeveel taken per tijdseenheid?', '<b>CPU time</b>: enkel de tijd dat de processor voor jouw taak rekent, zonder wachten.', 'A is n keer zo snel als B als tijd<sub>B</sub> / tijd<sub>A</sub> = n.']);
   },
 });
@@ -58,9 +59,9 @@ deel(1, 'cputime', 'Waar komt CPU time vandaan?', {
       <h2>De formule gebruiken</h2>
       <p>Neem een programma van 1 miljard instructies en twee computers met dezelfde ISA. Computer A tikt op 4 GHz en heeft gemiddeld 2 cycli per instructie nodig. Computer B tikt op 2 GHz, maar heeft genoeg aan 0,8.</p>
       ${tabel(['', 'Cycli', 'Clock rate', 'CPU time'], [['A', 2, 4], ['B', .8, 2]].map(([n, c, f]) => [n, `1 miljard × ${komma(c)} = ${komma(c)} miljard`, `${f} GHz`, `<b>${komma(c / f, 2)} s</b>`]))}
-      <p>B wint, hoewel zijn klok half zo snel tikt. Dat is het antwoord op de vraag bovenaan. Een CPI onder 1 lijkt vreemd, maar kan als een processor meerdere instructies tegelijk uitvoert. Men gebruikt dan vaak het omgekeerde, <b>IPC</b> (instructions per clock cycle).</p>
+      <p>B wint, hoewel zijn klok half zo snel tikt. Dat is het antwoord op de vraag bovenaan. Een CPI onder 1 lijkt vreemd, maar kan als een processor meerdere instructies tegelijk uitvoert. Men gebruikt dan vaak het omgekeerde, <b>IPC</b> (instructions per clock cycle). ${NIET}</p>
       <p>Een ontwerper gebruikt de formule andersom. Stel dat een programma 10 s duurt op een computer van 2 GHz. Een nieuwe computer moet het in 6 s doen, maar heeft door zijn ontwerp 1,2 keer zoveel cycli nodig. Nu kost het programma 10 × 2 · 10⁹ = 20 · 10⁹ cycli, straks 24 · 10⁹. De clock rate moet dan 24 · 10⁹ / 6 = 4 · 10⁹ worden, of 4 GHz. De klok moet dus dubbel zo snel tikken, voor een programma dat maar ${komma(10 / 6, 2)} keer zo snel wordt.</p>
-      <p>De clock rate ligt trouwens niet altijd vast. Een moderne processor kan tijdelijk sneller tikken, tot hij te warm wordt. Intel noemt dat <b>Turbo mode</b>, en dan reken je met de gemiddelde clock rate.</p>
+      ${extra(`<p>De clock rate ligt trouwens niet altijd vast. Een moderne processor kan tijdelijk sneller tikken, tot hij te warm wordt. Intel noemt dat <b>Turbo mode</b>, en dan reken je met de gemiddelde clock rate.</p>`)}
       <h2>CPI is een gemiddelde</h2>
       <p>Een deling kost meer cycli dan een optelling. De CPI hangt dus af van de <b>instruction mix</b>: hoe vaak elke soort voorkomt. Stel dat soort X 1 cyclus kost, soort Y 2 en soort Z 3. Een compiler kan dezelfde regel C op twee manieren vertalen.</p>
       ${tabel(['', 'X', 'Y', 'Z', 'Instructies', 'Cycli', 'CPI'], [['Versie 1', 2, 1, 2], ['Versie 2', 4, 1, 1]].map(([n, x, y, z]) => { const i = x + y + z, c = x + 2 * y + 3 * z; return [n, x, y, z, i, `${x} · 1 + ${y} · 2 + ${z} · 3 = <b>${c}</b>`, `${c} / ${i} = ${komma(c / i, 2)}`]; }))}
@@ -75,8 +76,8 @@ deel(1, 'cputime', 'Waar komt CPU time vandaan?', {
         ['Compiler', 'instruction count, CPI', 'Hij kiest welke instructies er komen.'],
         ['ISA', 'instruction count, CPI, clock rate', 'Ze bepaalt welke instructies er zijn, wat ze kosten en hoe snel de klok kan tikken.']])}
       <p>Zelfs een beter algoritme met minder instructies is dus niet zeker sneller. Performance is geen getal dat je op een processor kan plakken.</p>
-      <h2>Hoe meet je ze?</h2>
-      <p>De CPU time meet je door het programma uit te voeren, en de clock rate staat in de documentatie. De instruction count krijg je van een <b>profiler</b>, een programma dat andere programma’s opmeet, of van een simulator. De meeste processoren hebben ook eigen tellers, de <b>hardware counters</b>. Het aantal instructies hangt af van de ISA, maar niet van de implementatie. De CPI bereken je dan uit de andere drie. Die verschilt wel per processor en per programma.</p>
+      ${extra(`<h2>Hoe meet je ze?</h2>
+      <p>De CPU time meet je door het programma uit te voeren, en de clock rate staat in de documentatie. De instruction count krijg je van een <b>profiler</b>, een programma dat andere programma’s opmeet, of van een simulator. De meeste processoren hebben ook eigen tellers, de <b>hardware counters</b>. Het aantal instructies hangt af van de ISA, maar niet van de implementatie. De CPI bereken je dan uit de andere drie. Die verschilt wel per processor en per programma.</p>`)}
       <p>Stel nu dat je één stuk van een programma veel sneller maakt. Hoeveel win je dan in totaal?</p>`);
     kern(root, ['<b>CPU time = instruction count × CPI × clock cycle time</b>, of gedeeld door de clock rate.', '<b>CPI</b> is een gemiddelde en hangt af van het programma én van de processor.', 'Verbeter je één factor, dan verslechtert er vaak een andere. Enkel de <b>tijd</b> is een betrouwbare maat.']);
   },
@@ -85,6 +86,7 @@ deel(1, 'cputime', 'Waar komt CPU time vandaan?', {
 deel(1, 'amdahl', 'De wet van Amdahl en valkuilen', {
   lead: 'Je maakt één deel van een programma 100 keer sneller. Waarom wordt het geheel dan misschien niet eens dubbel zo snel?',
   bron: 'Aanvulling uit het boek §1.11',
+  nietles: 'Dit onderdeel staat enkel in het boek.',
   bouw(root) {
     tekst(root, `<p>Stel dat je een uur met de trein reist en daarna een uur te voet gaat. Rijdt de trein honderd keer sneller, dan win je bijna een uur. Toch ben je nog altijd meer dan een uur onderweg, want je wandelt even lang als vroeger. Bij programma’s is het net zo. Enkel het deel dat je verbetert, wordt korter. Dat is de <b>wet van Amdahl</b>:</p>
       <p class="formule">nieuwe tijd = tijd van het verbeterde deel / verbetering + tijd van de rest</p>
@@ -112,7 +114,7 @@ deel(1, 'ideeen', 'Grote ideeën en wat er volgt', {
   lead: 'Welke trucs maken een computer snel en betrouwbaar, en waar in de cursus kom je ze tegen?',
   bron: 'Opname 01 Les 1, 1:02:26–1:03:55 · slides 1, p. 30 en 31 · boek §1.2 en §1.12',
   bouw(root) {
-    tekst(root, `<p>Computerontwerpers gebruiken al zestig jaar dezelfde handvol ideeën. Het boek noemt er zeven. Drie ervan ken je al: <i>abstraction</i> uit de lagen, <i>make the common case fast</i> van de wet van Amdahl, en <i>parallelism</i> van multi-core. Bij elk idee hoort een voorbeeld uit het dagelijkse leven.</p>
+    tekst(root, `${extra(`<p>Computerontwerpers gebruiken al zestig jaar dezelfde handvol ideeën. Het boek noemt er zeven. Drie ervan ken je al: <i>abstraction</i> uit de lagen, <i>make the common case fast</i> van de wet van Amdahl, en <i>parallelism</i> van multi-core. Bij elk idee hoort een voorbeeld uit het dagelijkse leven.</p>
       ${tabel(['Idee', 'Wat betekent het?', 'Vergelijk'], [
         ['<b>Abstraction</b>', 'Verberg details, zodat een ontwerp te begrijpen blijft.', 'een metroplan'],
         ['<b>Make the common case fast</b>', 'Versnel wat vaak gebeurt.', 'zout vooraan in de kast'],
@@ -122,7 +124,7 @@ deel(1, 'ideeen', 'Grote ideeën en wat er volgt', {
         ['<b>Hierarchy of memories</b>', 'Houd wat je nu gebruikt in een klein en snel geheugen, de rest in een groot en goedkoop.', 'boeken op je bureau, de rest in de bibliotheek'],
         ['<b>Dependability via redundancy</b>', 'Voorzie een extra onderdeel dat kan overnemen.', 'een reservewiel']])}
       <p>Gokken loont enkel als je meestal juist zit en een foute gok makkelijk te herstellen is. De hierarchy of memories lost het probleem op dat geheugen niet tegelijk snel, groot en goedkoop kan zijn. Van de cache, DRAM en flash heb je dat al gezien.</p>
-      <p>Vroeger stond ook de wet van Moore in het lijstje. Omdat die vertraagt, is ze eruit verdwenen.</p>
+      <p>Vroeger stond ook de wet van Moore in het lijstje. Omdat die vertraagt, is ze eruit verdwenen.</p>`)}
       <h2>Wat er nog komt</h2>
       <p>Je kent nu de drie lagen van de cursus: C, RISC-V en SystemVerilog. De volgende modules vullen ze in, tonen hoe je van de ene laag naar de andere gaat en maken die overgangen daarna sneller.</p>
       ${tabel(['Module', 'Vraag', 'Ideeën'], [
@@ -132,6 +134,6 @@ deel(1, 'ideeen', 'Grote ideeën en wat er volgt', {
         ['<a href="#m5-onderdelen">5 · Processor implementation</a>', 'Hoe voert een schakeling instructies uit, en hoe gaat dat sneller?', 'pipelining, parallelism, prediction'],
         ['<a href="#m6-locality">6 · The memory hierarchy</a>', 'Hoe vermijd je dat de processor op het geheugen wacht?', 'hierarchy of memories, common case']])}
       <p>Latere vakken bouwen hierop verder met besturingssystemen en netwerken. We beginnen in het midden van de stapel, bij de taal die de processor zelf begrijpt.</p>`);
-    kern(root, ['<b>Abstraction</b> houdt een ontwerp begrijpelijk.', '<b>Make the common case fast</b>, <b>parallelism</b>, <b>pipelining</b> en <b>prediction</b> maken een computer sneller.', '<b>Hierarchy of memories</b>: klein en snel voor wat je nu gebruikt, groot en goedkoop voor de rest.', '<b>Dependability via redundancy</b>: een extra onderdeel neemt over als er iets stukgaat.']);
+    kern(root, ['<b>Abstraction</b> houdt een ontwerp begrijpelijk.', '<b>Make the common case fast</b>, <b>parallelism</b>, <b>pipelining</b> en <b>prediction</b> maken een computer sneller.', '<b>Hierarchy of memories</b>: klein en snel voor wat je nu gebruikt, groot en goedkoop voor de rest.', `<b>Dependability via redundancy</b>: een extra onderdeel neemt over als er iets stukgaat. ${NIET}`]);
   },
 });

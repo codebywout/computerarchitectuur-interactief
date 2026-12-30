@@ -38,18 +38,18 @@ deel(2, 'branches', 'Keuzes maken', {
       ${tabel(['Instructie', 'Wat gebeurt er?'], [['<code>bne a3, a4, anders</code>', '5 ≠ 6, dus spring naar <code>anders</code>'], ['<code>sub a0, a1, a2</code>', 'f wordt 7 − 3 = 4']])}
       <h2>Signed of unsigned vergelijken</h2>
       <p>Voor optellen is er maar één <code>add</code>, omdat de bits van de som dezelfde zijn voor signed en unsigned. Bij vergelijken hangt het antwoord wel af van hoe je de bits leest. Stel dat a0 vol enen staat en a1 gelijk is aan 1. Signed is a0 dan −1, dus kleiner dan a1, en <code>blt a0, a1, L</code> springt. Unsigned is a0 het grootste getal dat er bestaat, en <code>bltu a0, a1, L</code> springt niet.</p>
-      <p>Van dat verschil kan je gebruikmaken. Voor je a[i] leest in een array van n elementen, wil je weten of 0 ≤ i &lt; n. Dat zijn twee tests, maar met i in a0 en n in a1 volstaat er één.</p>
+      ${extra(`<p>Van dat verschil kan je gebruikmaken. Voor je a[i] leest in een array van n elementen, wil je weten of 0 ≤ i &lt; n. Dat zijn twee tests, maar met i in a0 en n in a1 volstaat er één.</p>
       ${code('bgeu a0, a1, fout    # springt als i >= n, en ook als i < 0')}
-      <p>Een negatieve i heeft een 1 als hoogste bit. Unsigned gelezen is dat een enorm getal, zeker groter dan n.</p>
+      <p>Een negatieve i heeft een 1 als hoogste bit. Unsigned gelezen is dat een enorm getal, zeker groter dan n.</p>`)}
       <h2>Het antwoord bewaren</h2>
       <p>Soms wil je het antwoord van een vergelijking niet gebruiken om te springen, maar om mee te rekenen. <code>slt rd, rs1, rs2</code> (set less than) zet 1 in rd als rs1 &lt; rs2, en anders 0. Zo tel je zonder sprong hoe vaak iets voorkomt.</p>
       ${code('slt t0, a0, a1    # t0 = 1 als a0 < a1, anders 0\nadd t1, t1, t0    # tel het erbij')}
       <p>Met <code>slti</code> vergelijk je met een constante, zoals in <code>slti t0, a0, 10</code>. <code>sltu</code> en <code>sltiu</code> doen hetzelfde, maar dan unsigned.</p>
-      <h2>Veel gevallen, en basic blocks</h2>
+      ${extra(`<h2>Veel gevallen, en basic blocks</h2>
       <p>Moet je kiezen uit honderd gevallen, dan doe je met een rij if-tests soms honderd vergelijkingen. Sneller is een <b>branch address table</b>, een array met voor elk geval het adres van zijn code. Je laadt het juiste adres in een register en springt ernaartoe met <code>jr t0</code> (jump register).</p>
-      <p>Een compiler verdeelt een programma in <b>basic blocks</b>. Dat zijn rijen instructies die altijd in hun geheel worden uitgevoerd. Er mag dus enkel op het einde een branch staan, en enkel aan het begin een label. De if-else hierboven heeft er drie: de <code>bne</code>, dan <code>add</code> met <code>j</code>, en ten slotte <code>sub</code>. Je herkent ze in het schema als de ruit en de twee vakken eronder.</p>
+      <p>Een compiler verdeelt een programma in <b>basic blocks</b>. Dat zijn rijen instructies die altijd in hun geheel worden uitgevoerd. Er mag dus enkel op het einde een branch staan, en enkel aan het begin een label. De if-else hierboven heeft er drie: de <code>bne</code>, dan <code>add</code> met <code>j</code>, en ten slotte <code>sub</code>. Je herkent ze in het schema als de ruit en de twee vakken eronder.</p>`)}
       <p>Tot nu sprongen we altijd vooruit. Spring je terug, dan voer je dezelfde code nog eens uit.</p>`);
-    kern(root, ['Een <b>branch</b> zet een ander adres in de PC, een conditional branch enkel als de voorwaarde klopt.', 'Een branch vergelijkt altijd twee registers.', 'Bij een if <b>keer je de voorwaarde om</b> en spring je over de code. Bij een else spring je na het eerste deel over het tweede.', '<code>blt</code>, <code>bge</code> en <code>slt</code> zijn signed, <code>bltu</code>, <code>bgeu</code> en <code>sltu</code> unsigned.', 'Een <b>basic block</b> wordt altijd in zijn geheel uitgevoerd.']);
+    kern(root, ['Een <b>branch</b> zet een ander adres in de PC, een conditional branch enkel als de voorwaarde klopt.', 'Een branch vergelijkt altijd twee registers.', 'Bij een if <b>keer je de voorwaarde om</b> en spring je over de code. Bij een else spring je na het eerste deel over het tweede.', '<code>blt</code>, <code>bge</code> en <code>slt</code> zijn signed, <code>bltu</code>, <code>bgeu</code> en <code>sltu</code> unsigned.', `Een <b>basic block</b> wordt altijd in zijn geheel uitgevoerd. ${NIET}`]);
   },
 });
 

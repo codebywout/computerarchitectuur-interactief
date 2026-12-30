@@ -20,7 +20,7 @@ deel(2, 'begrip', 'Begrip toetsen', {
     ]);
     vragen(root, 'Sprongen, functies en tekst', [
       ['Je wil code enkel uitvoeren als a0 &gt; 0. Welke branch zet je ervoor?', `<p>Een branch die erover springt als a0 ≤ 0, dus als 0 ≥ a0.</p>${code('bge zero, a0, einde')}`],
-      ['i = −1 en n = 10. Springt <code>bgeu i, n, fout</code>?', '<p>Ja. Unsigned is −1 een enorm getal, dus groter dan 10. Zo controleer je met één branch of een index te klein of te groot is.</p>'],
+      [`i = −1 en n = 10. Springt <code>bgeu i, n, fout</code>? ${NIET}`, '<p>Ja. Unsigned is −1 een enorm getal, dus groter dan 10. Zo controleer je met één branch of een index te klein of te groot is.</p>'],
       ['Een array heeft 6 words en begint op adres p. Bij welk adres stopt een lus met een pointer?', '<p>Bij p + 24, net voorbij het laatste element. Op p + 20 begint het laatste element zelf, en dat moet nog verwerkt worden.</p>'],
       ['Wat staat er in ra na <code>jal ra, f</code> op adres 0x10020?', '<p>0x10024, het adres van de volgende instructie.</p>'],
       ['Waarom keert een functie terug met jalr en niet met jal?', '<p>Het doel van <code>jal</code> ligt vast in de code. Een functie moet telkens naar een andere plaats terug, en dat adres staat in een register.</p>'],
@@ -29,7 +29,7 @@ deel(2, 'begrip', 'Begrip toetsen', {
     vragen(root, 'Floats en instructies in bits', [
       ['Welk getal is 0 1000 100 in het oefenformaat met 4 bits exp en 3 bits frac?', '<p>E = 8 − 7 = 1 en M = 1,100 = 1,5. Het getal is 1,5 · 2 = 3.</p>'],
       ['Welke bits heeft 0,375 in single precision?', '<p>0,375 is binair 0,011 = 1,1 · 2⁻². Dus s = 0, exp = −2 + 127 = 125 = 0111 1101 en frac = 100…0. Samen: 0 01111101 10000000000000000000000.</p>'],
-      ['Kan je elk geheel getal van 32 bits precies als single bewaren?', '<p>Nee. De significand heeft maar 24 bits, dus grote gehele getallen worden soms afgerond.</p>'],
+      [`Kan je elk geheel getal van 32 bits precies als single bewaren? ${NIET}`, '<p>Nee. De significand heeft maar 24 bits, dus grote gehele getallen worden soms afgerond.</p>'],
       ['Zet <code>addi x5, x6, -1</code> om naar bits. De opcode is 0010011 en funct3 is 000.', `<p>Het is een I-type, en −1 in twaalf bits is enkel enen.</p>${velden('I', Riscv.codeer({ naam: 'addi', rd: 5, rs1: 6, imm: -1 }))}<p>Als word is dat ${Riscv.hex(Riscv.codeer({ naam: 'addi', rd: 5, rs1: 6, imm: -1 }))}.</p>`],
       ['De velden zijn funct7 = 32, rs2 = 9, rs1 = 10, funct3 = 0, rd = 11 en opcode = 51. Welke instructie is dit?', '<p><code>sub x11, x10, x9</code>. De opcode 51 is 0110011, dus een R-type, en funct7 = 32 kiest sub.</p>'],
       ['Op adres 0x10020 staat een branch naar een label op 0x10010. Welke afstand bewaart de instructie?', '<p>0x10010 − 0x10020 = −16 bytes.</p>'],

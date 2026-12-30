@@ -164,16 +164,19 @@ const BEGRIPPEN = [
   [6, 'Compulsory miss', 'Ook cold-start miss: de miss bij de allereerste toegang tot een block, dat nog nooit in de cache zat. Ze is met geen enkele cachegrootte of associativity te vermijden. Grotere blocks verminderen het aantal, omdat meer adressen in één keer binnenkomen, en prefetching kan blocks al vooraf halen. Meestal is hun aandeel zeer klein.', 'framework'],
   [6, 'Capacity miss', 'Een miss doordat de cache te klein is om alle blocks te bevatten die het programma op dat moment gebruikt, zodat een verdrongen block later opnieuw nodig is. Ze treedt ook op bij een fully associative cache van dezelfde grootte. Een grotere cache helpt, of software met betere locality, zoals een blocked algorithm.', 'framework'],
 ];
+/* Begrippen die niet in de opnames zitten. Ze staan wel in het boek, de gids of de slides. */
+const BUITEN_LES = new Set(['Embedded computer', 'Personal mobile device (PMD)', 'Cloud computing', 'Frame buffer', 'LAN en WAN', 'Wafer en die', 'Dynamic en static energy', 'Instruction mix', 'IPC', 'MIPS', 'Amdahl’s Law', 'Addressing mode', 'Basic block', 'Binary compatibility', 'Data race', 'Lock', 'Interpreter', 'Finite state machine', 'Setup time', 'Hold time', 'Branch target buffer', 'Antidependence', 'Register renaming', 'AMAT']);
 deel(7, 'begrippen', 'Begrippen oefenen', {
   lead: 'Eén examenvraag vraagt definities. Schrijf je eigen antwoord op en <b>klap dan open</b>.',
   bron: 'Alle modules',
   bouw(root) {
     const d = demo(root, 'Trek een begrip', '<div data-t style="min-height:150px"></div><div class="rij"><button type="button" class="p" data-n>Volgend begrip</button><button type="button" data-a>Toon definitie</button></div>'); let i = 0, open = false, stapel = [];
+    const naam = b => `${b[1]}${BUITEN_LES.has(b[1]) ? ` ${NIET}` : ''}`;
     const link = b => `<a href="#m${b[0]}-${b[3]}">Module ${b[0]}</a>`;
-    const vers = () => { const b = BEGRIPPEN[i]; $('[data-t]', d).innerHTML = `<p style="font-size:20px;font-weight:600">${b[1]}</p>${open ? `<p>${b[2]}</p><p class="zacht">${link(b)}</p>` : '<p class="zacht">Geef een zo volledig mogelijke definitie in ongeveer zes regels.</p>'}`; $('[data-a]', d).disabled = open; };
+    const vers = () => { const b = BEGRIPPEN[i]; $('[data-t]', d).innerHTML = `<p style="font-size:20px;font-weight:600">${naam(b)}</p>${open ? `<p>${b[2]}</p><p class="zacht">${link(b)}</p>` : '<p class="zacht">Geef een zo volledig mogelijke definitie in ongeveer zes regels.</p>'}`; $('[data-a]', d).disabled = open; };
     const volgend = () => { if (!stapel.length) stapel = BEGRIPPEN.map((_, k) => k).sort(() => Math.random() - .5); i = stapel.pop(); open = false; vers(); };
     $('[data-n]', d).addEventListener('click', volgend); $('[data-a]', d).addEventListener('click', () => { open = true; vers(); }); volgend();
-    tekst(root, '<p>Elke definitie is uitgewerkt tot ongeveer de lengte die op het examen past. Het is een eigen uitwerking, geen modeloplossing. Leer ze niet vanbuiten, maar onthoud wat erin moet staan: wat het begrip is, waarvoor het dient, en een voorbeeld of een contrast.</p>');
-    for (let m = 1; m < 7; m++) vragen(root, `Module ${m}: ${COURSE[m - 1][1]}`, BEGRIPPEN.filter(b => b[0] === m).map(b => [`<b>${b[1]}</b>`, `<p>${b[2]} ${link(b).replace(`Module ${m}`, 'Lees meer')}</p>`]));
+    tekst(root, '<p>Elke definitie is uitgewerkt tot ongeveer de lengte die op het examen past. Het is een eigen uitwerking, geen modeloplossing. Leer ze niet vanbuiten, maar onthoud wat erin moet staan: wat het begrip is, waarvoor het dient, en een voorbeeld of een contrast.</p><p>Bij sommige begrippen staat ‘niet in de les’. De docent raadt aan om voor deze vraag de slides en het boek te overlopen op nieuwe termen (06 Les 1, 1:33:54). Sla ze dus niet zomaar over.</p>');
+    for (let m = 1; m < 7; m++) vragen(root, `Module ${m}: ${COURSE[m - 1][1]}`, BEGRIPPEN.filter(b => b[0] === m).map(b => [`<b>${naam(b)}</b>`, `<p>${b[2]} ${link(b).replace(`Module ${m}`, 'Lees meer')}</p>`]));
   },
 });

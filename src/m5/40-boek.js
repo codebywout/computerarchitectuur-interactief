@@ -2,6 +2,7 @@
 deel(5, 'aanvulling', 'Wachttijden, namen en energie', {
   lead: 'Waarom starten processors niet gewoon tien instructies per cyclus?',
   bron: 'Aanvulling uit het boek §4.6, §4.9 en §4.11',
+  nietles: 'Dit onderdeel staat enkel in het boek.',
   bouw(root) {
     tekst(root, `<p>Omdat instructies op elkaar moeten wachten, en omdat al die hardware energie kost. Het boek geeft daar enkele begrippen bij die in de les niet aan bod kwamen.</p>
       <h2>Hoe lang duurt wachten?</h2>

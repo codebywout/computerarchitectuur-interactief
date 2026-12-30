@@ -143,10 +143,10 @@ deel(3, 'pointerrekenen', 'Rekenen met pointers', {
       ${naast('int sum(int *a, int n) {\n    int s = 0;\n    for (int i = 0; i < n; i++)\n        s = s + a[i];\n    return s;\n}', 'int sum(int *a, int n) {\n    int s = 0;\n    for (int *p = a; p < a + n; p++)\n        s = s + *p;\n    return s;\n}', 'Met een index', 'Met een pointer')}
       <p>Rechts begint p bij het eerste element. Elke ronde schuift hij één element op, tot hij voorbij het laatste wijst.</p>
       <p>Je ziet ook dat <code>sum</code> een pointer krijgt en geen kopie van de array. Schrijf je de parameter als <code>int a[]</code>, dan betekent dat precies hetzelfde. De functie weet daardoor niet hoe lang de array is. Je geeft de lengte apart mee, zoals <code>n</code> hier, of je duidt het einde aan. Dat laatste doet C bij strings, met de byte 0.</p>
-      <h2>Welke manier is sneller?</h2>
+      ${extra(`<h2>Welke manier is sneller?</h2>
       <p>Het boek vergelijkt twee functies die een array van ints op 0 zetten. De array begint op het adres in a0, en a1 bevat het aantal elementen. We nemen aan dat er minstens één is.</p>
       ${naast('  li   t0, 0          # i = 0\nlus:\n  slli t1, t0, 2      # i * 4\n  add  t1, a0, t1     # adres van a[i]\n  sw   zero, 0(t1)\n  addi t0, t0, 1      # i = i + 1\n  blt  t0, a1, lus', '  mv   t0, a0         # p = a\n  slli t1, a1, 2\n  add  t1, a0, t1     # net na het einde\nlus:\n  sw   zero, 0(t0)\n  addi t0, t0, 4      # p = p + 1\n  bltu t0, t1, lus', 'Met een index', 'Met een pointer')}
-      <p>Met een index bereken je in elke ronde opnieuw een adres, en dat kost vijf instructies per ronde. Met een pointer zijn het er drie, omdat die berekening voor de lus staat. Toch hoef je daarom geen pointers te gebruiken. Een goede compiler maakt van de eerste versie zelf de tweede. Kies dus de versie die het duidelijkst leest.</p>
+      <p>Met een index bereken je in elke ronde opnieuw een adres, en dat kost vijf instructies per ronde. Met een pointer zijn het er drie, omdat die berekening voor de lus staat. Toch hoef je daarom geen pointers te gebruiken. Een goede compiler maakt van de eerste versie zelf de tweede. Kies dus de versie die het duidelijkst leest.</p>`)}
       <h2>Bytes anders bekijken</h2>
       <p>Met een <b>cast</b> geef je een waarde een ander type. Je schrijft het nieuwe type tussen haakjes ervoor. Bij een pointer blijft het adres gelijk, maar lees je de bytes op een andere manier.</p>
       ${code('int v = 0x01020304;\nuint8_t *b = (uint8_t *) &v;')}

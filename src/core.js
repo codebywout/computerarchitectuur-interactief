@@ -114,7 +114,7 @@ const App = {
     document.title = `${o.titel} · Computerarchitectuur`;
     $('#titel').textContent = o.titel;
     $('#menu').innerHTML = `<a class="merk" href="#${opgaven[0].id}">${MERK}<span><b>CA interactief</b>Computerarchitectuur</span></a>`
-      + COURSE.filter(([n]) => opgaven.some(x => x.zitting === n)).map(([n, t, naam]) => `${n === 1 ? '<p>Leerstof</p>' : n === 7 ? '<p>Oefenen</p>' : ''}<details${n === o.zitting ? ' open' : ''}><summary><b>${naam}<span data-m="${n}"></span></b>${t}</summary>` + opgaven.filter(x => x.zitting === n).map(x => `<a href="#${x.id}" data-d="${n <= 6 ? `${n}.${x.nr}` : x.nr}"${x === o ? ' aria-current="page"' : ''}><span class="nr">${n <= 6 ? `${n}.${x.nr}` : x.nr}</span>${x.titel}</a>`).join('') + '</details>').join('');
+      + COURSE.filter(([n]) => opgaven.some(x => x.zitting === n)).map(([n, t, naam]) => `${n === 1 ? '<p>Leerstof</p>' : n === 7 ? '<p>Oefenen</p>' : ''}<details${n === o.zitting ? ' open' : ''}><summary><b>${naam}<span data-m="${n}"></span></b>${t}</summary>` + opgaven.filter(x => x.zitting === n).map(x => `<a href="#${x.id}" data-d="${n <= 6 ? `${n}.${x.nr}` : x.nr}"${x === o ? ' aria-current="page"' : ''}><span class="nr">${n <= 6 ? `${n}.${x.nr}` : x.nr}</span><span>${x.titel}${x.nietles ? ' <small>niet in de les</small>' : ''}</span></a>`).join('') + '</details>').join('');
     this.voortgang();
     menu.querySelector('details[open]')?.scrollIntoView({ block: 'nearest' });
     const app = $('#app');

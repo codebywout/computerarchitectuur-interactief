@@ -2,6 +2,7 @@
 deel(3, 'sort', 'Een volledig voorbeeld: sorteren', {
   lead: 'Hoe begin je aan een functie met twee lussen die ook nog een andere functie oproept?',
   bron: 'Aanvulling uit het boek §2.13',
+  nietles: 'Dit onderdeel staat enkel in het boek.',
   bouw(root) {
     const SWAP = 'swap:\n  slli t0, a1, 2     # k * 4\n  add  t0, a0, t0    # adres van v[k]\n  lw   t1, 0(t0)     # v[k]\n  lw   t2, 4(t0)     # v[k + 1]\n  sw   t2, 0(t0)\n  sw   t1, 4(t0)\n  ret';
     const LUS = '  li   s2, 0         # i = 0\nfor1:\n  bge  s2, s1, klaar # i >= n: klaar\n  addi s3, s2, -1    # j = i - 1\nfor2:\n  bltz s3, op1       # j < 0: stop\n  slli t0, s3, 2\n  add  t0, s0, t0    # adres van v[j]\n  lw   t1, 0(t0)\n  lw   t2, 4(t0)\n  bge  t2, t1, op1   # al juist: stop\n  mv   a0, s0\n  mv   a1, s3\n  call swap          # swap(v, j)\n  addi s3, s3, -1    # j = j - 1\n  j    for2\nop1:\n  addi s2, s2, 1     # i = i + 1\n  j    for1\nklaar:';
@@ -33,6 +34,7 @@ deel(3, 'sort', 'Een volledig voorbeeld: sorteren', {
 deel(3, 'java', 'Java, JIT en lazy linking', {
   lead: 'Hetzelfde Java-programma loopt op een laptop en op een telefoon, zonder dat je het opnieuw compileert. Hoe kan dat?',
   bron: 'Aanvulling uit het boek §2.12',
+  nietles: 'Dit onderdeel komt uit het boek. De les vermeldt enkel JIT kort (02 Les 4, 52:31–53:01).',
   bouw(root) {
     tekst(root, `<p>In C is alles vertaald voor het programma start. Java doet een deel van het werk pas <b>tijdens</b> de uitvoering.</p>
       <h2>Bytecode</h2>

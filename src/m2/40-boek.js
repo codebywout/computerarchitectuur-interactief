@@ -2,6 +2,7 @@
 deel(2, 'technieken', 'Misverstanden en ontwerpprincipes', {
   lead: 'Is een programma in assembly altijd sneller dan in C? Meestal niet.',
   bron: 'Aanvulling uit het boek §2.22 en §2.23',
+  nietles: 'Dit onderdeel komt uit het boek. Enkel drie van de ontwerpprincipes kwamen ook in de les (02 Les 4, 59:36–1:00:30).',
   bouw(root) {
     tekst(root, `<p>Het boek sluit dit hoofdstuk af met enkele ideeën die logisch klinken, maar niet kloppen.</p>
       <p><b>‘Krachtigere instructies zijn sneller.’</b> x86 heeft één instructie die een heel blok geheugen kopieert. Toch is een lus met gewone loads en stores ongeveer 1,5 keer zo snel, en met de grootste registers zelfs 2 keer. Het aantal instructies zegt weinig, want ook de CPI en de kloktijd tellen mee, zoals je in module 1 zag.</p>

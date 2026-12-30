@@ -24,8 +24,9 @@ deel(3, 'assembler', 'De assembler', {
       ${tabel(['Offset', 'Type', 'Symbool'], [[4, '<code>R_RISCV_JAL</code>', '<code>g</code>']])}
       <p>Hetzelfde gebeurt bij <code>la a0, x</code>. De assembler weet waar x staat binnen zijn eigen <code>.data</code>, maar niet waar die sectie in het geheugen komt.</p>
       <h2>De object module</h2>
-      <p>Alles samen vormt de <b>object module</b>. In een echt object file zitten volgens het boek zes delen.</p>
-      ${tabel(['Deel', 'Inhoud'], [['Header', 'hoe groot de andere delen zijn en waar ze staan'], ['Text', 'de machine code'], ['Static data', 'de bytes van de globale variabelen'], ['Relocation information', 'de plaatsen die nog ingevuld moeten worden'], ['Symbol table', 'de labels die hier staan, en die nog ontbreken'], ['Debugging information', 'welke instructie bij welke regel broncode hoort']])}
+      <p>Alles samen vormt de <b>object module</b>.</p>
+      ${extra(`<p>In een echt object file zitten volgens het boek zes delen.</p>
+      ${tabel(['Deel', 'Inhoud'], [['Header', 'hoe groot de andere delen zijn en waar ze staan'], ['Text', 'de machine code'], ['Static data', 'de bytes van de globale variabelen'], ['Relocation information', 'de plaatsen die nog ingevuld moeten worden'], ['Symbol table', 'de labels die hier staan, en die nog ontbreken'], ['Debugging information', 'welke instructie bij welke regel broncode hoort']])}`, 'uit het boek; text, data, symbolen en relocations kwamen wel in de les')}
       <p>Uitvoeren kan je dit nog niet. Het is maar een stuk van een programma, en er zitten nog gaten in.</p>`);
     kern(root, ['De assembler vervangt pseudo-instructions en codeert elke instructie als bits.', '<b>Eerste pass</b>: de offset van elk label. <b>Tweede pass</b>: coderen.', 'Een branch binnen het bestand kan hij zelf invullen, want de afstand ligt vast.', 'Voor wat hij niet weet, maakt hij een <b>relocation entry</b>. De linker vult die plaats in.']);
   },
@@ -182,20 +183,21 @@ deel(3, 'echt', 'Echte toolchains', {
   bouw(root) {
     tekst(root, `<p>De grote toolchains werken met dezelfde stappen en dezelfde ideeën: secties, symbol tables, relocations en calling conventions. Enkel de namen en de omvang verschillen.</p>
       ${tabel(['Stap', 'In de cursus', 'In de praktijk'], [['Compiler', '<code>compiler.py</code>', 'gcc, clang'], ['Assembler', '<code>assembler.py</code>', 'GNU as'], ['Linker', '<code>linker.py</code>', 'GNU ld, lld'], ['Loader', 'besturings\u00adsysteem', 'idem, met ld.so']])}
-      <p>In plaats van JSON gebruiken ze op Linux het formaat <b>ELF</b> voor object modules en executables. Op twee punten gaan ze veel verder.</p>
+      <p>In plaats van JSON gebruiken ze op Linux het formaat <b>ELF</b> voor object modules en executables. ${NIET}</p>
+      <p>Op twee punten gaan de echte toolchains veel verder.</p>
       <h2>Optimaliseren</h2>
       ${naast('int square(int n) {\n    return n * n;\n}', 'square:\n    mul  a0, a0, a0\n    ret', 'C', 'gcc -O2')}
       <p>Een echte compiler vertaalt de boom niet meteen naar assembly. Hij maakt eerst een <b>intermediate representation</b> (IR), een tussentaal die op assembly lijkt maar oneindig veel registers heeft. In die taal verbetert hij de code in veel kleine rondes, de <b>optimization passes</b>.</p>
-      ${tabel(['Pass', 'Wat doet hij?'], [['Constant folding', 'rekent <code>3 * 9</code> zelf uit en schrijft 27'], ['Dead-code elimination', 'schrapt code die niets bijdraagt'], ['Inlining', 'zet de code van een kleine functie op de plaats van de oproep'], ['Loop transformations', 'herschrijft lussen'], ['Instruction scheduling', 'zet instructies in een gunstigere volgorde']])}
-      <p>Pas daarna verdeelt hij de echte registers. Dat heet <b>register allocation</b>. Zoveel mogelijk waarden blijven in een register. Zijn er te weinig, dan gaan er enkele naar het geheugen, en dat heet <b>spilling</b>. Onze compiler deed dat voor elk tussenresultaat.</p>
+      ${extra(`${tabel(['Pass', 'Wat doet hij?'], [['Constant folding', 'rekent <code>3 * 9</code> zelf uit en schrijft 27'], ['Dead-code elimination', 'schrapt code die niets bijdraagt'], ['Inlining', 'zet de code van een kleine functie op de plaats van de oproep'], ['Loop transformations', 'herschrijft lussen'], ['Instruction scheduling', 'zet instructies in een gunstigere volgorde']])}`, 'wel op de slides')}
+      <p>Pas daarna verdeelt hij de echte registers. Dat heet <b>register allocation</b>. Zoveel mogelijk waarden blijven in een register. Zijn er te weinig, dan gaan er enkele naar het geheugen, en dat heet <b>spilling</b> ${NIET}. Onze compiler deed dat voor elk tussenresultaat.</p>
       <p>Met een optie van <code style="white-space:nowrap">-O0</code> tot <code style="white-space:nowrap">-O3</code> kies je hoeveel moeite de compiler doet. Meer optimalisatie geeft meestal snellere code, maar het compileren duurt langer en debuggen wordt lastiger.</p>
       <h2>Dynamisch linken</h2>
       <p>Onze linker kopieert de volledige library in de executable. Dat heet <b>static linking</b>. Bijna elk programma gebruikt de standaardbibliotheek van C, en die is volgens het boek ongeveer 1,5 MiB groot. Elk programma krijgt dan een eigen kopie.</p>
       <p>Daarom bestaat er ook <b>dynamic linking</b>. De library blijft dan een apart bestand, op Linux met de extensie <code>.so</code> en op Windows <code>.dll</code>. In de executable staat enkel welke symbolen er nodig zijn. Bij het starten zoekt de <b>dynamic loader</b> de libraries op en koppelt hij alles aan elkaar.</p>
       ${linkfiguur()}
       ${tabel(['', 'Static', 'Dynamic'], [['Executable', 'groter, maar volledig', 'kleiner, heeft de library nodig'], ['In het geheugen', 'een kopie per programma', 'programma’s delen één kopie'], ['Fout in de library', 'elk programma opnieuw linken', 'enkel de library vervangen']])}
-      <p>Zo’n library komt niet altijd op hetzelfde adres terecht. Ze moet dus overal werken, en heet daarom <b>position-independent code</b>. Oproepen naar de library lopen via tabellen die bij het laden ingevuld worden, de PLT en de GOT.</p>
+      ${extra(`<p>Zo’n library komt niet altijd op hetzelfde adres terecht. Ze moet dus overal werken, en heet daarom <b>position-independent code</b>. Oproepen naar de library lopen via tabellen die bij het laden ingevuld worden, de PLT en de GOT.</p>`, 'wel op de slides')}
       <p>Daarmee is de weg van broncode tot lopend programma rond. Elke stap maakt het programma iets concreter, en heeft een vaste in- en uitvoer. Daardoor kan je elk van de stappen apart begrijpen en vervangen. Het boek voegt daar nog enkele onderwerpen aan toe.</p>`);
-    kern(root, ['Een echte compiler werkt met een <b>intermediate representation</b> en verbetert die in <b>optimization passes</b>.', '<b>Register allocation</b> verdeelt de registers. Wat er niet in past, gaat naar het geheugen (<b>spilling</b>).', '<b>Static linking</b> kopieert de library in de executable. Bij <b>dynamic linking</b> wordt ze pas bij het starten gekoppeld, en delen programma’s één kopie.']);
+    kern(root, ['Een echte compiler werkt met een <b>intermediate representation</b> en verbetert die in <b>optimization passes</b>.', `<b>Register allocation</b> verdeelt de registers. Wat er niet in past, gaat naar het geheugen (<b>spilling</b>, ${NIET}).`, '<b>Static linking</b> kopieert de library in de executable. Bij <b>dynamic linking</b> wordt ze pas bij het starten gekoppeld, en delen programma’s één kopie.']);
   },
 });

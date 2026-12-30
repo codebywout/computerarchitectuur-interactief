@@ -14,18 +14,21 @@ const OPENING = {
   6: [3, 'De processor is snel, maar het geheugen is traag. <b>Hoe vermijd je dat hij telkens moet wachten?</b>'],
 };
 const opening = les => OPENING[les] ? `<div class="opening"><p>${OPENING[les][1]}</p><ol aria-label="Plaats in de lagen">${['C', 'Compiler', 'ISA', 'Processor', 'SystemVerilog', 'Technologie'].map((n, i) => `<li${i === OPENING[les][0] ? ' class="nu" aria-current="true"' : ''}>${n}</li>`).join('')}</ol></div>` : '';
+/* Leerstof die niet in de opnames zit. Eén term: ${NIET} erachter. Een stuk tekst: extra(html, waar). Een heel deel: nietles: '…' in deel(). */
+const NIET = '<small class="nietles">niet in de les</small>';
+const extra = (html, waar = 'uit het boek') => `<div class="extra"><p class="nietles"><b>Niet in de les</b> · ${waar}</p>${html}</div>`;
 /* Eén deel van een module. bron = plaats in de slides en het boek. bouw(root) geeft een stopfunctie of een lijst ervan terug.
    De delen krijgen hun nummer in de volgorde waarin ze staan. */
-function deel(les, id, titel, { lead, bron, bouw }) {
+function deel(les, id, titel, { lead, bron, nietles, bouw }) {
   const sleutel = `${les < 7 ? `m${les}` : les === 7 ? 'examen' : 'sim'}-${id}`, nr = delenVan(les).length + 1;
   registerOpgave({
-    id: sleutel, zitting: les, nr, titel,
+    nietles: !!nietles, id: sleutel, zitting: les, nr, titel,
     tabs: [{
       id: 'uitleg', titel: 'Uitleg', bouw(root) {
         const i = opgaven.findIndex(o => o.id === sleutel);
         root.classList.add('handboek', 'boek');
         if (les <= 6) root.classList.add('doorlopend'); // doorlopende tekst, figuren zonder kaart
-        add(root, `<header class="begin"><p class="zacht">${les <= 6 ? `Hoofdstuk ${les} · ${COURSE.find(c => c[0] === les)[1]}` : lesNaam(les)}</p><h2 class="kop">${les <= 6 ? `<span>${les}.${nr}</span> ` : ''}${titel}</h2>${bron ? `<p class="zacht bron">${bron}</p>` : ''}<p class="lead">${lead}</p>${nr === 1 ? opening(les) : ''}</header>`);
+        add(root, `<header class="begin"><p class="zacht">${les <= 6 ? `Hoofdstuk ${les} · ${COURSE.find(c => c[0] === les)[1]}` : lesNaam(les)}</p><h2 class="kop">${les <= 6 ? `<span>${les}.${nr}</span> ` : ''}${titel}</h2>${bron ? `<p class="zacht bron">${bron}</p>` : ''}<p class="lead">${lead}</p>${nietles ? `<p class="nietdeel"><b>Niet in de les.</b> ${nietles}</p>` : ''}${nr === 1 ? opening(les) : ''}</header>`);
         const stop = [bouw(root)].flat();
         const knop = (o, kant) => o ? `<a class="${kant}" href="#${o.id}"><small>${kant === 'vorige' ? 'Vorige' : 'Volgende'}${o.zitting === les ? '' : ` · ${lesNaam(o.zitting).toLowerCase()}`}</small><b>${o.titel}</b></a>` : '<span></span>';
         const af = add(root, '<div class="afronden"><button type="button"></button></div>').firstChild, vers = () => { const k = Klaar.is(sleutel); af.innerHTML = k ? `${ico('klaar')}Klaar` : 'Markeer als klaar'; af.setAttribute('aria-pressed', k); };

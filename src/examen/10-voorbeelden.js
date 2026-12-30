@@ -21,6 +21,10 @@ deel(7, 'opbouw', 'Hoe ziet het examen eruit?', {
         ['5', '§4.1–4.4, §4.6–4.11', 'de les bouwt de processor ook in SystemVerilog'],
         ['6', '§5.1–5.4, §5.8', '']])}
       <p>Op deze site staat bovenaan elk deel de bron. ‘Aanvulling uit het boek’ of ‘uit de gids’ betekent dat het onderwerp daar staat, maar niet of nauwelijks in de slides.</p>
+      <h2>Wat kwam niet in de les?</h2>
+      <p>Leerstof die niet in de opnames zit, herken je aan het label ${NIET}. Het staat achter een term, bij een stuk tekst met een streep ernaast, of bovenaan een volledig onderdeel. In het menu zie je het ook.</p>
+      <p>De aanduiding is gemaakt met automatische transcripties van de opnames, dus er kan een fout in zitten. Eigen voorbeelden en figuren bij leerstof uit de les krijgen geen label.</p>
+      <p>‘Niet in de les’ betekent niet ‘niet op het examen’. Voor de vraag met definities raadt de docent aan om de slides en het boek te overlopen op nieuwe termen (06 Les 1, 1:33:54).</p>
       <p>De blokken <b>Te onthouden</b> vatten de kern samen. Het is een eigen selectie, geen officiële lijst voor het examen.</p>
       ${kader('Tip voor definities', '<p>Een goede definitie zegt wat iets is, waarvoor het dient, en geeft een kort voorbeeld of een contrast. Voorbeeld: ‘Throughput is het aantal taken dat een systeem per tijdseenheid afwerkt. Pipelining verhoogt de throughput, maar niet de execution time van één instructie.’</p>')}`);
   },

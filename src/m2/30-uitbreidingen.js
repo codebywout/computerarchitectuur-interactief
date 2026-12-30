@@ -4,13 +4,14 @@ deel(2, 'extensies', 'Uitbreidingen van RISC-V', {
   bron: 'Opname 02 Les 2, 1:19:32–1:22:52 · slides 2, p. 43–45 · boek §2.20',
   bouw(root) {
     tekst(root, `<p>Dat hoeft niet. Elke extra instructie kost plaats op de chip en energie, en een lamp hoeft niet snel te vermenigvuldigen. Daarom bestaat RISC-V uit een kleine basis die elke processor heeft, en <b>extensions</b> die een ontwerper erbij kiest.</p>
-      <p>De basis legt vast hoe breed de registers zijn en hoeveel er zijn. RV32I en RV64I ken je al. <b>RV128I</b> heeft registers van 128 bits, en <b>RV32E</b> heeft er maar 16, voor heel kleine toestellen. Daarna volgt één letter per uitbreiding.</p>
+      <p>De basis legt vast hoe breed de registers zijn en hoeveel er zijn. RV32I en RV64I ken je al. <b>RV128I</b> heeft registers van 128 bits, en <b>RV32E</b> ${NIET} heeft er maar 16, voor heel kleine toestellen. Daarna volgt één letter per uitbreiding.</p>
       ${tabel(['Letter', 'Naam', 'Voegt toe'], [['<b>M</b>', 'multiply', 'vermenigvuldigen en delen van gehele getallen'], ['<b>A</b>', 'atomic', 'samenwerken van processoren die geheugen delen'], ['<b>F</b>', 'float', 'kommagetallen van 32 bits'], ['<b>D</b>', 'double', 'kommagetallen van 64 bits'], ['<b>C</b>', 'compressed', 'korte versies van 16 bits van veelgebruikte instructies, zodat programma’s kleiner worden']])}
       <p>Alles samen vormt de <b>architecture string</b>. Zo betekent <code>RV64IMFD</code>: registers van 64 bits, de basis I, en de uitbreidingen M, F en D. Voor een kleinere processor lees je misschien <code>RV32IMF</code>.</p>
       <h2>Vermenigvuldigen en delen</h2>
       <p>Met de uitbreiding M krijg je deze instructies.</p>
       ${tabel(['Instructie', 'Resultaat', 'Met 17 en 5'], [['<code>mul rd, rs1, rs2</code>', 'product', 17 * 5], ['<code>div rd, rs1, rs2</code>', 'quotiënt', Math.trunc(17 / 5)], ['<code>rem rd, rs1, rs2</code>', 'rest', 17 % 5]])}
-      <p>Voor unsigned getallen zijn er <code>divu</code> en <code>remu</code>. Het product van twee getallen van 64 bits kan 128 bits lang zijn, en <code>mul</code> bewaart daarvan enkel de laagste 64, zonder te waarschuwen voor overflow. De hoogste helft krijg je met <code>mulh</code>, of met <code>mulhu</code> en <code>mulhsu</code> als beide getallen of enkel het tweede unsigned zijn.</p>
+      <p>Voor unsigned getallen zijn er <code>divu</code> en <code>remu</code>.</p>
+      ${extra(`<p>Het product van twee getallen van 64 bits kan 128 bits lang zijn, en <code>mul</code> bewaart daarvan enkel de laagste 64, zonder te waarschuwen voor overflow. De hoogste helft krijg je met <code>mulh</code>, of met <code>mulhu</code> en <code>mulhsu</code> als beide getallen of enkel het tweede unsigned zijn.</p>`, 'wel op de slides')}
       <p>Heeft een processor geen M, dan kan hij nog altijd vermenigvuldigen, maar dan in software. Voor 10 · x gebruik je dat 10 = 8 + 2. Met x in a0 wordt het dan 8 · x + 2 · x.</p>
       ${code('slli t0, a0, 3    # 8 * x\nslli t1, a0, 1    # 2 * x\nadd  a0, t0, t1   # 10 * x')}
       <p>De twee andere soorten uitbreidingen vragen meer uitleg. We beginnen met de A van atomic.</p>`);
@@ -21,6 +22,7 @@ deel(2, 'extensies', 'Uitbreidingen van RISC-V', {
 deel(2, 'locks', 'Synchronisatie', {
   lead: 'Een teller staat op 5. Twee processoren tellen er elk 1 bij op, en toch staat er daarna 6. Waar is de andere 1 gebleven?',
   bron: 'Opname 02 Les 2, 1:19:32–1:22:52 (kort) · slides 2, p. 46 · uitgewerkt met boek §2.11',
+  nietles: 'De les noemt enkel het probleem, en zegt dat het vak besturingssystemen de rest behandelt (02 Les 2, 1:21:57–1:22:52). De uitleg hieronder komt uit het boek.',
   bouw(root) {
     tekst(root, `<p>De slides verwijzen hiervoor naar het boek, en in het vak besturingssystemen komt het uitgebreid terug. Hier volstaat het dat je het probleem en één oplossing begrijpt.</p>
       <p>1 optellen bij een getal in het geheugen kost drie instructies: een load, een add en een store. Doen processor A en B dat tegelijk, dan kunnen hun stappen door elkaar lopen.</p>

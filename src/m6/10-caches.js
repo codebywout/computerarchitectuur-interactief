@@ -137,7 +137,7 @@ deel(6, 'schrijven', 'Misses en writes', {
       <p class="formule">CPI = 1 + 0,10 × 100 = ${1 + .1 * 100}</p>
       <p>Daarom komt er een <b>write buffer</b> bij, een kleine wachtrij. De processor legt de waarde erin en werkt verder. Is de rij vol, dan moet hij toch wachten. Schrijft een programma voortdurend sneller dan het geheugen kan volgen, dan helpt geen enkele buffer.</p>
       <h2>Welke is beter?</h2>
-      <p>Write-through is eenvoudiger. Bij een miss mag je het oude block gewoon weggooien, want het hoofdgeheugen heeft alles al. Write-back spaart writes uit, maar moet een gewijzigd block eerst terugschrijven. Een extra bit, de <b>dirty bit</b>, onthoudt of het block gewijzigd is.</p>
+      <p>Write-through is eenvoudiger. Bij een miss mag je het oude block gewoon weggooien, want het hoofdgeheugen heeft alles al. Write-back spaart writes uit, maar moet een gewijzigd block eerst terugschrijven. Een extra bit, de <b>dirty bit</b>, onthoudt of het block gewijzigd is ${NIET}.</p>
       <p>Een computer heeft vandaag meerdere processors, die samen één hoofdgeheugen gebruiken. Heeft elk een eigen cache, dan kan de ene nog een oude waarde zien terwijl de andere al een nieuwe schreef. Dat oplossen is een vak apart.</p>`);
     kern(root, ['Bij een miss haalt de cache het block op, en doet de processor een <b>stall</b> van vaak honderden cycli.', '<b>Write-through</b>: elke store gaat ook naar het hoofdgeheugen. Eenvoudig, en altijd consistent.', '<b>Write-back</b>: het block gaat pas terug bij een eviction. Veel minder writes, maar ingewikkelder.', 'Een <b>write buffer</b> laat de processor verder werken terwijl er geschreven wordt.']);
   },

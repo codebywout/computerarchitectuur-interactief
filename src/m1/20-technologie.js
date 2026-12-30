@@ -48,6 +48,7 @@ function wafer(z, f) {
 deel(1, 'chips', 'Hoe maakt men een chip?', {
   lead: 'Waarom kost een chip die twee keer zo groot is meer dan twee keer zoveel?',
   bron: 'Aanvulling uit het boek §1.5',
+  nietles: 'Dit onderdeel staat enkel in het boek.',
   bouw(root) {
     const K = wafer(20, 20), G = wafer(40, 20), rij = (t, w) => [t, w.n, w.goed, `${w.goed} / ${w.n} = ${komma(w.goed / w.n * 100, 0)}%`, `5000 / ${w.goed} = <b>€ ${komma(5000 / w.goed, 0)}</b>`], Y = o => 1 / (1 + .1 * o) ** 2;
     tekst(root, `<p>Een <b>integrated circuit</b>, kortweg chip, is één stukje silicium met heel veel transistoren en hun verbindingen erop. Silicium zit in zand. Het is een <b>semiconductor</b>, een stof die elektriciteit niet goed geleidt. Door er andere stoffen aan toe te voegen kan men heel kleine stukjes ervan laten geleiden, isoleren of schakelen. Dat laatste soort is een transistor. Passen er honderdduizenden of meer op één chip, dan heet dat een <b>very large-scale integrated circuit</b> (VLSI).</p>
@@ -92,30 +93,31 @@ deel(1, 'powerwall', 'De power wall en multi-core', {
       ${intelStaven()}
       <p>Vanaf 2004, bij de groene staven, stijgt de clock rate niet meer. Het <b>vermogen</b>, de energie die de chip per seconde verbruikt, blijft ook hangen. Dat is geen toeval.</p>
       <h2>Snelheid kost warmte</h2>
-      <p>Alle energie die een chip verbruikt, wordt warmte. Krijg je die niet weg, dan brandt de chip door. De meeste energie gaat naar transistoren die omschakelen tussen 0 en 1, de <b>dynamic energy</b>. Voor <b>CMOS</b>, de technologie waarin bijna alle chips gemaakt worden, geldt deze formule. Het teken ∝ betekent ‘evenredig met’.</p>
+      <p>Alle energie die een chip verbruikt, wordt warmte. Krijg je die niet weg, dan brandt de chip door.</p>
+      ${extra(`<p>De meeste energie gaat naar transistoren die omschakelen tussen 0 en 1, de <b>dynamic energy</b>. Voor <b>CMOS</b>, de technologie waarin bijna alle chips gemaakt worden, geldt deze formule. Het teken ∝ betekent ‘evenredig met’.</p>
       <p class="formule">vermogen ∝ ½ × capacitive load × spanning² × frequentie</p>
       <p>De <b>capacitive load</b> is hoeveel elektrische lading er telkens verplaatst moet worden, en die stijgt met het aantal transistoren en draden. De <b>frequentie</b> is hoe vaak er per seconde omgeschakeld wordt, en die volgt de clock rate. De spanning telt in het kwadraat mee, dus daar valt het meest te winnen.</p>
       <p>Een voorbeeld uit het boek maakt dat duidelijk. Een nieuwe processor heeft 85% van de capacitive load van een oude, en ook de spanning en de frequentie dalen tot 85%. De verhouding is dan</p>
       <p class="formule">0,85 × 0,85² × 0,85 = 0,85⁴ ≈ ${komma(.85 ** 4, 2)}</p>
-      <p>De nieuwe processor verbruikt dus ongeveer de helft, terwijl hij maar 15% trager tikt.</p>
+      <p>De nieuwe processor verbruikt dus ongeveer de helft, terwijl hij maar 15% trager tikt.</p>`)}
       <h2>De power wall</h2>
-      <p>Tussen 1982 en 2018 werd de clock rate ${komma(nu[1] / oud[1], 0)} keer hoger, en het vermogen maar ${komma(nu[2] / oud[2], 0)} keer. Dat kon omdat de spanning intussen daalde van 5 V naar 1 V. In het kwadraat scheelt dat een factor 25. Verder dalen lukt nauwelijks, want dan beginnen transistoren te lekken, zoals een kraan die niet goed sluit. Dat lekken kost <b>static energy</b>, ook als een transistor uitstaat. In servers is dat al ongeveer 40% van het verbruik.</p>
+      ${extra(`<p>Tussen 1982 en 2018 werd de clock rate ${komma(nu[1] / oud[1], 0)} keer hoger, en het vermogen maar ${komma(nu[2] / oud[2], 0)} keer. Dat kon omdat de spanning intussen daalde van 5 V naar 1 V. In het kwadraat scheelt dat een factor 25. Verder dalen lukt nauwelijks, want dan beginnen transistoren te lekken, zoals een kraan die niet goed sluit. Dat lekken kost <b>static energy</b>, ook als een transistor uitstaat. In servers is dat al ongeveer 40% van het verbruik.</p>`)}
       <p>Tikt de klok nu sneller, dan komt er meteen meer warmte bij, en met gewone koeling krijg je die niet meer weg. Die grens heet de <b>power wall</b>. Betere koeling bestaat, maar is te duur voor een PC en onmogelijk in een smartphone. Delen van de chip die even niets doen, zet men wel uit.</p>
-      <p>Verwar vermogen niet met energie. Vermogen (watt) bepaalt hoe goed je moet koelen. Energie (joule) is het totaal, en dat telt voor je batterij en je rekening. Een chip die 20 W verbruikt en 10 s werkt, gebruikt 200 J. Een chip van 30 W die na 5 s klaar is, gebruikt er maar 150.</p>
+      ${extra(`<p>Verwar vermogen niet met energie. Vermogen (watt) bepaalt hoe goed je moet koelen. Energie (joule) is het totaal, en dat telt voor je batterij en je rekening. Een chip die 20 W verbruikt en 10 s werkt, gebruikt 200 J. Een chip van 30 W die na 5 s klaar is, gebruikt er maar 150.</p>`)}
       <h2>Dan maar meer processoren</h2>
       <p>De tabel toont hoe de vooruitgang van één processor hierdoor stilviel.</p>
       ${tabel(['Periode', 'Sneller per jaar', 'Dubbel zo snel na'], [['tot 1986', 25], ['1986 tot 2003', 52], ['2003 tot 2011', 23], ['2011 tot 2015', 12], ['sinds 2015', 3.5]].map(([p, g]) => [p, `${komma(g, 1)}%`, `${komma(Math.log(2) / Math.log(1 + g / 100), 1)} jaar`]))}
       <p>Daarom zet men sinds 2006 meerdere processoren op één chip. Elke processor heet dan een <b>core</b>, en het geheel een <b>multicore microprocessor</b>. Een quadcore heeft er vier. Ook supercomputers blijven zo vooruitgaan. De snelste van 2024, El Capitan, had volgens de les ongeveer een miljoen processoren en tien miljoen grafische processoren (<b>GPU’s</b>).</p>
-      <p>Voor programmeurs is dat een grote verandering. Vroeger liep je programma op een nieuwe computer vanzelf sneller. Nu moet je het werk zelf over de cores verdelen. Vergelijk het met acht journalisten die samen één artikel schrijven. Acht keer zo snel gaat het zelden, om vier redenen.</p>
+      ${extra(`<p>Voor programmeurs is dat een grote verandering. Vroeger liep je programma op een nieuwe computer vanzelf sneller. Nu moet je het werk zelf over de cores verdelen. Vergelijk het met acht journalisten die samen één artikel schrijven. Acht keer zo snel gaat het zelden, om vier redenen.</p>
       ${tabel(['Probleem', 'Bij het artikel'], [
         ['<b>scheduling</b>', 'Iemand moet beslissen wie wat doet, en wanneer.'],
         ['<b>load balancing</b>', 'Heeft één journalist veel meer werk, dan wacht de rest.'],
         ['<b>synchronization</b>', 'Het slot kan pas geschreven worden als de andere stukken klaar zijn.'],
         ['<b>communication overhead</b>', 'Overleggen kost zelf ook tijd.']])}
       <p>Met cijfers ziet dat er zo uit. Een programma duurt 100 s op één core, en 20 s daarvan kan je niet verdelen.</p>
-      ${tabel(['Cores', 'Tijd', 'Hoeveel keer zo snel?'], [1, 2, 4, 8].map(n => [n, `20 + 80 / ${n} = ${komma(20 + 80 / n, 1)} s`, komma(100 / (20 + 80 / n), 1)]))}
+      ${tabel(['Cores', 'Tijd', 'Hoeveel keer zo snel?'], [1, 2, 4, 8].map(n => [n, `20 + 80 / ${n} = ${komma(20 + 80 / n, 1)} s`, komma(100 / (20 + 80 / n), 1)]))}`)}
       <p>Er bestaat ook parallelisme waar je als programmeur niets van merkt, <b>instruction-level parallelism</b>. De hardware werkt dan zelf aan meerdere instructies tegelijk. Een <b>pipeline</b> is daar een voorbeeld van, en die bouw je in module 5.</p>
       <p>We zeiden nu al vaak ‘sneller’. Tijd om af te spreken wat dat precies betekent.</p>`);
-    kern(root, ['<b>Power wall</b>: een snellere klok geeft meer warmte dan je kan afvoeren. Sinds ongeveer 2004 stijgt de clock rate nauwelijks nog.', 'Vermogen ∝ ½ × capacitive load × <b>spanning²</b> × frequentie.', 'Het antwoord is <b>multi-core</b>: meer processoren op één chip. Een programma moet daarvoor zijn werk verdelen.']);
+    kern(root, ['<b>Power wall</b>: een snellere klok geeft meer warmte dan je kan afvoeren. Sinds ongeveer 2004 stijgt de clock rate nauwelijks nog.', `Vermogen ∝ ½ × capacitive load × <b>spanning²</b> × frequentie. ${NIET}`, 'Het antwoord is <b>multi-core</b>: meer processoren op één chip. Een programma moet daarvoor zijn werk verdelen.']);
   },
 });
