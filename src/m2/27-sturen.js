@@ -78,8 +78,8 @@ deel(2, 'branches', 'Keuzes maken', {
       <p>Voor optellen bestaat er maar één <code>add</code>, omdat de bits van de som voor signed en unsigned dezelfde zijn. Bij vergelijken hangt het <b>antwoord</b> wel af van hoe je de bits leest. Een register vol enen is signed −1, dus kleiner dan 1. Unsigned is het juist het grootste getal dat bestaat. De processor ziet aan de bits niet wat je bedoelt, en daarom zeg jij het met de instructie: <code>blt</code> en <code>bge</code> lezen signed, <code>bltu</code> en <code>bgeu</code> unsigned.</p>`);
     const d = demo(root, 'Dezelfde bits, twee antwoorden', '<p>Maak een van de twee getallen negatief en kijk wanneer de antwoorden verschillen.</p>');
     let uit; const vergelijk = v => {
-      const U = x => BigInt.asUintN(64, BigInt(x)), rij = (naam, a, b, k) => [naam, `${Riscv.getal(a)}`, `${Riscv.getal(b)}`, a < b ? 'ja' : 'nee', `<code>${a < b ? `blt${k}` : `bge${k}`}</code>`];
-      uit.innerHTML = tabel(['Lezing', 'a0', 'a1', 'a0 &lt; a1?', 'Deze springt'], [rij('Signed', BigInt(v.a0), BigInt(v.a1), ''), rij('Unsigned', U(v.a0), U(v.a1), 'u')], { cls: 'lezingen' });
+      const U = x => BigInt.asUintN(64, BigInt(x)), rij = (naam, a, b, k) => [naam, a < b ? 'ja' : 'nee', `<code>${a < b ? `blt${k}` : `bge${k}`}</code>`, Riscv.getal(a), Riscv.getal(b)];
+      uit.innerHTML = tabel(['Lezing', 'a0 &lt; a1?', 'Deze springt', 'a0', 'a1'], [rij('Signed', BigInt(v.a0), BigInt(v.a1), ''), rij('Unsigned', U(v.a0), U(v.a1), 'u')], { cls: 'lezingen' });
     };
     const begin = beginwaarden(d, [['a0', 'a0', -10, 10, -1], ['a1', 'a1', -10, 10, 1]], v => vergelijk(v)); uit = add(d, '<div style="margin-top:12px"></div>'); vergelijk(begin);
     tekst(root, `<p>Met dat verschil kan je een index controleren. Voor je a[i] leest in een array van n elementen, wil je zeker zijn dat 0 ≤ i &lt; n. Dat lijken twee tests, maar met i in a0 en n in a1 volstaat er één.</p>

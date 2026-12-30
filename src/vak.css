@@ -101,7 +101,7 @@ textarea{display:block;width:100%;min-height:300px;padding:10px 12px;resize:vert
 /* code met links de weg van de PC */
 .volgcode{position:relative}.volgcode span{height:24px;line-height:24px;padding-left:44px}.volgcode em{display:inline-block;width:8.5ch;font-style:normal;color:var(--zacht)}.volgcode strong{color:var(--stam-d);font-weight:600}
 .spoorlijn{position:absolute;left:3px;top:10px;pointer-events:none}.spoorlijn path{fill:none;stroke:var(--veld);stroke-width:1.5}.spoorlijn circle{fill:var(--vul);stroke:var(--veld-sterk);stroke-width:1.5}.spoorlijn path.aan{stroke:var(--stam);stroke-width:2.5}.spoorlijn circle.aan{fill:var(--stam);stroke:var(--stam)}
-.volg .bericht{min-height:88px}.lezingen{table-layout:fixed;min-width:620px}.lezingen :is(th,td):is(:nth-child(2),:nth-child(3)){width:27%}
+.volg .bericht{min-height:88px}.lezingen{table-layout:fixed;min-width:620px}.lezingen :is(th,td):nth-child(n+4){width:27%}
 .volg>[data-figuur]{grid-column:1/-1}@media(max-width:760px){.volg .toestand{order:0}.volg>[data-figuur]{order:1}}
 .stroom :is(rect,.ruit){fill:var(--vul);stroke:var(--veld)}.stroom .aan :is(rect,.ruit){fill:var(--stam-l);stroke:var(--stam)}.stroom .pijl{fill:none;stroke:var(--veld);stroke-width:2}.stroom .pijl.aan{stroke:var(--stam);stroke-width:3}
 .floatlijn path:not(.aslijn){stroke:var(--stam);stroke-width:2}.floatlijn .d{stroke:var(--vast-groen)}
