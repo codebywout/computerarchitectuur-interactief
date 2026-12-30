@@ -1,105 +1,160 @@
-/* Module 5 · pipelining en hazards */
-const instr5 = t => Riscv.assembleer(t).instr;
-const psTekst = v => duizend(komma(v, 0));
+/* Module 5 · pipelining en data hazards */
+const psT = v => duizend(String(v));
 
-deel(5, 'pipelining', 'Het idee van pipelining', {
-  lead: 'Begin aan de volgende instructie <b>voor</b> de vorige klaar is.',
-  bron: 'Slides 5 · les 5.2 · boek §4.6',
+deel(5, 'pipelining', 'Instructies overlappen', {
+  lead: 'Onze processor doet er 800 ps over om één instructie af te werken. Hoe maak je hem vier keer zo snel?',
+  bron: 'Opname 05 Les 2, 2:49–21:10 · slides 5, p. 32–36 · boek §4.6',
   bouw(root) {
-    tekst(root, `<p>De processor die je nu kent, werkt maar is traag. De klokcyclus moet lang genoeg zijn voor de traagste instructie, en dat is <code>lw</code>, die alle onderdelen na elkaar gebruikt. Stel dat een geheugen en de ALU elk 200 ps nodig hebben en de register file 100 ps:</p>
-      ${tabel(['Instructie', 'Instr. mem.', 'Reg. lezen', 'ALU', 'Data mem.', 'Reg. schrijven', 'Totaal'], [['lw', 200, 100, 200, 200, 100, '<b>800 ps</b>'], ['sw', 200, 100, 200, 200, '', '700 ps'], ['R-type', 200, 100, 200, '', 100, '600 ps'], ['beq', 200, 100, 200, '', '', '500 ps']])}
-      <p>Elke cyclus duurt dus 800 ps, ook voor een <code>beq</code> die na 500 ps klaar is. Terwijl de ALU rekent, staat het instruction memory niets te doen.</p>
+    const T = [['<code>lw</code>', 200, 100, 200, 200, 100], ['<code>sw</code>', 200, 100, 200, 200, ''], ['R-type', 200, 100, 200, '', 100], ['<code>beq</code>', 200, 100, 200, '', '']].map(r => [...r, `<b>${r.slice(1).reduce((a, b) => a + +b, 0)}</b>`]), een = n => 800 * n, pijp = n => 200 * (n + 4);
+    tekst(root, `<p>Door aan de volgende instructie te beginnen voor de vorige klaar is. Dat idee ken je van thuis.</p>
       <h2>De was</h2>
-      <p>Stel dat je vier manden was hebt, en dat elke mand gewassen, gedroogd, geplooid en weggelegd moet worden, telkens een halfuur. Mand na mand kost dat 4 · 2 = 8 uur. Maar na een halfuur is de wasmachine vrij. Steek je er dan meteen de tweede mand in, terwijl de eerste droogt, en ga je zo door, dan ben je na 3,5 uur klaar. Geen enkele mand is sneller klaar dan eerst, want ze doet er nog altijd 2 uur over. Er komt wel elk halfuur een mand klaar. Dat is <b>pipelining</b>.</p>
-      <p>Het kan als een taak uit deeltaken bestaat die elk een ander toestel gebruiken en ongeveer even lang duren. Bij een instructie is dat zo. Men verdeelt haar in vijf <b>stages</b>:</p>
-      ${tabel(['Stage', 'Naam', 'Wat er gebeurt'], [['<b>IF</b>', 'instruction fetch', 'instructie ophalen'], ['<b>ID</b>', 'instruction decode', 'instructie ontleden en registers lezen'], ['<b>EX</b>', 'execute', 'rekenen, of een adres berekenen'], ['<b>MEM</b>', 'memory access', 'data memory lezen of schrijven'], ['<b>WB</b>', 'write back', 'resultaat in een register zetten']])}
-      <p>De klok moet nu nog maar zo lang duren als de traagste stage, 200 ps. In elke cyclus start er een nieuwe instructie, en de vorige schuiven een stage op.</p>`);
-    const d = demo(root, 'Hoeveel sneller?', '<p>Zonder pipeline duurt elke instructie 800 ps. Met pipeline duurt een cyclus 200 ps.</p>');
-    regelaars(d, [['n', 'Aantal instructies', 1, 100, 1, 3]], v => {
-      const a = 800 * v.n, b = 200 * (v.n + 4); let u = $('[data-u]', d); u ??= add(d, '<div data-u style="margin-top:12px"></div>');
-      u.innerHTML = `${kansbalken([['Single-cycle', a / Math.max(a, b), `${psTekst(a)} ps`], ['Pipeline', b / Math.max(a, b), `${psTekst(b)} ps`]])}<p style="margin-top:12px">De pipeline heeft 5 cycli nodig voor de eerste instructie en telkens 1 erbij: ${v.n + 4} cycli. Dat is <b>${komma(a / b, 2)}</b> keer sneller.</p>`;
-    }, 0);
-    tekst(root, `<p>Bij drie instructies is de winst klein, bij honderd nadert ze 4. Dat het geen 5 wordt, komt doordat de stages niet even lang zijn. Registers lezen duurt maar 100 ps, maar krijgt toch een hele cyclus. Eén instructie alleen wordt daardoor zelfs trager, namelijk 5 · 200 = 1000 ps. Pipelining verhoogt dus de <b>throughput</b>, het aantal instructies per seconde, en niet de snelheid van één instructie. Bij even lange stages en heel veel instructies is de winst hoogstens het aantal stages.</p>
-      <p>RISC-V is ontworpen om dit gemakkelijk te maken. Alle instructies zijn even lang, dus ophalen lukt altijd in één stage. Er zijn weinig formaten en de registernummers staan altijd op dezelfde plaats, dus kan ID al registers lezen terwijl de instructie nog ontleed wordt. Enkel loads en stores gebruiken het data memory, dus kan EX het adres berekenen en MEM daarna het geheugen aanspreken. En elke instructie schrijft hoogstens één resultaat, in de laatste stage. Bij x86, met instructies van 1 tot 15 bytes, is dit veel lastiger. Die processors vertalen de instructies eerst naar eenvoudigere, en passen daarop pipelining toe. Om dat in hardware te doen, moet je bijhouden welke gegevens bij welke instructie horen.</p>`);
-    check(root, 'De stages duren 200, 100, 200, 200 en 100 ps. Je versnelt ID naar 50 ps. Wat verandert er aan de klok?', [['De cyclus wordt 50 ps korter', 'De klok volgt de traagste stage, niet de som.'], ['Niets', ''], ['De cyclus wordt 150 ps', 'Er zijn nog drie stages van 200 ps.']], 1, 'De traagste stage bepaalt de cyclus, en die is nog altijd 200 ps.');
+      <p>Je hebt vier manden was. Elke mand moet gewassen, gedroogd, geplooid en weggelegd worden, en elke stap duurt een halfuur. Werk je mand na mand af, dan duurt dat 4 × 2 = 8 uur.</p>
+      <p>Maar na een halfuur is de wasmachine weer vrij. Je kan de tweede mand er al in steken terwijl de eerste droogt. Het blauwe vakje is telkens de wasmachine.</p>
+      ${wasfiguur()}
+      <p>Zo ben je na 3,5 uur klaar. Geen enkele mand is sneller klaar, want elke mand duurt nog altijd 2 uur. Er komt wel elk halfuur een mand uit. Deze manier van werken heet <b>pipelining</b>.</p>
+      <p>Het lukt onder twee voorwaarden. De stappen gebruiken elk een ander toestel, en ze duren ongeveer even lang.</p>
+      <h2>Een instructie in vijf stappen</h2>
+      <p>Ook een instructie bestaat uit stappen die elk een ander onderdeel gebruiken. Zo’n stap heet een <b>stage</b>. Er zijn er vijf.</p>
+      ${tabel(['Stage', 'Voluit', 'Wat gebeurt er?'], [['<b>IF</b>', 'instruction fetch', 'instructie ophalen'], ['<b>ID</b>', 'instruction decode', 'velden aflezen en registers lezen'], ['<b>EX</b>', 'execute', 'rekenen met de ALU'], ['<b>MEM</b>', 'memory access', 'data memory lezen of schrijven'], ['<b>WB</b>', 'write back', 'resultaat in een register zetten']])}
+      <p>Stel dat een geheugen en de ALU elk 200 ps nodig hebben, en de register file 100 ps. Een picoseconde (ps) is een miljoenste van een miljoenste seconde.</p>
+      ${tabel(['', 'IF', 'ID', 'EX', 'MEM', 'WB', 'samen'], T, { cls: 'waarheid smal' })}
+      <p>De single-cycle processor moet wachten op de traagste, dus tikt zijn klok om de 800 ps. Met een pipeline tikt de klok om de 200 ps, en doet elke instructie per tik één stage. Hier zijn drie loads na elkaar, op beide manieren.</p>
+      ${tijdfiguur()}
+      <h2>Hoeveel wint dat?</h2>
+      <p>In de pipeline is de eerste instructie na 5 cycli klaar. Daarna komt er elke cyclus een bij. Voor n instructies zijn dat n + 4 cycli.</p>
+      <p class="formule">tijd = (n + 4) × 200&nbsp;ps</p>
+      ${tabel(['Instructies', 'Single-cycle', 'Pipeline', 'Sneller'], [3, 100, 1000000].map(n => [n < 1e6 ? n : '1 miljoen', `${n < 1e6 ? psT(een(n)) + ' ps' : `${een(n) / 1e6} µs`}`, `${n < 1e6 ? psT(pijp(n)) + ' ps' : `${pijp(n) / 1e6 | 0} µs`}`, `${komma(een(n) / pijp(n), 1)} keer`]))}
+      <p>Met veel instructies wordt het 4 keer. Je zou 5 verwachten, want er zijn vijf stages. Maar ID en WB hebben maar 100 ps nodig en krijgen toch een cyclus van 200 ps. Enkel met stages die precies even lang duren, is de winst gelijk aan hun aantal.</p>
+      <p>Eén losse <code>lw</code> wordt zelfs trager: 5 × 200 = 1000 ps in plaats van 800. Pipelining verbetert dus niet de tijd per instructie, maar de <b>throughput</b>. Dat is het aantal instructies dat per seconde klaarkomt, een begrip uit module 1.</p>
+      <h2>RISC-V is hiervoor ontworpen</h2>
+      <p>Alle instructies zijn even lang, dus ophalen lukt altijd in één stage. De registernummers staan altijd op dezelfde plaats, dus kan ID meteen lezen. Enkel loads en stores gebruiken het data memory, dus volstaat één stage daarvoor.</p>
+      <p>Bij x86 is dat anders. Een instructie telt daar 1 tot 15 bytes, en een optelling mag haar getallen uit het geheugen halen. Die processors vertalen elke instructie eerst naar eenvoudigere, en sturen die door een pipeline.</p>`);
+    kern(root, ['<b>Pipelining</b>: begin aan de volgende instructie zodra de eerste stage vrij is.', 'De vijf stages zijn <b>IF</b>, <b>ID</b>, <b>EX</b>, <b>MEM</b> en <b>WB</b>.', 'De traagste stage bepaalt de klokcyclus.', 'n instructies kosten n + 4 cycli, als er niemand moet wachten.', 'De <b>throughput</b> stijgt. Eén instructie wordt niet sneller, eerder trager.']);
   },
 });
 
-deel(5, 'registers', 'Pipeline registers', {
-  lead: 'Tussen twee stages staat een <b>pipeline register</b>. Het bewaart alles wat een instructie later nog nodig heeft.',
-  bron: 'Slides 5 · les 5.2 · boek §4.7',
+deel(5, 'registers', 'Registers tussen de stages', {
+  lead: 'Er zitten vijf instructies tegelijk in de processor. Hoe blijven ze uit elkaar?',
+  bron: 'Opname 05 Les 2, 51:07–1:11:04 en 1:17:18–1:20:50 · slides 5, p. 45–57 en 62–64 · boek §4.7',
   bouw(root) {
-    tekst(root, `<p>In de single-cycle processor komt de instructie uit het instruction memory en blijft ze daar de hele cyclus op de draden staan. In een pipeline kan dat niet. Zodra een instructie van IF naar ID gaat, haalt IF al de volgende op, en staan er andere bits op die draden. Alles wat een instructie later nog nodig heeft, moet daarom aan het einde van elke cyclus bewaard worden, in registers tussen de stages:</p>
-      ${keten([['IF'], ['IF/ID', '', 'prog'], ['ID'], ['ID/EX', '', 'prog'], ['EX'], ['EX/MEM', '', 'prog'], ['MEM'], ['MEM/WB', '', 'prog'], ['WB']])}
-      <p>Volg een <code>lw</code>. In IF gaat de instructie naar IF/ID. In ID worden rs1 gelezen en de immediate gemaakt, en die gaan naar ID/EX. In EX telt de ALU ze op, en het adres gaat naar EX/MEM. In MEM komt de waarde uit het geheugen in MEM/WB, en in WB gaat ze naar rd. Een <code>sw</code> loopt dezelfde weg, maar moet de te bewaren waarde meenemen tot MEM, en in WB doet ze niets. Ze kan die stage niet overslaan, want de instructie achter haar zit er al vlak op. De PC is zelf ook zo’n register, het eerste van de rij.</p>
-      <h2>Ook rd reist mee</h2>
-      <p>Het datapath simpelweg in vijf snijden geeft een fout die je gemakkelijk maakt. In WB schrijft de <code>lw</code> haar waarde, maar welk registernummer staat er dan aan de schrijfingang? Kies hieronder.</p>`);
-    const d = demo(root, 'Welk register krijgt de waarde?'), k = add(d, '<div style="margin-bottom:12px"></div>'), v = add(d, '<div></div>');
-    keuze(k, 'Waar komt rd vandaan?', [['fout', 'Uit IF/ID (fout)'], ['goed', 'Meegereisd tot MEM/WB']], 'fout', s => {
-      const goed = s === 'goed';
-      v.innerHTML = `${tabel(['Stage', 'IF', 'ID', 'EX', 'MEM', 'WB'], [['Instructie', '<code>add x14, …</code>', '<code>lw x13, …</code>', '<code>add x12, …</code>', '<code>sub x11, …</code>', '<code>lw x10, …</code>']])}<p style="margin-top:12px;min-height:3.2em">${goed ? 'Het nummer 10 is door ID/EX, EX/MEM en MEM/WB meegegaan. De waarde komt in <b>x10</b>, zoals het hoort.' : 'IF/ID bevat nu de instructie in ID. De waarde van de eerste <code>lw</code> komt in <b>x13</b> terecht: het register van een instructie die drie plaatsen later komt.'}</p>`;
-    });
-    tekst(root, `<p>De algemene regel is dus: wat je in een stage berekent en later nodig hebt, geef je door via elk pipeline register daartussen.</p>
-      <h2>De control reist mee</h2>
-      <p>Hetzelfde geldt voor de control. Ze kan haar signalen pas berekenen in ID, als de instructie bekend is, maar de meeste worden later gebruikt. Daarom gaan ze mee met de instructie en tapt elke stage de hare af:</p>
-      ${tabel(['Stage', 'Signalen die daar gebruikt worden'], [['IF en ID', 'geen: die stages doen voor elke instructie hetzelfde'], ['EX', 'ALUOp, ALUSrc'], ['MEM', 'Branch, MemRead, MemWrite'], ['WB', 'memToReg, RegWrite']])}
-      <p>Daarmee is de eenvoudige pipeline af. Ze is niet in SystemVerilog uitgewerkt in deze cursus, maar je moet ze zo goed begrijpen dat je dat zou kunnen.</p>
-      <h2>Twee soorten diagrammen</h2>
-      <p>Om te zien wat er gebeurt, gebruikt men twee tekeningen. Een <b>multiple-clock-cycle</b> diagram heeft een rij per instructie en een kolom per cyclus: je leest een rij van links naar rechts om één instructie te volgen. Een <b>single-clock-cycle</b> diagram toont één kolom daarvan in detail: welke instructie zit op dit moment in welke stage.</p>`);
-    const pl = Pijp.plan(instr5('lw x10, 40(x1)\nsub x11, x2, x3\nadd x12, x3, x4\nlw x13, 48(x1)\nadd x14, x5, x6'), true), n = Pijp.cycli(pl);
-    const el = demo(root, 'Vijf instructies'), balk = add(el, '<div></div>'), w = add(el, '<div class="toestand" style="margin-top:12px"><div data-p></div><div data-e></div></div>');
-    const stop = speler(balk, n, i => {
-      $('[data-p]', w).innerHTML = Pijp.tabelVan(pl, { tot: i + 1, markeer: false });
-      $('[data-e]', w).innerHTML = `<p class="codetitel">Cyclus ${i + 1}: wat zit in welke stage?</p>${tabel(Pijp.FASEN, [Pijp.FASEN.map(f => { const o = pl.find(q => q[f] === i + 1); return o ? `<code>${o.i.naam} x${o.i.rd}</code>` : '–'; })], { cls: 'smal vast5' })}`;
-    }, 1800);
-    tekst(root, '<p>In cyclus 5 is de pipeline vol: alle vijf de stages zijn bezig. Vanaf dan komt er elke cyclus een instructie klaar. Dat de register file in dezelfde cyclus gelezen (in ID) en geschreven (in WB) wordt, is geen probleem, want ze heeft daarvoor aparte poorten.</p>');
-    check(root, 'Hoeveel cycli kosten 20 instructies in 5 stages, als geen enkele moet wachten?', [['20', 'De eerste heeft al 5 cycli nodig.'], ['24', ''], ['100', 'Dat is zonder overlap.']], 1, '5 + 19 = 24.');
-    return stop;
+    tekst(root, `<p>Met extra registers. In de single-cycle processor staat een instructie de hele cyclus op de draden. In een pipeline gaat dat niet. Terwijl ID de ene instructie leest, haalt IF al de volgende op, en die zou over dezelfde draden komen.</p>
+      <p>Daarom staat er tussen elke twee stages een <b>pipeline register</b>. Op de flank neemt het over wat de stage ervoor berekend heeft. De stage erna werkt daar een cyclus lang mee verder. Een pipeline register krijgt de naam van zijn twee buren.</p>
+      ${stagesfiguur()}
+      <h2>Een load volgen</h2>
+      <p>Neem <code>lw x10, 40(x1)</code>, en stel dat x1 gelijk is aan 100. Op adres 140 staat 7. Na elke cyclus staat er in het volgende register alles wat de instructie nog nodig heeft.</p>
+      ${tabel(['Cyclus', 'Wat gebeurt er?', 'Bewaard in'], [['1, IF', 'instructie ophalen', 'IF/ID: de 32 bits'], ['2, ID', 'x1 lezen, 40 eruit halen', 'ID/EX: 100, 40 en rd = 10'], ['3, EX', '100 + 40 = 140', 'EX/MEM: 140 en rd = 10'], ['4, MEM', 'adres 140 lezen', 'MEM/WB: 7 en rd = 10'], ['5, WB', 'x10 wordt 7', '']])}
+      <p>Een <code>sw</code> loopt dezelfde weg. Hij neemt de waarde die bewaard moet worden mee tot in MEM. In WB doet hij niets. Overslaan kan niet, want de volgende instructie zit er vlak achter.</p>
+      <h2>Waarom reist rd mee?</h2>
+      <p>In de tabel staat rd = 10 in drie registers na elkaar. Dat lijkt overbodig, want rd staat toch in de instructie? Kijk naar cyclus 5, met vier andere instructies achter onze load.</p>
+      ${momentfiguur(VIJF, 5)}
+      <p>De load schrijft nu in WB. Maar IF/ID bevat de instructie die nu in ID zit, en dat is <code>lw x13</code>. Haal je rd daar, dan komt de 7 in x13 terecht, het register van een instructie die drie plaatsen later komt. Daarom neemt elke instructie haar eigen rd mee tot het einde.</p>
+      <p>De regel is altijd dezelfde. Wat je in een stage berekent en later nodig hebt, geef je door via elk register daartussen.</p>
+      <h2>Ook de stuursignalen reizen mee</h2>
+      <p>De control kan pas werken als de instructie bekend is, dus staat ze in ID. De meeste signalen zijn pas later nodig. Ze gaan daarom mee door de pipeline registers, en elke stage gebruikt de zijne.</p>
+      ${tabel(['Stage', 'Gebruikt'], [['EX', '<code>ALUOp</code>, <code>ALUSrc</code>'], ['MEM', '<code>Branch</code>, <code>MemWrite</code>, <code>MemRead</code>'], ['WB', '<code>memToReg</code>, <code>RegWrite</code>']])}
+      <p><code>MemRead</code> zegt of een instructie een load is. In de single-cycle processor hadden we dat signaal niet nodig, hier straks wel.</p>
+      <p>Deze pipeline werken we niet uit in SystemVerilog. Je moet ze wel zo goed begrijpen dat je weet wat ervoor nodig is.</p>`);
+    kern(root, ['Tussen twee stages staat een <b>pipeline register</b>: IF/ID, ID/EX, EX/MEM en MEM/WB.', 'Het bewaart alles wat een instructie later nog nodig heeft, ook <b>rd</b> en de <b>stuursignalen</b>.', 'Elke instructie doorloopt alle vijf de stages, ook als ze in een stage niets doet.']);
   },
 });
 
-deel(5, 'hazards', 'Data hazards en forwarding', {
-  lead: 'Soms heeft een instructie een waarde nodig die nog <b>onderweg</b> is in de pipeline.',
-  bron: 'Slides 5 · les 5.2 · boek §4.6 en §4.8',
+deel(5, 'diagrammen', 'Een pipeline tekenen', {
+  lead: 'Hoe hou je overzicht over vijf instructies tegelijk?',
+  bron: 'Opname 05 Les 2, 1:11:04–1:17:18 · slides 5, p. 58–61 · boek §4.7',
   bouw(root) {
-    tekst(root, `<p>Tot nu deden we alsof instructies niets van elkaar nodig hebben. In een echt programma is dat zelden zo. Een situatie waarin de volgende instructie niet in de volgende cyclus verder kan, heet een <b>hazard</b>, en er zijn drie soorten. Bij een <b>structural hazard</b> hebben twee instructies tegelijk hetzelfde onderdeel nodig, bijvoorbeeld één geheugen voor instructies en data, dat door IF en MEM samen gevraagd wordt. RISC-V is zo ontworpen dat je dat gemakkelijk vermijdt. Bij een <b>data hazard</b> is een resultaat nog niet klaar, en bij een <b>control hazard</b> weet je nog niet welke instructie volgt. De laatste twee moet je wel oplossen.</p>
-      <p>Neem <code>sub x2, x1, x3</code> gevolgd door <code>and x12, x2, x5</code>. Stel dat x2 eerst 10 is en na de <code>sub</code> −20 moet zijn. De <code>sub</code> schrijft x2 pas in WB, in cyclus 5. De <code>and</code> leest x2 al in ID, in cyclus 3, en krijgt dus 10. Dat is gewoon fout.</p>
-      <p>Twee instructies verder is er niets aan de hand. Stel dat een instructie in ID leest in dezelfde cyclus waarin de <code>sub</code> in WB zit. Dan krijgt ze toch de nieuwe waarde, omdat de register file in de eerste helft van een cyclus schrijft en in de tweede helft leest.</p>
-      <p>De compiler zou dit kunnen oplossen door instructies te verplaatsen of <code>nop</code>-instructies (no operation) tussen te voegen die niets doen. Dat kost tijd, en zulke afhankelijkheden komen veel te vaak voor. Daarom lost de hardware het op.</p>`);
-    const I = instr5('sub x2, x1, x3\nand x12, x2, x5\nor x13, x6, x2\nadd x14, x2, x2\nsw x15, 100(x2)');
-    const d = demo(root, 'Met en zonder forwarding', '<p>Een rood vakje is een stall, een cyclus wachten. Een blauwe rand rond EX betekent: deze waarde komt via forwarding.</p>'), k = add(d, '<div style="margin-bottom:12px"></div>'), v = add(d, '<div></div>');
-    keuze(k, 'Forwarding', [['nee', 'Zonder forwarding'], ['ja', 'Met forwarding']], 'nee', x => { const p = Pijp.plan(I, x === 'ja'); v.innerHTML = `${Pijp.tabelVan(p, { minst: 11 })}<p style="margin-top:12px"><b>${Pijp.cycli(p)} cycli.</b></p><ul>${Pijp.uitlegVan(p).map(t => `<li>${t}</li>`).join('')}</ul>`; });
-    tekst(root, `<h2>Forwarding</h2>
-      <p>Kijk wanneer de −20 echt bestaat. De ALU berekent ze in EX, in cyclus 3. Ze staat dan in EX/MEM, alleen nog niet in x2. En de <code>and</code> heeft ze pas nodig als haar eigen EX begint, in cyclus 4. We kunnen de waarde dus rechtstreeks uit het pipeline register halen. Dat heet <b>forwarding</b> of <b>bypassing</b>: extra draden en muxen voor de ingangen van de ALU.</p>
-      <p>Voor elke ingang van de ALU kiest een mux waar de waarde vandaan komt. De <b>forwarding unit</b> stelt die mux in:</p>
-      ${tabel(['ForwardA', 'De eerste operand komt uit', 'Wanneer?'], [['<code>00</code>', 'ID/EX, dus uit de register file', 'normaal'], ['<code>10</code>', 'EX/MEM', 'de vorige instructie berekende ze'], ['<code>01</code>', 'MEM/WB', 'de instructie daarvoor berekende ze']])}
-      <p>Waarden van de vorige instructie zijn nodig als die instructie een register schrijft, dat register niet x0 is, en het hetzelfde is als wat ik lees:</p>
-      ${code("if (EX_MEM.RegWrite && EX_MEM.rd != 0\n    && EX_MEM.rd == ID_EX.rs1)\n  ForwardA = 2'b10;\nelse if (MEM_WB.RegWrite && MEM_WB.rd != 0\n    && MEM_WB.rd == ID_EX.rs1)\n  ForwardA = 2'b01;\nelse\n  ForwardA = 2'b00;")}
-      <p>Elk deel van de voorwaarde is nodig. Een <code>sw</code> of <code>beq</code> schrijft niets. Een resultaat voor x0 mag je nooit doorgeven, want x0 blijft 0. En de volgorde van de twee gevallen telt: schrijven beide vorige instructies hetzelfde register, dan is de jongste de juiste. Voor de tweede operand schrijf je hetzelfde met rs2 en <code>ForwardB</code>. Om dit te kunnen vergelijken, moeten ook de nummers rs1 en rs2 meereizen tot in ID/EX. Eén geval lost forwarding niet op.</p>`);
-    quiz(root, 'Even controleren', [
-      { v: 'add x1, x1, x2 · add x1, x1, x3 · add x1, x1, x4. Waar haalt de derde add zijn x1?', juist: 0, uitleg: 'Beide vorige instructies schrijven x1. De recentste zit in EX/MEM.', opties: [['EX/MEM'], ['MEM/WB', 'Dat is het oudere resultaat.'], ['Register file', 'Daar staat nog een oudere waarde.']] },
-      { v: 'Hoeveel instructies moeten er zonder forwarding tussen de schrijver en de lezer staan opdat er geen stall is?', juist: 1, uitleg: 'Dan valt ID van de lezer samen met WB van de schrijver.', opties: [['1'], ['2'], ['3']] },
-    ]);
+    tekst(root, `<p>Met een diagram. Een rij is een instructie, een kolom is een klokcyclus. Bovenaan staat de oudste instructie. We nemen er vijf die niets van elkaar nodig hebben.</p>
+      ${pijpfiguur(VIJF, true, 'Vijf instructies in een pipeline, elk één cyclus later dan de vorige.', { pijlen: false })}
+      <p>Dit heet een <b>multiple-clock-cycle</b> diagram, want je ziet meerdere cycli. Je kan het op twee manieren lezen.</p>
+      <p>Lees een rij van links naar rechts, en je volgt één instructie. De <code>sub</code> wordt opgehaald in cyclus 2 en schrijft x11 in cyclus 6. Lees een kolom van boven naar onder, en je ziet wat er op één moment gebeurt. In cyclus 5 zijn alle vijf de stages bezig. Boven staat WB, onderaan IF.</p>
+      <h2>Eén cyclus van dichtbij</h2>
+      <p>Een <b>single-clock-cycle</b> diagram toont één zo’n kolom, maar met meer detail. Dit is cyclus 5.</p>
+      ${momentfiguur(VIJF, 5)}
+      <p>Let op de richting. Van links naar rechts staan de instructies van jong naar oud. De oudste, <code>lw x10</code>, is het verst en zit dus rechts. Dit soort figuur gebruik je om te zien wat er op de draden staat.</p>
+      <h2>Tellen</h2>
+      <p>Vijf instructies kosten hier ${pijpcycli(VIJF, true)} cycli. Met de formule van daarnet: 5 + 4 = 9. Twintig instructies kosten er 24.</p>
+      <p>In cyclus 5 schrijft de <code>lw x10</code> een register terwijl de <code>lw x13</code> er een leest. Dat is geen conflict. De register file heeft aparte ingangen om te schrijven. Ze schrijft in het begin van de cyclus, en wie in diezelfde cyclus leest, krijgt al de nieuwe waarde.</p>
+      <p>Het diagram klopt enkel als geen enkele instructie op een andere moet wachten. In een echt programma is dat zelden zo.</p>`);
+    kern(root, ['In een <b>multiple-clock-cycle</b> diagram is een rij een instructie en een kolom een cyclus.', 'Een <b>single-clock-cycle</b> diagram toont één kolom in detail.', 'Een register dat in WB geschreven wordt, kan in dezelfde cyclus al in ID gelezen worden.']);
   },
 });
 
-deel(5, 'loaduse', 'Load-use hazards en stalls', {
-  lead: 'Forwarding lost veel op, maar niet bij een instructie vlak <b>na een load</b>.',
-  bron: 'Slides 5 · les 5.2 · boek §4.6 en §4.8',
+deel(5, 'hazards', 'Als instructies van elkaar afhangen', {
+  lead: 'Wat als een instructie een waarde nodig heeft die nog niet klaar is?',
+  bron: 'Opname 05 Les 2, 21:39–31:53, 43:10–45:15 en 1:20:50–1:27:32 · slides 5, p. 37 en 66–67 · boek §4.6 en §4.8',
   bouw(root) {
-    const I = instr5('lw x2, 20(x1)\nand x4, x2, x5\nor x8, x2, x6\nadd x9, x4, x2'), p = Pijp.plan(I, true);
-    tekst(root, `<p>Een <code>lw</code> berekent in EX enkel het adres. De waarde zelf komt pas op het einde van MEM uit het geheugen, in cyclus 4. Een <code>and</code> vlak erachter wil ze aan het begin van cyclus 4 gebruiken. Daar helpt geen enkele draad, want een waarde kan niet terug in de tijd. De <code>and</code> moet één cyclus wachten. Daarna staat de waarde in MEM/WB en kan ze gewoon geforward worden.</p>`);
-    add(root, `<section class="vak">${Pijp.tabelVan(p)}<ul style="margin-top:10px">${Pijp.uitlegVan(p).map(t => `<li>${t}</li>`).join('')}</ul></section>`);
-    tekst(root, `<h2>Hoe stopt de hardware de pipeline?</h2>
-      <p>De <b>hazard detection unit</b> kijkt in ID of de instructie in EX een load is die een register schrijft dat de instructie in ID leest:</p>
-      ${code('stall = ID_EX.MemRead\n  && (ID_EX.rd == IF_ID.rs1 || ID_EX.rd == IF_ID.rs2);')}
-      <p>Is dat zo, dan doet ze twee dingen. Ten eerste houdt ze de jonge instructies tegen. De PC en IF/ID worden niet geschreven, zodat IF en ID de volgende cyclus hetzelfde nog eens doen. Ten tweede vult ze het gat dat daardoor ontstaat. In ID/EX zet ze alle stuursignalen op 0. Een instructie die niets schrijft en niet springt, heeft geen effect, en is dus een <code>nop</code>. Zo’n lege plaats heet een <b>bubble</b>, en de hele ingreep een <b>stall</b>. De oudere instructies, waaronder de load, lopen gewoon door.</p>
+    const nop = 'sub x2, x1, x3\nnop\nnop\nand x12, x2, x5';
+    tekst(root, `<p>Dan krijgt ze de oude, en rekent ze gewoon fout verder. Neem deze twee instructies, en stel dat x2 vooraf 10 is en na de <code>sub</code> −20 moet zijn.</p>
+      ${code('sub x2, x1, x3\nand x12, x2, x5')}
+      <p>De <code>sub</code> schrijft x2 in WB, in cyclus 5. De <code>and</code> leest x2 in ID, in cyclus 3. Ze krijgt dus nog 10. Op de single-cycle processor klopte dit programma, en op deze pipeline niet meer. Dat mag nooit.</p>
+      <h2>Drie soorten problemen</h2>
+      <p>Kan de volgende instructie niet zomaar in de volgende cyclus verder, dan spreekt men van een <b>hazard</b>. Er zijn er drie.</p>
+      <p>Bij een <b>structural hazard</b> hebben twee instructies in dezelfde cyclus hetzelfde onderdeel nodig. Met één geheugen voor instructies en data zou dat gebeuren: IF haalt een instructie op terwijl MEM data leest. Daarom hebben wij er twee.</p>
+      <p>Bij een <b>data hazard</b> is een waarde nog niet klaar, zoals hierboven. Bij een <b>control hazard</b> weet de processor nog niet welke instructie volgt, na een branch. Daarover gaat het verderop.</p>
+      <h2>Hoe ver reikt een data hazard?</h2>
+      <p>We zetten er nog drie instructies bij die allemaal x2 lezen. In elke rij telt enkel de cyclus van ID.</p>
+      ${pijpfiguur(KETEN, true, 'Vijf instructies zonder maatregelen. De eerste schrijft x2 in cyclus 5, de andere lezen x2 in cyclus 3, 4, 5 en 6.', { pijlen: false })}
+      ${tabel(['Instructie', 'Leest x2 in cyclus', 'Krijgt'], [['<code>and</code>', 3, '10, fout'], ['<code>or</code>', 4, '10, fout'], ['<code>add</code>', 5, '−20, juist'], ['<code>sw</code>', 6, '−20, juist']])}
+      <p>De <code>add</code> is net op tijd. In cyclus 5 schrijft de register file in het begin en leest ze daarna. Enkel de twee instructies vlak na de <code>sub</code> hebben dus een probleem.</p>
+      <h2>Afstand houden</h2>
+      <p>De compiler kan dat oplossen door er twee instructies tussen te zetten. Vindt hij geen nuttige, dan neemt hij <code>nop</code>, voor no operation. Die instructie doet niets.</p>
+      ${pijpfiguur(nop, false, 'Met twee nops ertussen leest de and x2 pas in cyclus 5.', { pijlen: false })}
+      <p>Dat is correct, maar traag. Er gaan ${pijpcycli(nop, false) - 6} cycli verloren, en zulke afhankelijkheden komen voortdurend voor. Een programma zou ook enkel nog juist werken op de pipeline waarvoor het vertaald is. Daarom lossen processors dit vandaag zelf op.</p>`);
+    kern(root, ['Een <b>hazard</b> is een situatie waarin de volgende instructie niet gewoon verder kan.', '<b>Structural</b>: hetzelfde onderdeel nodig. <b>Data</b>: een waarde nog niet klaar. <b>Control</b>: de volgende instructie nog niet bekend.', 'Zonder maatregelen lezen de twee instructies na een schrijver nog de oude waarde.', 'Een <code>nop</code> doet niets en houdt enkel een plaats bezet.']);
+  },
+});
+
+deel(5, 'forwarding', 'Forwarding', {
+  lead: 'Kan je een waarde al gebruiken voor ze in het register staat?',
+  bron: 'Opname 05 Les 2, 32:19–35:30 en 1:27:32–1:45:15 · slides 5, p. 38 en 68–71 · boek §4.6 en §4.8',
+  bouw(root) {
+    tekst(root, `<p>Ja, want ze bestaat al veel vroeger. In het vorige deel schreef de <code>sub</code> zijn −20 pas in cyclus 5. Maar de ALU berekende die waarde al in cyclus 3. Vanaf dan staat ze in het register EX/MEM. En de <code>and</code> heeft ze pas nodig als zijn eigen EX begint, in cyclus 4.</p>
+      <p>We kunnen de waarde daar dus rechtstreeks weghalen. Dat heet <b>forwarding</b>, of ook <b>bypassing</b>. In het diagram is elke pijl zo’n doorgegeven waarde.</p>
+      ${pijpfiguur(KETEN, true, 'De and krijgt x2 van de sub uit EX/MEM, de or krijgt x2 uit MEM/WB.')}
+      <p>De <code>and</code> neemt x2 uit EX/MEM. Een cyclus later is de <code>sub</code> een stage opgeschoven, en neemt de <code>or</code> de waarde uit MEM/WB. De <code>add</code> en de <code>sw</code> lezen gewoon de register file. Niemand hoeft te wachten.</p>
+      <h2>Een mux voor de ALU</h2>
+      <p>In hardware zijn dat extra draden, en een mux voor elke ingang van de ALU. Hier is die voor de eerste ingang, in cyclus 4. De <code>and</code> zit in EX en de <code>sub</code> in MEM.</p>
+      ${forwardfiguur('10')}
+      <p>Normaal kiest de mux ingang 00, de waarde die in ID gelezen werd. Dat is nu de foute 10. Met 10 op het stuursignaal kiest hij de waarde van één instructie ouder. Met 01 kiest hij die van twee instructies ouder.</p>
+      <h2>Wanneer kiest de mux wat?</h2>
+      <p>Een klein circuit, de <b>forwarding unit</b>, beslist dat. Zet jezelf in de plaats van de instructie in EX. Wanneer moet je de waarde van de instructie vlak voor jou nemen? Als drie dingen waar zijn:</p>
+      <ul><li>ze schrijft een register,</li><li>dat register is niet x0,</li><li>het is het register dat jij leest.</li></ul>
+      <p>In de code staat <code>EX_MEM.rd</code> voor de rd die in het register EX/MEM zit. De andere namen lees je op dezelfde manier.</p>
+      ${code("if (EX_MEM.RegWrite && EX_MEM.rd != 0\n    && EX_MEM.rd == ID_EX.rs1)\n  ForwardA = 2'b10;\nelse if (MEM_WB.RegWrite && MEM_WB.rd != 0\n         && MEM_WB.rd == ID_EX.rs1)\n  ForwardA = 2'b01;\nelse\n  ForwardA = 2'b00;")}
+      <p>Elke voorwaarde heeft haar reden. Een <code>sw</code> of <code>beq</code> heeft geen rd, en op die plaats staan bits van de immediate. Zonder <code>RegWrite</code> zou je daarop reageren. En x0 moet 0 blijven, ook als een instructie er iets naartoe schrijft.</p>
+      <p>Voor de tweede ingang geldt hetzelfde met rs2, en die mux heet <code>ForwardB</code>. Daarom reizen ook de nummers rs1 en rs2 mee tot in ID/EX.</p>
+      <h2>Twee kandidaten</h2>
+      <p>Wat als de twee vorige instructies allebei het register schrijven dat jij leest?</p>
+      ${code('add x1, x1, x2\nadd x1, x1, x3\nadd x1, x1, x4')}
+      <p>De derde <code>add</code> vindt x1 in EX/MEM én in MEM/WB. Hij heeft de laatste waarde nodig, die van de tweede <code>add</code>. Daarom kijkt de code eerst naar EX/MEM, en pas in de <code>else</code> naar MEM/WB.</p>
+      <p>Forwarding lost zo bijna elke data hazard op zonder tijd te verliezen. Eén geval blijft over.</p>`);
+    kern(root, ['<b>Forwarding</b> haalt een waarde rechtstreeks uit EX/MEM of MEM/WB, voor ze in de register file staat.', 'De <b>forwarding unit</b> vergelijkt rd van de oudere instructies met rs1 en rs2 van die in EX.', 'Voorwaarden: <code>RegWrite</code> is 1, rd is niet x0, en rd is het register dat je leest.', 'Schrijven beide vorige instructies hetzelfde register, dan telt de jongste.']);
+  },
+});
+
+deel(5, 'loaduse', 'Wachten op een load', {
+  lead: 'Wanneer helpt forwarding niet?',
+  bron: 'Opname 05 Les 2, 35:30–43:10 en 1:45:15–1:55:49 · slides 5, p. 39–40 en 72–74 · boek §4.6 en §4.8',
+  bouw(root) {
+    const I = 'lw x2, 20(x1)\nand x4, x2, x5\nor x8, x2, x6\nadd x9, x4, x2', A = 'lw  x1, 0(x31)\nlw  x2, 4(x31)\nadd x3, x1, x2\nsw  x3, 12(x31)\nlw  x4, 8(x31)\nadd x5, x1, x4\nsw  x5, 16(x31)', B = 'lw  x1, 0(x31)\nlw  x2, 4(x31)\nlw  x4, 8(x31)\nadd x3, x1, x2\nsw  x3, 12(x31)\nadd x5, x1, x4\nsw  x5, 16(x31)';
+    tekst(root, `<p>Als de waarde nog nergens bestaat. Dat gebeurt vlak na een load. Bij een <code>lw</code> berekent de ALU enkel het adres. De waarde zelf komt pas op het einde van MEM uit het geheugen, in cyclus 4.</p>
+      <p>Een <code>and</code> vlak erachter wil in het begin van cyclus 4 al rekenen. Dat is te vroeg, en geen enkele draad brengt een waarde terug in de tijd. Dit heet een <b>load-use hazard</b>. Er zit niets anders op dan één cyclus te wachten.</p>
+      ${pijpfiguur(I, true, 'De and wacht één cyclus in ID, en de or daarachter in IF.')}
+      <p>In cyclus 3 blijft de <code>and</code> in ID, en doet ze die stage in cyclus 4 gewoon opnieuw. De gele vakjes zijn dat verloren werk. De <code>or</code> kan er niet voorbij, en wacht mee in IF. In cyclus 5 staat de waarde in MEM/WB, en brengt forwarding ze naar de ALU.</p>
+      <p>Zo’n verloren cyclus heet een <b>stall</b>. In EX valt er in cyclus 4 een gat, want daar komt niemand aan. Dat gat noemt men een <b>bubble</b>.</p>
+      <h2>Herkennen</h2>
+      <p>De <b>hazard detection unit</b> kijkt in ID of het nodig is. Zit er een load in EX, en schrijft die een register dat ik lees?</p>
+      ${code('stall = ID_EX.MemRead\n  && (ID_EX.rd == IF_ID.rs1 ||\n      ID_EX.rd == IF_ID.rs2);')}
+      <p>Hier dient dus het signaal <code>MemRead</code>: het is 1 bij een load.</p>
+      <h2>Tegenhouden en opvullen</h2>
+      <p>Dan moeten er twee dingen gebeuren. De instructies in IF en ID mogen niet verder. Daarvoor volstaat het dat de PC en IF/ID op de flank hun oude waarde houden. Beide stages doen dan de volgende cyclus hetzelfde nog eens.</p>
+      <p>Ook het gat in EX moet onschuldig zijn. Wat een instructie verandert, gebeurt altijd via een stuursignaal: <code>RegWrite</code>, <code>MemWrite</code> of <code>Branch</code>. Zet je die in ID/EX allemaal op 0, dan verandert ze niets meer. Zo maakt de hardware zelf een <code>nop</code>. De load en de instructies ervoor lopen ondertussen gewoon door.</p>
       <h2>De compiler kan helpen</h2>
-      <p>Een stall is correct maar verloren tijd, en de compiler kan hem vaak vermijden door de volgorde te veranderen. Neem <code>a = b + e; c = b + f;</code>. De eerste vertaling hieronder heeft twee load-use hazards. Haal je de derde load naar voren, dan verdwijnen ze allebei.</p>`);
-    const A = 'lw x1, 0(x31)\nlw x2, 4(x31)\nadd x3, x1, x2\nsw x3, 12(x31)\nlw x4, 8(x31)\nadd x5, x1, x4\nsw x5, 16(x31)', B = 'lw x1, 0(x31)\nlw x2, 4(x31)\nlw x4, 8(x31)\nadd x3, x1, x2\nsw x3, 12(x31)\nadd x5, x1, x4\nsw x5, 16(x31)';
-    const d = demo(root, 'Herschikken'), k = add(d, '<div style="margin-bottom:12px"></div>'), v = add(d, '<div></div>');
-    keuze(k, 'Volgorde', [['a', 'Oorspronkelijk'], ['b', 'Herschikt']], 'a', x => { const q = Pijp.plan(instr5(x === 'a' ? A : B), true); v.innerHTML = `${Pijp.tabelVan(q, { minst: 13, markeer: false })}<p style="margin-top:12px"><b>${Pijp.cycli(q)} cycli</b>, met ${aantal(q.reduce((s, o) => s + o.stalls, 0), 'stall', 'stalls')}.</p>`; });
-    tekst(root, '<p>De compiler mag enkel verplaatsen als het resultaat hetzelfde blijft. Hier kan het, omdat de load niets nodig heeft van de instructies waar ze voorbij gaat, en op een ander adres leest dan er geschreven wordt. Op de single-cycle processor maakt de volgorde niets uit. Hoe ingewikkelder de processor, hoe meer de snelheid van een programma van de compiler afhangt. Een pipeline kan ook op iets anders moeten wachten: op de volgende instructie zelf.</p>');
-    check(root, 'lw x5, 0(x1) gevolgd door sw x6, 0(x5). Stall?', [['Ja', ''], ['Nee, want sw schrijft geen register', 'Maar sw leest x5 wel, voor het adres.']], 0, 'sw heeft x5 nodig in EX om het adres te berekenen.');
+      <p>De processor geeft altijd het juiste resultaat. Maar een andere volgorde kan sneller zijn. Neem deze twee regels C.</p>
+      ${code('a = b + e;\nc = b + f;')}
+      <p>De eerste vertaling hieronder volgt gewoon de regels C, de tweede is slimmer. x31 wijst naar het geheugen, met b, e en f op 0, 4 en 8, en a en c op 12 en 16.</p>
+      ${naast(A, B, `Eerste versie: ${pijpcycli(A, true)} cycli`, `Herschikt: ${pijpcycli(B, true)} cycli`)}
+      <p>In de eerste versie gebruikt elke <code>add</code> een waarde van de load er vlak voor, namelijk x2 en x4. Dat zijn twee stalls. In de tweede versie is de derde load naar boven verhuisd. Nu staat er telkens minstens één instructie tussen, en zijn beide stalls weg.</p>
+      <p>Dat mag enkel als de uitkomst dezelfde blijft. Hier kan het. De load heeft niets nodig van de <code>add</code> en de <code>sw</code> waar hij voorbij gaat, en leest een ander adres dan de <code>sw</code> schrijft. Op de single-cycle processor maakte zo’n volgorde niets uit. Hoe ingewikkelder de processor, hoe meer een goede compiler telt.</p>`);
+    kern(root, ['Een <b>load-use hazard</b> kost één cyclus, ook met forwarding.', 'De <b>hazard detection unit</b> herkent hem in ID.', 'Een <b>stall</b> houdt de PC en IF/ID vast, en zet de stuursignalen in ID/EX op 0.', 'Een <b>bubble</b> is de lege plaats die zo door de pipeline schuift.', 'De compiler vermijdt stalls door een andere instructie na de load te zetten.']);
   },
 });

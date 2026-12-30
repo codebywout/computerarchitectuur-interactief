@@ -35,7 +35,7 @@ GitHub Actions bouwt de site dan automatisch en zet ze op GitHub Pages. De voort
 | `src/riscv.js` | assembler en machine voor RV32IM en RV64IM |
 | `src/programma.js` | code tonen, registers en geheugen, en een programma stap voor stap uitvoeren |
 | `src/figuren.js` | golfvormen, poorten en schakelingen |
-| `src/datapath.js`, `src/pipeline.js`, `src/cache.js` | single-cycle datapath, pipeline-diagrammen en caches |
+| `src/datapath.js`, `src/pipeline.js`, `src/cache.js` | stuursignalen van de processor, pipeline-diagrammen en caches |
 | `src/vast.js` | houdt blokken even hoog bij elke stap, zodat niets verspringt |
 | `src/zoekbalk.js` | zoekbalk rechtsboven |
 | `src/ontwerp.css`, `src/styles.css`, `src/vak.css` | design system, opmaak van de site, en opmaak voor dit vak |

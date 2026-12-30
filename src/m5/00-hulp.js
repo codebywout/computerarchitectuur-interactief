@@ -1,0 +1,102 @@
+/* Module 5 · vaste figuren: het datapath, de pipeline en zijn diagrammen */
+const instr5 = t => Riscv.assembleer(t).instr;
+const bit5 = (v, n) => (v < 0 ? v + 2 ** n : v).toString(2).padStart(n, '0');
+const circuit = (b, h, aria, inhoud) => tekening(b, h, aria, inhoud).replace('beeld teken', 'beeld teken circuit');
+const min = v => String(v).replace('-', '−');
+
+/* ---- Het datapath ---- */
+/* De vier instructies die we in het hele hoofdstuk volgen, met x7 = 100, x11 = 8 en x12 = 8 */
+const VOORAF = { x7: 100, x11: 8, x12: 8 }, GELEZEN = 42;
+const VOLG = (() => {
+  const x3 = VOORAF.x7 + VOORAF.x11;
+  return {
+    add: { t: 'add x3, x7, x11', soort: 'R', pc: 16, pc4: 20, npc: 20, rs1: 'x7', rs2: 'x11', rd: 'x3', a: VOORAF.x7, b: VOORAF.x11, alu2: VOORAF.x11, alu: x3, wb: x3, op: '+' },
+    lw: { t: 'lw x6, 16(x3)', soort: 'lw', pc: 20, pc4: 24, npc: 24, rs1: 'x3', rd: 'x6', a: x3, imm: 16, alu2: 16, alu: x3 + 16, mem: GELEZEN, wb: GELEZEN, op: '+' },
+    sw: { t: 'sw x6, 20(x3)', soort: 'sw', pc: 24, pc4: 28, npc: 28, rs1: 'x3', rs2: 'x6', a: x3, b: GELEZEN, imm: 20, alu2: 20, alu: x3 + 20, op: '+' },
+    beq: { t: 'beq x11, x12, -12', soort: 'beq', pc: 28, npc: 28 - 12, doel: 28 - 12, rs1: 'x11', rs2: 'x12', a: VOORAF.x11, b: VOORAF.x12, imm: -12, alu2: VOORAF.x12, alu: VOORAF.x11 - VOORAF.x12, op: '−' },
+  };
+})();
+/* Datapath van 430 breed. w: de waarden van VOLG; draden met een waarde zijn dik en blauw. namen: toon de stuursignalen. */
+function padfiguur(w = {}, { namen = false } = {}) {
+  const S = Datapath.CTL[w.soort], leeg = !w.t, h = k => leeg ? 0 : +(w[k] !== undefined), v = (x, y, k, c = '') => h(k) ? label(x, y, min(w[k]), `c as b ${c}`) : '', bl = (x, y, b, hh, t, o = '') => `<rect class="vol" x="${x}" y="${y}" width="${b}" height="${hh}" rx="3"/>${label(x + b / 2, y + hh / 2 - (o ? 8 : 0), t)}${o ? label(x + b / 2, y + hh / 2 + 9, o, 'as') : ''}`;
+  const kies = (k, m) => S ? +(k === 'PCSrc' ? w.doel !== undefined : S[k]) === m ? 'as b vet' : 'as grijs' : 'as', nu = +!leeg;
+  const muxL = (x, y, hh) => `<path class="vol" d="M${x + 26} ${y}l-26 14v${hh - 28}l26 14z"/>`, muxR = (x, y, hh) => `<path class="vol" d="M${x} ${y}l26 14v${hh - 28}l-26 14z"/>`;
+  const uit = [
+    /* grijze draden eerst, zodat de blauwe erbovenop liggen */
+    ['M58 90H272V37', h('doel')], ['M280 281H298V37', h('doel')], ['M262 22H78', h('doel')], ['M122 90V67M58 90H122', h('pc4')], ['M100 52H78', h('pc4')],
+    ['M52 37H26V150', nu], ['M44 175H72M58 175V90', nu], ['M148 175H160', nu],
+    ['M160 175V142H196', h('rs1')], ['M160 175V164H196', h('rs2')], ['M160 175V186H196', h('rd')], ['M160 175V281H196', h('imm')],
+    ['M280 146H352', h('a')], ['M280 194H306', +(S?.ALUSrc === 0)], ['M280 194H286V240H370V250', +(S?.MemWrite === 1)], ['M280 281H298V206H306', +(S?.ALUSrc === 1)], ['M332 193H356', h('alu2')],
+    ['M412 173H421V280H412', h('alu') & +(S?.memToReg === 1 || S?.MemWrite === 1)], ['M412 173H421V350H316', +(w.soort === 'R')], ['M350 310V324H316', h('mem')], ['M290 336H178V208H196', h('wb')],
+  ].sort((p, q) => p[1] - q[1]).map(([d, a]) => draad(d, a)).join('');
+  return circuit(430, namen ? 384 : 372, leeg ? 'Het datapath: van de PC naar het instruction memory, de registers, de ALU en het data memory, en terug naar de registers. Bovenaan wordt de volgende PC berekend.' : `Het datapath tijdens ${w.t}. De draden met een waarde die telt, zijn dik en blauw.`,
+    uit + bl(8, 150, 36, 50, 'PC') + bl(72, 145, 76, 60, 'instruction', 'memory') + bl(196, 126, 84, 94, 'registers', namen && S ? `RegWrite ${S.RegWrite}` : '') + bl(196, 262, 84, 38, 'Imm Gen') + bl(328, 250, 84, 60, namen ? 'data mem.' : 'data', namen && S ? `MemWrite ${S.MemWrite}` : namen ? '' : 'memory')
+    + bl(100, 38, 44, 28, '+ 4') + bl(262, 8, 44, 28, '+') + `<path class="vol" d="M352 124L412 148V198L352 222V184L364 173L352 162Z"/>` + label(390, w.op ? 165 : 173, 'ALU') + (w.op ? label(390, 183, w.op, 'vet') : '')
+    + muxL(52, 6, 62) + label(69, 22, '1', kies('PCSrc', 1)) + label(69, 52, '0', kies('PCSrc', 0)) + muxR(306, 168, 50) + label(315, 184, '0', kies('ALUSrc', 0)) + label(315, 204, '1', kies('ALUSrc', 1)) + muxL(290, 312, 50) + label(307, 326, '1', S && !S.RegWrite ? 'as grijs' : kies('memToReg', 1)) + label(307, 348, '0', S && !S.RegWrite ? 'as grijs' : kies('memToReg', 0))
+    + v(26, 210, 'pc') + v(30, 24, 'npc') + v(88, 42, 'pc4') + v(180, 12, 'doel') + v(178, 132, 'rs1') + v(178, 154, 'rs2') + v(178, 177, 'rd') + v(318, 136, 'a') + v(281, 184, 'b', 'links') + v(283, 292, 'imm', 'links') + v(341, 184, 'alu2') + v(428, 136, 'alu', 'rechts') + v(334, 338, 'mem', 'links') + v(236, 326, 'wb')
+    + (namen ? label(66, 78, `PCSrc${S ? ` ${+(w.doel !== undefined)}` : ''}`, 'as') + label(334, 232, `ALUSrc${S ? ` ${S.ALUSrc}` : ''}`, 'as') + label(303, 374, `memToReg${S ? ` ${S.memToReg}` : ''}`, 'as') : ''));
+}
+
+/* De 12 bits van een I-type immediate komen achteraan, en de linkse bit wordt herhaald */
+const immfiguur = woord => {
+  const b = bit5(woord, 32), W = 12.6, x = i => 12 + i * W, vak = (van, n, y, t, k, o) => doos(x(van), y, n * W - 2, 30, t, k, '', 'c as') + (o ? label(x(van) + n * W / 2, y + (y < 40 ? -12 : 44), o, 'as') : '');
+  return tekening(428, 160, `De immediate ${b.slice(0, 12)} staat vooraan in de instructie. Ze komt achteraan in de uitgang, en haar linkse bit wordt 20 keer herhaald.`, vak(0, 12, 26, b.slice(0, 12), 'blauw', 'immediate') + vak(12, 5, 26, b.slice(12, 17), '', 'rs1') + vak(17, 3, 26, b.slice(17, 20), '') + vak(20, 5, 26, b.slice(20, 25), '', 'rd') + vak(25, 7, 26, b.slice(25), '', 'opcode')
+    + pijl([[x(8), 58], [x(26), 102]], 'b') + pijl([[x(.5), 58], [x(4), 102]], 'b') + vak(0, 20, 104, `20 × ${b[0]}`, '', '') + vak(20, 12, 104, b.slice(0, 12), 'blauw', '') + label(x(16), 148, 'uitgang van de Imm Gen: 32 bits', 'as'));
+};
+
+/* ---- Pipelinediagrammen: een rij per instructie, een kolom per klokcyclus ---- */
+/* rijen: [[tekst, [[cyclus, stage, klasse]]]]. pijlen: [[rij, cyclus, rij, cyclus]] van het einde van een stage naar het begin van een andere. */
+function rooster(rijen, n, aria, pijlen = [], { L = 124, H = 36 } = {}) {
+  const U = (428 - L) / n, X = c => L + (c - 1) * U, y = i => 22 + i * H;
+  return tekening(430, 24 + rijen.length * H, aria, Array.from({ length: n }, (_, c) => label(X(c + 1) + U / 2, 9, c + 1, 'as')).join('')
+    + rijen.map(([t, cel], i) => label(2, y(i) + 12, t, 'c as links') + cel.map(([c, s, k = '']) => `<rect class="${k}" x="${X(c) + 2.5}" y="${y(i)}" width="${U - 5}" height="24" rx="3"/>${label(X(c) + U / 2, y(i) + 12, s, `${U < 32 ? 'mini' : 'as'} ${k === 'leeg' ? 'grijs' : ''}`)}`).join('')).join('')
+    + pijlen.map(([p, c, q, d]) => { const x = X(c + 1), z = X(d); return pijl([[x - 3, y(p) + 18], [x, y(p) + 26], ...(q - p > 1 ? [[x, y(q) - 11]] : []), [z + 9, y(q)]], 'b'); }).join(''));
+}
+/* Diagram van een programma, berekend door Pijp. Blauw = krijgt een waarde via forwarding, geel = wacht. */
+function pijpfiguur(bron, forward, aria, { n = 0, pijlen = true } = {}) {
+  const pl = Pijp.plan(instr5(bron), forward), N = Math.max(n, Pijp.cycli(pl));
+  const rijen = pl.map(o => { const c = [[o.IF, 'IF']]; for (let k = o.IF + 1; k < o.start; k++) c.push([k, 'IF', 'geel']); for (let k = o.start; k < o.ID; k++) c.push([k, 'ID', 'geel']); c.push([o.ID, 'ID'], [o.EX, 'EX', o.fw.length && pijlen ? 'blauw' : ''], [o.MEM, 'MEM'], [o.WB, 'WB']); return [o.i.tekst.replace(/\s+/g, ' '), c]; });
+  return rooster(rijen, N, `${aria} In totaal ${Pijp.cycli(pl)} cycli.`, pijlen ? pl.flatMap((o, k) => o.fw.map(f => [f.p, f.van === 'EX/MEM' ? pl[f.p].EX : pl[f.p].MEM, k, o.EX])) : []);
+}
+const pijpcycli = (bron, forward) => Pijp.cycli(Pijp.plan(instr5(bron), forward));
+
+/* Vier manden was: na elkaar en overlappend */
+const wasfiguur = () => {
+  const L = 54, rij = (y, s) => label(4, y + 10, `mand ${s + 1}`, 'as links');
+  let t = label(4, 8, 'Mand na mand: 8 uur', 'links vet'), y = 22;
+  for (let m = 0; m < 4; m++, y += 24) { t += rij(y, m); for (let k = 0; k < 4; k++) t += `<rect class="${k ? '' : 'blauw'}" x="${L + (m * 4 + k) * 23}" y="${y}" width="21" height="20" rx="2"/>`; }
+  y += 14; t += label(4, y, 'Overlappend: 3,5 uur', 'links vet'); y += 14;
+  for (let m = 0; m < 4; m++, y += 24) { t += rij(y, m); for (let k = 0; k < 4; k++) t += `<rect class="${k ? '' : 'blauw'}" x="${L + (m + k) * 23}" y="${y}" width="21" height="20" rx="2"/>`; }
+  return tekening(424, y, 'Vier manden na elkaar duren 8 uur. Begint elke mand een halfuur na de vorige, dan duurt het 3,5 uur.', t);
+};
+/* Drie loads: single-cycle tegenover pipeline, op schaal */
+const STAGE = [['IF', 200], ['ID', 100], ['EX', 200], ['MEM', 200], ['WB', 100]];
+const tijdfiguur = () => {
+  const s = 0.172, L = 4, som = STAGE.reduce((a, b) => a + b[1], 0); let t = label(L, 8, `Single-cycle: elke ${som} ps een instructie`, 'links vet'), y = 22;
+  const bak = (x, b, n, yy) => `<rect class="${n === 'IF' ? 'blauw' : ''}" x="${(L + x * s + 1).toFixed(1)}" y="${yy}" width="${(b * s - 2).toFixed(1)}" height="24" rx="2"/>` + label(L + (x + b / 2) * s, yy + 12, n, b < 150 ? 'mini' : 'as');
+  for (let i = 0; i < 3; i++, y += 28) { let x = i * som; for (const [n, d] of STAGE) { t += bak(x, d, n, y); x += d; } }
+  y += 14; t += label(L, y, 'Pipeline: elke 200 ps een instructie', 'links vet'); y += 14;
+  for (let i = 0; i < 3; i++, y += 28) STAGE.forEach(([n, d], k) => { const v = (i + k) * 200 + (n === 'ID' ? 100 : 0); t += bak(v, d, n, y); });
+  t += `<path d="M${L} ${y + 4}H${L + 2400 * s}"/>`; for (let x = 0; x <= 2400; x += 400) t += `<path d="M${L + x * s} ${y + 4}v5"/>` + label(L + x * s, y + 18, x, `as ${x ? x === 2400 ? 'rechts' : '' : 'links'}`);
+  return tekening(420, y + 26, 'Drie loads. Zonder pipeline zijn ze klaar na 2400 ps, met een pipeline na 1400 ps.', t);
+};
+/* De vijf stages met de pipeline registers ertussen. in: per stage wat er zit */
+const stagesfiguur = (inhoud = ['IF', 'ID', 'EX', 'MEM', 'WB'].map((s, i) => [s, ['ophalen', 'lezen', 'rekenen', 'geheugen', 'schrijven'][i]]), aria = 'Tussen de vijf stages staan vier pipeline registers: IF/ID, ID/EX, EX/MEM en MEM/WB') => tekening(430, 112, aria, inhoud.map(([t, o], i) => { const x = 2 + i * 89; return doos(x, 24, 62, 48, t, '', o) + (i < 4 ? pijl([[x + 63, 48], [x + 70, 48]]).replace(/<path class="punt[^>]*>/, '') + `<rect class="blauw" x="${x + 70}" y="8" width="12" height="80" rx="2"/>` + label(x + 76, 101, ['IF/ID', 'ID/EX', 'EX/MEM', 'MEM/WB'][i], 'as') + `<path d="M${x + 82} 48H${x + 89}"/>` : ''); }).join(''));
+/* Eén cyclus van dichtbij: welke instructie zit in welke stage? */
+const momentfiguur = (bron, c) => { const pl = Pijp.plan(instr5(bron), true), l = Pijp.FASEN.map(f => { const o = pl.find(q => q[f] === c); return [f, o ? `${o.i.naam} x${o.i.rd}` : '–']; }); return stagesfiguur(l, `Cyclus ${c}: ${l.map(([f, o]) => `${o} in ${f}`).join(', ')}`); };
+
+/* De mux voor de eerste ingang van de ALU. keuze: '00' | '10' | '01' */
+const forwardfiguur = keuze => {
+  const bar = (x, t) => `<rect class="blauw" x="${x}" y="24" width="14" height="172" rx="2"/>` + label(x + 7, 12, t, 'as'), a = +(keuze === '00'), b = +(keuze === '10'), c = +(keuze === '01'), D = [['M34 74H112', a], ['M248 98H258V212H74V98H112', b], ['M388 98H402V236H92V122H112', c]].sort((p, q) => p[1] - q[1]);
+  return circuit(424, 262, `De eerste ingang van de ALU komt uit ${{ '00': 'ID/EX', 10: 'EX/MEM', '01': 'MEM/WB' }[keuze]}.`, D.map(([d, k]) => draad(d, k)).join('') + draad('M138 98H168', 1) + draad('M42 156H168M218 125H234M248 98H272M334 98H374', 0) + knoop5([258, 98])
+    + bar(20, 'ID/EX') + bar(234, 'EX/MEM') + bar(374, 'MEM/WB') + `<path class="vol" d="M112 56l26 14v56l-26 14z"/>` + [['00', 74, a], ['10', 98, b], ['01', 122, c]].map(([t, y, k]) => label(116, y, t, `links mini c ${k ? 'b vet' : ''}`)).join('')
+    + `<path class="vol" d="M168 78L218 102V148L168 172V136L178 125L168 114Z"/>` + label(198, 125, 'ALU') + doos(272, 74, 62, 48, 'data', '', 'memory') + label(125, 46, 'ForwardA', 'as') + label(166, 204, '1 instructie ouder', 'as') + label(246, 250, '2 instructies ouder', 'as'));
+};
+const knoop5 = (...p) => p.map(([x, y]) => `<circle class="knoopje" cx="${x}" cy="${y}" r="3.5"/>`).join('');
+
+/* 2-bit predictor: vier toestanden op een rij */
+const voorspelfiguur = () => tekening(430, 100, 'Vier toestanden: zeker N, misschien N, misschien T en zeker T. Elke uitkomst schuift één plaats op, naar rechts bij T en naar links bij N.', ['zeker N', 'misschien N', 'misschien T', 'zeker T'].map((t, i) => { const x = 4 + i * 110; return `<rect class="${i > 1 ? 'blauw' : ''}" x="${x}" y="20" width="80" height="36" rx="18"/>` + label(x + 40, 38, t, 'as') + (i < 3 ? pijl([[x + 81, 30], [x + 109, 30]], 'b') + pijl([[x + 109, 48], [x + 81, 48]]) + label(x + 95, 16, 'T', 'as b') + label(x + 95, 64, 'N', 'as') : ''); }).join('') + label(99, 88, 'voorspel: niet springen', 'as') + label(319, 88, 'voorspel: springen', 'as b'));
+/* Dynamic multiple issue: in volgorde binnen, door elkaar rekenen, in volgorde vastleggen */
+const dynamischfiguur = () => { const e = [['ALU'], ['ALU'], ['float'], ['load/store']]; return tekening(420, 262, 'Instructies worden in volgorde opgehaald, wachten in een reservation station, worden in om het even welke volgorde uitgevoerd en door de commit unit in volgorde vastgelegd', doos(110, 6, 200, 36, 'ophalen en decoden', 'blauw') + e.map(([t], i) => { const x = 10 + i * 102; return pijl([[210, 43], [x + 47, 75]]) + doos(x, 76, 94, 38, 'reservation', '', 'station') + pijl([[x + 47, 115], [x + 47, 135]]) + doos(x, 136, 94, 32, t) + pijl([[x + 47, 169], [210, 203]]); }).join('') + doos(110, 204, 200, 36, 'commit unit', 'blauw') + label(318, 24, 'in volgorde', 'links as') + label(318, 222, 'in volgorde', 'links as') + label(210, 254, 'registers en geheugen', 'as')); };
+/* Voorbeelden die in meer dan één deel terugkomen */
+const VIJF = 'lw x10, 40(x1)\nsub x11, x2, x3\nadd x12, x3, x4\nlw x13, 48(x1)\nadd x14, x5, x6', KETEN = 'sub x2, x1, x3\nand x12, x2, x5\nor x13, x6, x2\nadd x14, x2, x2\nsw x15, 100(x2)';

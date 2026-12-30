@@ -1,21 +1,23 @@
 /* Module 5 · aanvullingen uit het boek */
-deel(5, 'aanvulling', 'Latency, name dependences en energie', {
-  lead: 'Enkele <b>begrippen</b> uit het boek die de vorige delen afronden.',
+deel(5, 'aanvulling', 'Wachttijden, namen en energie', {
+  lead: 'Waarom starten processors niet gewoon tien instructies per cyclus?',
   bron: 'Aanvulling uit het boek §4.6, §4.9 en §4.11',
   bouw(root) {
-    tekst(root, `<p>Pipelining verhoogt de throughput, maar een instructie is er niet sneller door klaar. De tijd die ze onderweg is, uitgedrukt in stages, heet de <b>latency</b> van de pipeline. Men gebruikt het woord ook voor de afstand tussen twee instructies. De <b>use latency</b> is het aantal cycli dat je na een load moet wachten voor een instructie het resultaat zonder stall kan gebruiken. In onze pipeline is dat één.</p>
-      <p>Een branch predictor zegt óf een branch springt, maar niet waarheen, en het doeladres uitrekenen kost ook tijd. Een <b>branch target buffer</b> onthoudt daarom de doeladressen van vroegere branches. Is de voorspelling juist, dan gaat er geen enkele cyclus verloren.</p>
-      <h2>Echte en valse afhankelijkheden</h2>
-      <p>Zodra instructies niet meer in volgorde worden uitgevoerd, is niet alleen belangrijk wie een waarde doorgeeft aan wie, maar ook wie een register overschrijft.</p>
-      ${tabel(['Soort', 'Voorbeeld', 'Op te lossen met andere registers?'], [['<b>True dependence</b> (read after write)', '<code>add t0, …</code> en dan <code>sub t1, t0, …</code>', 'nee, er stroomt echt data'], ['<b>Antidependence</b> (write after read)', '<code>sub t1, t0, …</code> en dan <code>add t0, …</code>', 'ja'], ['<b>Output dependence</b> (write after write)', '<code>add t0, …</code> en dan <code>lw t0, …</code>', 'ja']])}
-      <p>De laatste twee heten <b>name dependences</b>: de instructies gebruiken toevallig dezelfde naam, maar geven niets door. In onze pipeline geven ze geen problemen, omdat alle instructies in volgorde lopen en pas in de laatste stage schrijven. Bij out-of-order execution wel, en register renaming haalt ze weg.</p>
-      <h2>Waarom niet alles aan de compiler overlaten?</h2>
-      <p>De compiler kan instructies herschikken, maar niet alles weten. Of een waarde snel of traag uit het geheugen komt (module 6), blijkt pas tijdens het uitvoeren, en hoe een branch uitvalt ook. Bovendien zijn de pipelines van elke processor anders. Schikt de hardware de instructies zelf, dan loopt een oud programma ook goed op een nieuwe processor zonder opnieuw te compileren. Al blijft er een grens: hangen instructies echt van elkaar af, dan moeten ze wachten, hoeveel hardware je ook toevoegt. Weinig programma’s halen blijvend meer dan twee instructies per cyclus.</p>
+    tekst(root, `<p>Omdat instructies op elkaar moeten wachten, en omdat al die hardware energie kost. Het boek geeft daar enkele begrippen bij die in de les niet aan bod kwamen.</p>
+      <h2>Hoe lang duurt wachten?</h2>
+      <p>Met <b>latency</b> bedoelt men hoe lang iets onderweg is, in cycli. Een instructie heeft in onze pipeline een latency van vijf stages. De <b>use latency</b> van een load is het aantal cycli dat ertussen moet zitten voor een instructie de waarde zonder stall kan gebruiken. In onze pipeline is dat er één.</p>
+      <p>Ook een juist voorspelde branch kost nog tijd. De voorspeller zegt óf hij springt, maar niet waarheen, en het doel uitrekenen duurt een cyclus. Een <b>branch target buffer</b> onthoudt daarom de doeladressen van vroegere branches. IF kan dan meteen op de juiste plaats verder.</p>
+      <h2>Echt afhankelijk of toevallig dezelfde naam?</h2>
+      <p>Zodra instructies elkaar voorbijsteken, moet je ook opletten met wie een register overschrijft. Er zijn drie gevallen.</p>
+      ${tabel(['Soort', 'Voorbeeld'], [['<b>True dependence</b>: de tweede leest wat de eerste schrijft', '<code>add t0, t1, t2</code><br><code>sub t3, t0, t4</code>'], ['<b>Antidependence</b>: de tweede schrijft wat de eerste leest', '<code>sub t3, t0, t4</code><br><code>add t0, t1, t2</code>'], ['<b>Output dependence</b>: beide schrijven hetzelfde', '<code>add t0, t1, t2</code><br><code>lw t0, 0(a0)</code>']])}
+      <p>Enkel bij de eerste stroomt er een waarde van de ene naar de andere. De twee andere heten <b>name dependences</b>. De instructies gebruiken toevallig dezelfde naam. Kies je voor de tweede een ander register, dan is het probleem weg. Dat is precies wat register renaming doet.</p>
+      <p>In onze pipeline geven name dependences nooit problemen. Alles loopt er in volgorde, en schrijft pas in de laatste stage.</p>
+      <h2>Waarom laat je het niet aan de compiler over?</h2>
+      <p>Omdat de compiler niet alles weet. Hoe lang een load duurt, en of een branch springt, blijkt pas tijdens het uitvoeren. Bovendien heeft elke processor een andere pipeline. Kiest de hardware zelf de volgorde, dan loopt een oud programma ook vlot op een nieuwe processor.</p>
+      <p>Toch is er een grens. Echte afhankelijkheden blijven bestaan, hoeveel hardware je ook toevoegt. Weinig programma’s halen lang meer dan twee instructies per cyclus.</p>
       <h2>Energie</h2>
-      <p>Diepe pipelines, multiple issue en speculation kosten veel vermogen, en fout gespeculeerd werk is verspild. Sinds de power wall (module 1) kiest men daarom vaak voor meerdere, eenvoudigere cores. Die leveren meer rekenwerk per joule. Eén ding namen we steeds aan, namelijk dat het geheugen binnen een cyclus antwoordt, en daarover gaat module 6.</p>`);
-    quiz(root, 'Even controleren', [
-      { v: 'lw t0, 0(a0) · add t1, t0, t2 · lw t0, 4(a0). Welke afhankelijkheid is er tussen de add en de tweede lw?', juist: 1, uitleg: 'De add leest t0, daarna schrijft de lw t0.', opties: [['True dependence'], ['Antidependence'], ['Geen']] },
-      { v: 'Kan forwarding een antidependence oplossen?', juist: 1, uitleg: 'Er is geen waarde om door te geven. Een ander register kiezen helpt wel.', opties: [['Ja'], ['Nee']] },
-    ]);
+      <p>Diepe pipelines, multiple issue en speculation vragen veel vermogen. Fout gespeculeerd werk is bovendien verspild. Sinds de power wall uit module 1 kiest men daarom vaker voor meerdere eenvoudige cores. Samen doen die meer werk per joule.</p>
+      <p>Eén ding namen we de hele tijd aan: dat het geheugen binnen één cyclus antwoordt. Dat klopt niet, en daarover gaat module 6.</p>`);
+    kern(root, ['<b>Latency</b> is hoe lang iets onderweg is. De <b>use latency</b> van een load is hier één cyclus.', 'Een <b>branch target buffer</b> onthoudt waar een branch naartoe springt.', '<b>Name dependences</b> verdwijnen als je andere registers kiest, <b>true dependences</b> niet.']);
   },
 });
