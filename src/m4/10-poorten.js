@@ -38,14 +38,14 @@ deel(4, 'circuits', 'Van poorten naar circuits', {
       <p>Y is 1 als precies één ingang 1 is. Deze vier NAND-poorten vormen dus samen een XOR.</p>
       <h2>Van buiten en van binnen</h2>
       <p>Je kan op twee manieren naar zo’n circuit kijken. Van buiten is het een doos met ingangen en uitgangen. Je wil enkel weten hoe de uitgangen van de ingangen afhangen. Dat heet het gedrag (<b>behavior</b>) of de <b>functional specification</b>. De kolommen A, B en Y volstaan daarvoor.</p>
-      <p>Van binnen bestaat het uit kleinere circuits die met draden verbonden zijn. Dat is de <b>structure</b>, zoals in de figuur. Wie een XOR gebruikt, hoeft de structure niet te kennen. Zo vergeet je telkens de laag eronder: eerst de transistoren, nu de poorten. Dat is de abstraction uit module 1.</p>
+      <p>Van binnen bestaat het uit kleinere circuits die met draden verbonden zijn. Dat is de <b>structure</b>, zoals in de figuur. Wie een XOR gebruikt, hoeft de structure niet te kennen. Zo vergeet je telkens de laag eronder, eerst de transistoren, nu de poorten. Dat is de abstraction uit module 1.</p>
       <p>Eén ding negeren we voorlopig. Een signaal heeft wat tijd nodig om door een poort te gaan, en hoe groter het circuit, hoe langer het duurt. Bij de klok komt dat terug.</p>`);
     kern(root, ['Een circuit bestaat uit poorten die met draden verbonden zijn.', '<b>Behavior</b> zegt wat een circuit doet, <b>structure</b> zegt waaruit het bestaat.']);
   },
 });
 
 deel(4, 'combinational', 'Van truth table naar circuit', {
-  lead: 'Van een circuit kan je de truth table opschrijven door alle ingangen te proberen. Een ontwerper doet meestal het omgekeerde: eerst staat vast wat het circuit moet doen, en daarna zoek je de poorten.',
+  lead: 'Van een circuit kan je de truth table opschrijven door alle ingangen te proberen. Een ontwerper doet meestal het omgekeerde. Eerst staat vast wat het circuit moet doen, en daarna zoek je de poorten.',
   bron: 'Opname 04 Les 1, 49:55–1:00:01 · slides 4, p. 17–18 en 27 · boek §A.2–A.3',
   bouw(root) {
     const f = (a, b, c) => a & (b | c), T = rijen(3), term = r => ['A', 'B', 'C'].map((n, i) => r[i] ? n : `${n}′`).join(' · '), M = T.filter(r => f(...r)).map(term);
@@ -66,7 +66,7 @@ deel(4, 'combinational', 'Van truth table naar circuit', {
       ${tabel(['Regel', 'In woorden'], [['A + A′ = 1', 'A of niet A is altijd waar'], ['A · A′ = 0', 'A en niet A samen kan niet'], ['A · 1 = A', 'een 1 in een AND verandert niets'], ['A + A = A', 'dezelfde term mag je twee keer schrijven'], ['A · (B + C) = A · B + A · C', 'zoals bij gewone getallen'], ['(A + B)′ = A′ · B′', 'De Morgan'], ['(A · B)′ = A′ + B′', 'De Morgan']])}
       <p>De eerste en de laatste term van het lampje verschillen enkel in B. Samen geven ze A&nbsp;·&nbsp;C&nbsp;·&nbsp;(B′ + B), en dat is A&nbsp;·&nbsp;C. Zo geven de tweede en de laatste A&nbsp;·&nbsp;B. Wat overblijft, is A&nbsp;·&nbsp;B + A&nbsp;·&nbsp;C, of korter:</p>
       <p class="formule">Y = A&nbsp;·&nbsp;(B + C)</p>
-      <p>Dat is net de zin waarmee we begonnen: de motor draait, en er is een deur open of een gordel los. In plaats van drie grote AND-poorten volstaan één AND en één OR. Vandaag zoekt een programma zo’n klein circuit voor je. Dat heet <b>logic synthesis</b>.</p>
+      <p>Dat is net de zin waarmee we begonnen. De motor draait, en er is een deur open of een gordel los. In plaats van drie grote AND-poorten volstaan één AND en één OR. Vandaag zoekt een programma zo’n klein circuit voor je. Dat heet <b>logic synthesis</b>.</p>
       <p>Voor grote circuits is een truth table geen goed begin. Wie twee getallen van 32 bits optelt, heeft 64 ingangen, en dus 2⁶⁴ rijen. Zo’n circuit stel je beter samen uit kleine blokken.</p>`);
     kern(root, ['<b>Combinational</b>: de uitgang hangt enkel af van de ingangen van nu.', 'Schrijf per rij met een 1 een <b>minterm</b> en verbind ze met OR.', 'AND, OR en NOT samen zijn <b>universal</b>. NAND alleen ook.']);
   },
@@ -84,7 +84,7 @@ deel(4, 'bouwstenen', 'Kiezen met een mux en een decoder', {
       <h2>Eén draad aanwijzen</h2>
       <p>Een <b>decoder</b> doet iets verwants. Hij krijgt een nummer in bits, en zet enkel de uitgang met dat nummer op 1. Met drie ingangen zijn er 2³ = 8 uitgangen. Komt er 101 binnen, dan is dat nummer 5.</p>
       ${decoderfiguur(5)}
-      <p>Een processor gebruikt dat om een register aan te wijzen. De instructie bevat het nummer van het register, en de decoder maakt er één draad van die 1 is. Een mux doet het omgekeerde: hij laat van vele registers één waarde naar buiten.</p>`);
+      <p>Een processor gebruikt dat om een register aan te wijzen. De instructie bevat het nummer van het register, en de decoder maakt er één draad van die 1 is. Een mux doet het omgekeerde. Hij laat van vele registers één waarde naar buiten.</p>`);
     kern(root, ['Een <b>mux</b> laat één van zijn ingangen door. De stuuringang kiest welke.', 'Een <b>decoder</b> zet precies één uitgang op 1, die met het gevraagde nummer.', 'Met n stuurbits kies je uit 2ⁿ mogelijkheden.']);
   },
 });

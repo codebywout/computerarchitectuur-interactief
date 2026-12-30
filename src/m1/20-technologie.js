@@ -17,7 +17,7 @@ deel(1, 'evolutie', 'Wat blijft en wat verandert', {
         [1951, 'UNIVAC I', '2000', '48 KB', '125 000 W', '$ 1 000 000'], [1981, 'IBM PC', '240 000', '256 KB', '150 W', '$ 3000'], [2007, 'PC met AMD Barcelona', '20 miljard', '2 GB', '250 W', '$ 800']])}
       <p>Reken je de inflatie mee, dan kreeg je in 2007 bijna 100 miljard keer zoveel rekenkracht voor je geld als in 1951. Zulke groei kan je op een gewone grafiek niet goed tonen. Links hieronder lijkt er veertig jaar niets te gebeuren, enkel omdat de laatste waarden zoveel groter zijn.</p>
       ${tweeAssen(PRIJS, 'Rekenkracht per dollar van 1951 tot 2007, op een gewone en op een logaritmische as')}
-      <p>Rechts staan dezelfde cijfers op een <b>logaritmische as</b>. Elk streepje hoger betekent daar niet dat er evenveel bij komt, maar dat het duizend keer meer wordt. De punten liggen nu ongeveer op een rechte. Dat wijst op <b>exponentiële groei</b>: in gelijke tijd komt er telkens dezelfde factor bij.</p>
+      <p>Rechts staan dezelfde cijfers op een <b>logaritmische as</b>. Elk streepje hoger betekent daar niet dat er evenveel bij komt, maar dat het duizend keer meer wordt. De punten liggen nu ongeveer op een rechte. Dat wijst op <b>exponentiële groei</b>, waarbij er in gelijke tijd telkens dezelfde factor bij komt.</p>
       <p>Bij de krachtigste computers ter wereld is het niet anders. Hun snelheid meet men in <b>FLOPS</b>, het aantal berekeningen met kommagetallen (floating-point operations) per seconde. In 1993 haalde de snelste ruim 100 miljard FLOPS, in 2024 meer dan een miljard keer een miljard. Ook dat is op een logaritmische as bijna een rechte.</p>
       <h2>Wat gelijk blijft</h2>
       <p>En toch hebben al die computers dezelfde bouw: een processor, primary memory, secondary memory, en toestellen voor input en output, verbonden door een bus. Die structuur is al meer dan een halve eeuw stabiel. Dat geldt ook voor de drie talen uit deze cursus, al minstens veertig jaar.</p>
@@ -63,9 +63,9 @@ deel(1, 'chips', 'Hoe maakt men een chip?', {
       ${tabel(['Breedte', 'Dies', 'Goed', 'Yield', 'Kost per goede die'], [rij('20 mm', K), rij('40 mm', G)])}
       <p>Een die van 40 mm is vier keer zo groot, maar kost ${komma(K.goed / G.goed, 0)} keer zoveel. Daar zijn twee redenen voor. Er passen minder grote dies op de wafer, dus elke die draagt een groter deel van de prijs. En een grote die heeft meer kans dat er een defect op valt, dus de yield daalt. Die twee nadelen komen boven op elkaar.</p>
       <h2>De formules</h2>
-      <p>Wat we net deden, is dit:</p>
+      <p>Wat we net deden, kan je ook als formule schrijven.</p>
       <p class="formule">kost per die = kost per wafer / (dies per wafer × yield)</p>
-      <p>Het boek geeft ook twee formules om het aantal dies en de yield vooraf te schatten:</p>
+      <p>Het boek geeft ook twee formules om het aantal dies en de yield vooraf te schatten.</p>
       <p class="formule">dies per wafer ≈ oppervlakte wafer / oppervlakte die</p>
       <p class="formule">yield = 1 / (1 + defects per oppervlakte × oppervlakte die)<sup>N</sup></p>
       <p>De eerste telt iets te veel, want aan de ronde rand passen geen volledige dies. De tweede komt uit metingen in fabrieken. N hangt af van het aantal moeilijke stappen in de productie. Neem 0,1 defects per cm² en N = 2. Een die van 1 cm² heeft dan een yield van 1 / 1,1² ≈ ${komma(Y(1) * 100, 0)}%. Bij 4 cm² is dat nog maar 1 / 1,4² ≈ ${komma(Y(4) * 100, 0)}%.</p>
@@ -89,7 +89,7 @@ deel(1, 'powerwall', 'De power wall en multi-core', {
   bron: 'Opname 01 Les 1, 50:13–53:17 · slides 1, p. 13, 21 en 22 · boek §1.7 en §1.8',
   bouw(root) {
     const oud = INTEL[0], nu = INTEL.at(-1);
-    tekst(root, `<p>Bij elke tik van de klok zet een processor één stap. Tikt de klok dubbel zo snel en blijft de rest gelijk, dan is hij dus dubbel zo vlug klaar. Het aantal tikken per seconde heet de <b>clock rate</b>. Je meet ze in hertz: 1 megahertz (MHz) is een miljoen tikken per seconde, 1 gigahertz (GHz) een miljard. Tientallen jaren lang werd elke processor vooral zo sneller. De figuur toont twaalf processoren van Intel.</p>
+    tekst(root, `<p>Bij elke tik van de klok zet een processor één stap. Tikt de klok dubbel zo snel en blijft de rest gelijk, dan is hij dus dubbel zo vlug klaar. Het aantal tikken per seconde heet de <b>clock rate</b>. Je meet ze in hertz. Een megahertz (MHz) is een miljoen tikken per seconde, een gigahertz (GHz) een miljard. Tientallen jaren lang werd elke processor vooral zo sneller. De figuur toont twaalf processoren van Intel.</p>
       ${intelStaven()}
       <p>Vanaf 2004, bij de groene staven, stijgt de clock rate niet meer. Het <b>vermogen</b>, de energie die de chip per seconde verbruikt, blijft ook hangen. Dat is geen toeval.</p>
       <h2>Snelheid kost warmte</h2>

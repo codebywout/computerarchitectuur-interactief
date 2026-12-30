@@ -55,11 +55,11 @@ deel(3, 'types', 'Types in C', {
       ${code('char  c1 = -1;\nchar  c2 = 1;\nshort s1 = -1;\nshort s2 = 1;\nint   i1 = -1;\nint   i2 = 1;')}
       <p>De eerste staat op adres 0x12050. Dit zijn de bytes vanaf daar, met bovenaan de laatste twee cijfers van het adres.</p>
       ${strook([['ff', 1, '', 'c1'], ['01', 1, '', 'c2'], ['ff ff', 2, '', 's1'], ['01 00', 2, '', 's2'], ['00 00', 2, 'leeg', 'leeg'], ['ff ff ff ff', 4, '', 'i1'], ['01 00 00 00', 4, '', 'i2']], { U: 30, adres: a => (0x50 + a).toString(16), aria: 'Zes variabelen na elkaar, met twee ongebruikte bytes voor i1' })}
-      <p>De compiler zet ze gewoon na elkaar. Elk type krijgt zijn aantal bytes, en die staan in little-endian volgorde: de 1 in <code>i2</code> is 01 00 00 00.</p>
+      <p>De compiler zet ze gewoon na elkaar. Elk type krijgt zijn aantal bytes, en die staan in little-endian volgorde. De 1 in <code>i2</code> is 01 00 00 00.</p>
       <p>Voor <code>i1</code> blijven er twee bytes ongebruikt. Op sommige processoren is een load namelijk sneller als het adres een veelvoud is van de grootte. Een <code>int</code> begint daarom bij voorkeur op een veelvoud van 4, een <code>long</code> op een veelvoud van 8. Dat heet <b>natural alignment</b>. Adres 0x12056 is geen veelvoud van 4, dus schuift de compiler op naar 0x12058. De ongebruikte bytes heten <b>padding</b>. De precieze regels hoef je niet te kennen, maar je moet padding wel herkennen als je in het geheugen kijkt.</p>
       <h2>Operatoren</h2>
       ${tabel(['Soort', 'Operatoren'], [['Rekenen', '<code>+ - * / %</code>'], ['Vergelijken', '<code>== != &lt; &lt;= &gt; &gt;=</code>'], ['Logisch', '<code>&amp;&amp;</code> (en), <code>||</code> (of), <code>!</code> (niet)'], ['Per bit', '<code>&amp;</code> (and), <code>|</code> (or), <code>^</code> (xor), <code>~</code> (not)'], ['Schuiven', '<code>&lt;&lt; &gt;&gt;</code>']])}
-      <p>Waar is in C het getal 1 en onwaar het getal 0, dus <code>3 &gt; 4</code> is 0. Omgekeerd telt elk getal behalve 0 als waar. Let op het verschil tussen <code>&amp;&amp;</code> en <code>&amp;</code>. In <code>6 &amp;&amp; 3</code> zijn beide getallen waar, dus het antwoord is 1. In <code>6 &amp; 3</code> vergelijk je bit per bit: 110 en 011 geven 010, dus 2.</p>
+      <p>Waar is in C het getal 1 en onwaar het getal 0, dus <code>3 &gt; 4</code> is 0. Omgekeerd telt elk getal behalve 0 als waar. Let op het verschil tussen <code>&amp;&amp;</code> en <code>&amp;</code>. In <code>6 &amp;&amp; 3</code> zijn beide getallen waar, dus het antwoord is 1. In <code>6 &amp; 3</code> vergelijk je bit per bit, dus 110 en 011 geven 010, of 2.</p>
       <p>De operatoren per bit doen precies wat de RISC-V-instructies met dezelfde naam doen. Deze drie vormen kom je vaak tegen.</p>
       ${code('x & (1 << i)  // niet 0 als bit i 1 is\nx | (1 << i)  // zet bit i op 1\n~x            // keer alle bits om')}
       <p>Is x bijvoorbeeld 1, dan geeft <code>x | (1 &lt;&lt; 5)</code> de bits 00 0001 en 10 0000 samen. Dat is 10 0001, of 33.</p>
@@ -105,7 +105,7 @@ deel(3, 'pointers', 'Pointers', {
   bron: 'Opname 03 Les 1, 1:07:50–1:21:43 · slides 3, p. 15',
   bouw(root) {
     tekst(root, `<p>Stel dat <code>x</code> gelijk is aan 1 en dat je <code>g(x)</code> oproept. Dan krijgt g een kopie van dat getal. Wat ze er ook mee doet, na de oproep is <code>x</code> nog altijd 1. Om <code>x</code> zelf te veranderen, moet g weten <b>waar</b> hij staat.</p>
-      <p>Daarvoor heeft C pointers. Een <b>pointer</b> is een variabele die een adres bevat. Voor elk type bestaat er een pointertype, met een sterretje erachter: <code>int *</code> is een pointer naar een int, <code>struct Item *</code> een pointer naar een Item. Het sterretje mag bij het type of bij de naam staan, dus <code>int* p</code> en <code>int *p</code> betekenen hetzelfde.</p>
+      <p>Daarvoor heeft C pointers. Een <b>pointer</b> is een variabele die een adres bevat. Voor elk type bestaat er een pointertype, met een sterretje erachter. Zo is <code>int *</code> een pointer naar een int, en <code>struct Item *</code> een pointer naar een Item. Het sterretje mag bij het type of bij de naam staan, dus <code>int* p</code> en <code>int *p</code> betekenen hetzelfde.</p>
       <h2>Het adres en de waarde</h2>
       ${code('int v = 42;\nint *p = &v;    // p is het adres van v\n*p = 7;         // v is nu 7')}
       <p>Twee tekens zijn nieuw. <code>&amp;v</code> geeft het adres van v. <code>*p</code> volgt de pointer en is de waarde op dat adres. Dat laatste heet <b>dereferencing</b>. Stel dat v op adres 1000 staat.</p>
@@ -118,7 +118,7 @@ deel(3, 'pointers', 'Pointers', {
       ${code('void g(int *p) {\n    *p = 7;\n}\n\nint main() {\n    int x = 1;\n    g(&x);       // x is nu 7\n    return 0;\n}')}
       <p>Bij de oproep komt het adres van <code>x</code> in p. Binnen g is <code>*p</code> dus dezelfde plaats in het geheugen als <code>x</code> in main. In C gebruikt men dat vaak om meer dan één resultaat terug te geven, bijvoorbeeld een uitkomst en een foutcode.</p>
       <h2>Structs en de nullpointer</h2>
-      <p>Wijst q naar een struct, dan is <code>(*q).x</code> het veld x van die struct. Omdat dat zo vaak voorkomt, bestaat er een kortere vorm: <code>q-&gt;x</code>.</p>
+      <p>Wijst q naar een struct, dan is <code>(*q).x</code> het veld x van die struct. Omdat dat zo vaak voorkomt, bestaat er een kortere vorm, namelijk <code>q-&gt;x</code>.</p>
       ${code('struct Item item;\nstruct Item *q = &item;\nq->x = 5;   // of: item.x = 5')}
       <p>De waarde 0, ook geschreven als <code>NULL</code>, betekent dat een pointer nergens naar wijst. Op adres 0 staat nooit geldige data, dus zo’n pointer mag je niet volgen.</p>
       <p>Een adres is ook gewoon een getal. Kan je er dan ook mee rekenen?</p>`);
@@ -157,7 +157,7 @@ deel(3, 'pointerrekenen', 'Rekenen met pointers', {
       ${code('struct O { char c; int i; long l; };\nstruct O o = *(struct O *) &a;')}
       ${tabel(['Veld', 'Bytes', 'Waarde'], O.map(([v, b, w]) => [v ? `<code>${v}</code>` : '', `<code>${b}</code>`, w]))}
       <p>Een cast van een pointer kost geen enkele instructie, want er verandert niets in het geheugen. Je kan een pointer ook omzetten in een geheel getal en terug. Het type <code>uintptr_t</code> is daar altijd groot genoeg voor.</p>
-      <p>De compiler controleert zo’n cast niet. Lees je een int als een long, dan neem je vier bytes mee die er toevallig achter staan. C noemt dat <b>undefined behavior</b>: er kan om het even wat gebeuren. Casts zijn dus krachtig, maar ook een klassieke bron van bugs.</p>
+      <p>De compiler controleert zo’n cast niet. Lees je een int als een long, dan neem je vier bytes mee die er toevallig achter staan. C noemt dat <b>undefined behavior</b>, en dan kan er om het even wat gebeuren. Casts zijn dus krachtig, maar ook een klassieke bron van bugs.</p>
       <p>Tot nu toe wees een pointer altijd naar een variabele die al bestond. Soms weet je vooraf niet hoeveel je er nodig hebt.</p>`);
     kern(root, ['<code>p + i</code> gaat i <b>elementen</b> verder, niet i bytes. <code>q - p</code> telt ook elementen.', 'De naam van een array wordt een pointer naar het eerste element, en <code>a[i]</code> is <code>*(a + i)</code>.', 'Een functie krijgt enkel het adres van een array. De lengte geef je apart mee.', 'Een <b>cast</b> van een pointer behoudt het adres, maar leest de bytes anders. Niemand controleert of dat zinvol is.']);
   },
@@ -198,7 +198,7 @@ deel(3, 'modules', 'Een programma in meerdere bestanden', {
   lead: 'Grote programma’s verdeel je over meerdere bestanden, maar de C-compiler bekijkt er telkens maar één. Gebruik je in <code>main.c</code> een functie uit <code>list.c</code>, dan moet je hem daarom eerst vertellen hoe die functie eruitziet.',
   bron: 'Opnames 03 Les 1, 1:46:03–1:50:01, en 03 Les 3, 1:27:11–1:28:15 · slides 3, p. 20–22',
   bouw(root) {
-    tekst(root, `<p>Elk <code>.c</code>-bestand is een <b>compilation unit</b>: de compiler verwerkt het apart, zonder de andere te bekijken. Roep je een functie uit een ander bestand op, dan moet hij toch weten welke types ze verwacht en wat ze teruggeeft. C maakt daarom een onderscheid tussen twee dingen.</p>
+    tekst(root, `<p>Elk <code>.c</code>-bestand is een <b>compilation unit</b>. De compiler verwerkt het apart, zonder de andere te bekijken. Roep je een functie uit een ander bestand op, dan moet hij toch weten welke types ze verwacht en wat ze teruggeeft. C maakt daarom een onderscheid tussen twee dingen.</p>
       <p>Een <b>declaration</b> kondigt een naam en een type aan. Een <b>definition</b> maakt de functie of de variabele ook echt.</p>
       ${naast('int f(int);\nextern int g;', 'int f(int x) {\n    return x + 1;\n}\nint g = 5;', 'Declarations', 'Definitions')}
       <p>Bij een variabele zegt <code>extern</code> dat ze in een ander bestand gemaakt wordt. De declaration van een functie heet een <b>prototype</b>. Ze mag in elk bestand staan dat de functie gebruikt. De definition staat in precies één bestand.</p>

@@ -15,7 +15,7 @@ deel(5, 'branches', 'Wat komt er na een branch?', {
       ${rooster([b, [na[0], [...fase(2, ['IF', 'ID', 'EX']), ...weg(5, 2)]], [na[1], [...fase(3, ['IF', 'ID']), ...weg(5, 3)]], [na[2], [...fase(4, ['IF']), ...weg(5, 4)]], doel(5)], 9, 'De beslissing valt in cyclus 4. Drie instructies worden weggegooid, en het doel wordt opgehaald in cyclus 5.')}
       <p>Die drie mogen niets veranderen. Gelukkig heeft nog geen enkele iets geschreven, want dat gebeurt pas in MEM en WB. De processor zet hun stuursignalen op 0, zoals bij een stall. Ze worden bubbles, in de figuur de streepjes. Dat heet een <b>flush</b>. Hier kost hij drie cycli.</p>
       <h2>Vroeger beslissen</h2>
-      <p>Hoe vroeger de beslissing valt, hoe minder er weg moet. Daarom verhuist men ze naar ID. Het doel uitrekenen kan daar gemakkelijk, want de PC en de immediate staan al in IF/ID. Om de registers te vergelijken is er een extra circuitje nodig: een XOR per bit, en een OR die kijkt of er ergens een verschil is.</p>
+      <p>Hoe vroeger de beslissing valt, hoe minder er weg moet. Daarom verhuist men ze naar ID. Het doel uitrekenen kan daar gemakkelijk, want de PC en de immediate staan al in IF/ID. Om de registers te vergelijken is er een extra circuitje nodig, met een XOR per bit, en een OR die kijkt of er ergens een verschil is.</p>
       ${rooster([b, [na[0], [...fase(2, ['IF']), ...weg(3, 4)]], doel(3)], 9, 'De beslissing valt in cyclus 2. Eén instructie wordt weggegooid, en het doel wordt opgehaald in cyclus 3.')}
       <p>Nu gaat er nog maar één cyclus verloren. Vanaf hier nemen we aan dat onze pipeline zo werkt.</p>
       <h2>De prijs</h2>
@@ -36,10 +36,10 @@ deel(5, 'voorspellen', 'Beter gokken', {
     tekst(root, `<p>De processor kijkt dan naar wat de branch vroeger deed. Dat heet <b>dynamic branch prediction</b>. Altijd ‘springt niet’ zeggen is ook een voorspelling, maar onderaan een lus is ze bijna altijd fout.</p>
       ${extra(`<p>Het geheugen daarvoor heet de <b>branch prediction buffer</b>. Je zoekt erin op met de laatste bits van het adres van de branch. Twee branches kunnen zo op dezelfde plaats uitkomen en elkaar in de war brengen. Dat geeft een slechtere gok, maar nooit een fout resultaat, want na een foute gok volgt een flush.</p>
       <h2>Eén bit</h2>
-      <p>Het eenvoudigst is één bit per branch: voorspel wat hij de vorige keer deed. We schrijven T als een branch springt (taken) en N als hij dat niet doet (not taken).</p>
+      <p>Het eenvoudigst is één bit per branch. Je voorspelt dan wat hij de vorige keer deed. We schrijven T als een branch springt (taken) en N als hij dat niet doet (not taken).</p>
       <p>Neem een lus van vijf rondes, met onderaan een branch. Die springt vier keer terug en de vijfde keer niet. Het programma loopt twee keer door de lus, en deed dat vroeger ook al eens. Een rode letter is een foute voorspelling.</p>
       ${tabel(['', ...echt.map((_, i) => i + 1), 'fout'], [['Echt', ...echt.map(L), ''], rij('1 bit', een), rij('2 bits', twee)], { cls: 'waarheid smal' })}
-      <p>Met één bit gaat het twee keer per lus mis. De laatste ronde is onvermijdelijk: alles wees erop dat hij weer zou springen. Maar daarna onthoudt de bit N, en gaat ook de eerste ronde van de volgende keer mis.</p>
+      <p>Met één bit gaat het twee keer per lus mis. De laatste ronde is onvermijdelijk, want alles wees erop dat hij weer zou springen. Maar daarna onthoudt de bit N, en gaat ook de eerste ronde van de volgende keer mis.</p>
       <h2>Twee bits</h2>
       <p>Eén uitzondering mag het geheugen niet meteen omgooien. Met twee bits zijn er vier toestanden, en elke uitkomst schuift er één op.</p>
       ${voorspelfiguur()}
@@ -57,7 +57,7 @@ deel(5, 'exceptions', 'Als er iets misgaat', {
   lead: 'Soms kan een programma niet gewoon verder, bijvoorbeeld omdat de 32 bits die de processor ophaalt geen instructie zijn. Dan moet de processor zelf ingrijpen.',
   bron: 'Opname 05 Les 2, 2:07:34–2:29:06 · slides 5, p. 83–88 · boek §4.10',
   bouw(root) {
-    tekst(root, `<p>Hij onderbreekt het programma en springt naar code van het besturingssysteem. Je kent iets gelijkaardigs uit Python: een fout zoals delen door nul geeft een exception, en die springt naar een <code>except</code>-blok als er een is. Hier gebeurt dat in hardware.</p>
+    tekst(root, `<p>Hij onderbreekt het programma en springt naar code van het besturingssysteem. Je kent iets gelijkaardigs uit Python. Een fout zoals delen door nul geeft een exception, en die springt naar een <code>except</code>-blok als er een is. Hier gebeurt dat in hardware.</p>
       <p>Een <b>exception</b> is een onverwachte gebeurtenis die de gewone volgorde doorbreekt. RISC-V kent twee soorten.</p>
       <ul><li>Een <b>synchronous exception</b> komt door één bepaalde instructie. Ze bestaat niet, of ze leest een adres waar geen geheugen is. Ook <code>ecall</code> uit module 2 werkt zo.</li><li>Een <b>interrupt</b> komt van buitenaf. Je drukt een toets in, of een timer loopt af. Geen enkele instructie is daar de oorzaak van.</li></ul>
       <h2>Een onverwachte functieoproep</h2>
@@ -88,7 +88,7 @@ deel(5, 'ilp', 'Meer dan één instructie per cyclus', {
     const aantalI = S => S.flat().filter(t => t !== '–').length, schema = S => tabel(['', 'Rekenen of branch', 'Load of store'], S.map((r, i) => [i + 1, ...r.map(t => t === '–' ? '–' : `<code>${t}</code>`)]), { cls: 'smal' }), cpi = S => komma(S.length / aantalI(S), 2);
     tekst(root, `<p>Vandaag doet bijna elke processor dat. Dat instructies van één programma deels tegelijk kunnen, heet <b>instruction-level parallelism</b>, kortweg ILP. Pipelining is er de eerste vorm van. Als programmeur hoef je er niets voor te doen.</p>
       <p>Wil je er meer uithalen, dan zijn er twee wegen. De eerste is een <b>diepere pipeline</b>, met meer en kortere stages. Dat heeft een grens. Het wordt steeds moeilijker om het werk in even lange stukken te knippen, en een foute voorspelling kost meer cycli.</p>
-      <p>De tweede is <b>multiple issue</b>: start in elke cyclus meerdere instructies. De CPI kan dan onder 1 zakken. Vaak draait men het getal om, en spreekt men van <b>IPC</b>, instructies per cyclus.</p>
+      <p>De tweede is <b>multiple issue</b>, waarbij je in elke cyclus meerdere instructies start. De CPI kan dan onder 1 zakken. Vaak draait men het getal om, en spreekt men van <b>IPC</b>, instructies per cyclus.</p>
       <h2>De compiler maakt paren</h2>
       <p>Bij <b>static multiple issue</b> kiest de compiler vooraf welke instructies samen starten. Zo’n groep heet een <b>issue packet</b>. Je kan het zien als één lange instructie die meerdere dingen doet. Daarom heet dit ook <b>VLIW</b>, voor very long instruction word.</p>
       <p>Niet elke combinatie mag. Neem een processor die telkens één rekeninstructie of branch start, samen met één load of store. Er zijn dan twee instructies per cyclus op te halen, en er komen extra poorten bij op de register file. Er is ook een tweede Imm Gen nodig, en een tweede optelling voor het adres. Maar het data memory krijgt nog altijd maar één adres. Hoe meer je toelaat, hoe meer hardware je moet verdubbelen.</p>
@@ -126,7 +126,7 @@ deel(5, 'dynamisch', 'De processor kiest zelf', {
       <p>De uitkomst gaat nog niet naar de registers. Ze wacht in de <b>commit unit</b>, in een lijst die de <b>reorder buffer</b> heet. Pas als alle oudere instructies klaar zijn, wordt ze echt weggeschreven. Dat heet <b>in-order commit</b>. In ons voorbeeld is de <code>sub</code> eerst uitgerekend, maar komt t3 pas in de register file na t0 en t1.</p>
       <p>Geeft de <code>lw</code> een exception, dan is er nog niets van de <code>sub</code> te zien. De exception blijft dus precise.</p>
       <h2>Verder kijken dan je weet</h2>
-      <p>Om genoeg instructies te vinden, moet de processor ook voorbij een branch kijken. Hij voorspelt de uitkomst en rekent al verder. Dat is <b>speculation</b>: werken op basis van een gok. Hij kan ook gokken dat een load een ander adres leest dan de store ervoor.</p>
+      <p>Om genoeg instructies te vinden, moet de processor ook voorbij een branch kijken. Hij voorspelt de uitkomst en rekent al verder. Werken op basis van een gok heet <b>speculation</b>. Hij kan ook gokken dat een load een ander adres leest dan de store ervoor.</p>
       <p>Was de gok fout, dan staat het resultaat nog in de reorder buffer, en gooit de processor het weg. Zo speculeren processors vandaag soms honderd instructies ver.</p>
       <p>Helemaal zonder sporen is dat niet. Een aanvaller kan soms meten wat het weggegooide werk deed. In 2018 bleek dat zo geheime data kunnen lekken. Die aanval kreeg de naam <b>Spectre</b>.</p>
       <h2>Blijft de compiler nuttig?</h2>

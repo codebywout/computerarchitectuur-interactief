@@ -12,7 +12,7 @@ deel(2, 'geheugen', 'Laden en bewaren', {
         label(110, 12, 'registers', 'as grijs') + label(16, 41, 'a0', 'links c') + doos(48, 26, 124, 30, '0x20000', 'geel', '', 'c') + label(16, 103, 't0', 'links c') + doos(48, 88, 124, 30, '43', 'blauw', '', 'c')
         + label(324, 12, 'geheugen', 'as grijs') + ['0x20000', '0x20004', '0x20008', '0x2000c'].map((a, i) => label(282, 41 + i * 31, a, 'rechts c as') + doos(288, 26 + i * 31, 84, 31, i === 2 ? '43' : '', i === 2 ? 'blauw' : '', '', 'c')).join('')
         + pijl([[226, 97], [176, 97]], 'b') + label(201, 84, 'lw', 'c b') + pijl([[176, 110], [226, 110]], 'g') + label(201, 126, 'sw', 'c g') + pijl([[176, 41], [226, 41]]) + pijl([[374, 41], [384, 41], [384, 103], [374, 103]]) + label(390, 72, '+8', 'links c'))}
-      <p>De offset is weer een immediate van 12 bits. Je schrijft hem decimaal, of hexadecimaal met <code>0x</code> ervoor, en ook een offset van nul moet er staan: <code>0(a0)</code>.</p>
+      <p>De offset is weer een immediate van 12 bits. Je schrijft hem decimaal, of hexadecimaal met <code>0x</code> ervoor, en ook een offset van nul moet er staan, zoals in <code>0(a0)</code>.</p>
       <p>Let op de volgorde bij een store. Bij alle vorige instructies stond de bestemming vooraan, maar in <code>sw t0, 8(a0)</code> is t0 de <b>bron</b>. Een store verandert geen enkel register.</p>
       <h2>Een adres is niet de inhoud</h2>
       <p>Op huisnummer 12 kunnen vier mensen wonen, en aan het nummer zie je dat niet. Zo kan op adres 0x20000 het getal 43 staan. Een register kan het ene of het andere bevatten, en het is aan jou om te onthouden welk van de twee het is. Dit is de meest gemaakte fout bij het programmeren in assembly.</p>
@@ -34,7 +34,7 @@ deel(2, 'bytevolgorde', 'Bytes in een word', {
   bron: 'Opnames 02 Les 2, 32:08–39:25 en 02 Les 3, 27:55–41:16 · slides 2, p. 24–26 · boek §2.3, §2.4 en §2.9',
   bouw(root) {
     tekst(root, `<p>Er is niets misgegaan. Elk adres hoort bij één byte, dus een word vult vier adressen na elkaar. In welke volgorde die vier bytes staan, moet iemand ooit kiezen, en er zijn twee redelijke mogelijkheden.</p>
-      <p>Bij <b>little-endian</b> staat de minst belangrijke byte op het laagste adres, bij <b>big-endian</b> de meest belangrijke. Voor het word <code>0x12345678</code> op adres 0x1000 geeft dat:</p>
+      <p>Bij <b>little-endian</b> staat de minst belangrijke byte op het laagste adres, bij <b>big-endian</b> de meest belangrijke. Voor het word <code>0x12345678</code> op adres 0x1000 zie je hier het verschil.</p>
       ${tekening(420, 258, 'In het register staat 12 34 56 78. Bij big-endian komen de bytes in die volgorde in het geheugen, bij little-endian omgekeerd: 78 56 34 12.',
         ['12', '34', '56', '78'].map((t, i) => { const k = ['blauw', '', '', 'groen'][i], x = 112 + i * 76, m = x + 35, c = ['b', '', '', 'g'][i], z = 112 + (3 - i) * 76 + 35; return doos(x, 24, 70, 30, t, k, '', 'c') + pijl([[m, 82], [m, 56]], c) + doos(x, 112, 70, 32, t, k, '', 'c') + pijl([[m, 146], [z, 194]], c) + doos(z - 35, 196, 70, 30, t, k, '', 'c') + label(m, 12, `0x100${i}`, 'c as') + label(m, 242, `0x100${i}`, 'c as'); }).join('')
         + ['12', '34', '56', '78'].map((t, i) => `<path class="${['b', '', '', 'g'][i]}" d="M${147 + i * 76} 82V110"/>`).join('') + label(4, 39, 'Big-endian', 'links') + label(4, 128, 'Register', 'links vet') + label(4, 211, 'Little-endian', 'links'))}
@@ -67,7 +67,7 @@ deel(2, 'arrays', 'Arrays', {
       ${strook([['10', 4, '', 'a[0]'], ['20', 4, '', 'a[1]'], ['30', 4, 'groen', 'a[2]'], ['40', 4, '', 'a[3]']], { U: 24, adres: a => `+${a}`, aria: 'Array van vier words' })}
       <p>Elk word is 4 bytes groot, dus element 2 begint 2 · 4 = 8 bytes na het begin. Voor elke array geldt dezelfde formule.</p>
       <p class="formule">adres van a[i] = beginadres + i · grootte van een element</p>
-      <p>Begint de array op 0x2000, dan staat a[2] op 0x2008. Bij doublewords van 8 bytes zou a[2] op 0x2010 staan, bij bytes op 0x2002. Je ziet ook waarom men vanaf 0 telt: a[0] staat precies op het beginadres. Wie dat ene adres kent, kan aan elk element, en daarom stelt men een array voor door haar beginadres.</p>
+      <p>Begint de array op 0x2000, dan staat a[2] op 0x2008. Bij doublewords van 8 bytes zou a[2] op 0x2010 staan, bij bytes op 0x2002. Je ziet ook waarom men vanaf 0 telt, want a[0] staat precies op het beginadres. Wie dat ene adres kent, kan aan elk element, en daarom stelt men een array voor door haar beginadres.</p>
       <p>De klassieke fout is 1 optellen om bij het volgende word te komen. Python en C houden rekening met de grootte van een element, maar in assembly doe je dat zelf.</p>
       <h2>Als je de index kent</h2>
       <p>Weet je bij het schrijven al welk element je nodig hebt, dan reken je de offset vooraf uit. Neem <code>a[5] = h + a[3]</code>, met het beginadres in a0 en h in a1. Element 3 staat 12 bytes ver en element 5 staat 20 bytes ver.</p>
@@ -76,7 +76,7 @@ deel(2, 'arrays', 'Arrays', {
       <p>Vaak ken je de index niet vooraf, bijvoorbeeld omdat hij in een lus verandert. Een offset moet een constante zijn, dus <code>lw t1, a1(a0)</code> bestaat niet. Je berekent het adres dan zelf. Vermenigvuldigen met 4 doe je door twee plaatsen naar links te schuiven.</p>
       ${code(P)}
       ${verloop(P, ['a0', 'a1', 't0', 't1'])}
-      <p>Met <code>.word 10, 20, 30, 40</code> zet je vier words na elkaar klaar. Wil je enkel plaats reserveren, dan schrijf je <code>.zero 16</code>: 16 bytes met waarde 0, genoeg voor vier words.</p>
+      <p>Met <code>.word 10, 20, 30, 40</code> zet je vier words na elkaar klaar. Wil je enkel plaats reserveren, dan schrijf je <code>.zero 16</code>. Dat zijn 16 bytes met waarde 0, genoeg voor vier words.</p>
       <p>De formule werkt voor elementen van elke grootte. Is een element zelf een array, dan heb je een tabel. Bij een matrix met rijen van 10 words is elke rij 40 bytes groot, en m[i][j] staat dus 40 · i + 4 · j bytes na het begin.</p>
       <p>Sommige computers eisen dat een word op een veelvoud van 4 begint, een <b>alignment restriction</b>. RISC-V eist dat niet, al is uitgelijnde data meestal wel sneller.</p>
       <p>Om alle elementen te doorlopen, wil je dezelfde instructies telkens opnieuw uitvoeren. Daarvoor moet het programma kunnen springen.</p>`);

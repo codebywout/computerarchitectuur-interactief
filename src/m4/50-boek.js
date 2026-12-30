@@ -38,11 +38,11 @@ deel(4, 'structuur', 'Vaste structuren en een volledige ALU', {
   nietles: 'Dit onderdeel staat enkel in het boek. Aftrekken en de test op nul maak je wel in het <a href="#m4-huiswerk">huiswerk</a>.',
   bouw(root) {
     const a = 7, b = 6;
-    tekst(root, `<p>De formule met mintermen heeft altijd dezelfde vorm: een aantal AND-termen, verbonden met OR. Dat heet een <b>sum of products</b>. Er zijn dus maar twee lagen poorten nodig, buiten het omkeren van de ingangen. Zoiets kan je als een vast rooster op een chip zetten.</p>
+    tekst(root, `<p>De formule met mintermen heeft altijd dezelfde vorm, met een aantal AND-termen, verbonden met OR. Dat heet een <b>sum of products</b>. Er zijn dus maar twee lagen poorten nodig, buiten het omkeren van de ingangen. Zoiets kan je als een vast rooster op een chip zetten.</p>
       <p>Een <b>PLA</b> (programmable logic array) is zo’n rooster. De eerste laag maakt de termen, de tweede combineert ze per uitgang. Enkel rijen met een 1 kosten iets, en een term die twee uitgangen nodig hebben, maak je maar één keer.</p>
       <p>Een <b>ROM</b> (read-only memory) pakt het anders aan. Ze bewaart gewoon de hele truth table. De ingangen vormen het adres, en op dat adres staan de uitgangen. Met 10 ingangen en 4 uitgangen zijn dat 2¹⁰ × 4 = ${duizend(`${2 ** 10 * 4}`)} bits. Elke ingang erbij verdubbelt dat. Een ROM is dus vaak groter, maar bij een andere functie verander je enkel de inhoud.</p>
       <h2>Als het niet uitmaakt</h2>
-      <p>Soms maakt een waarde in de truth table niet uit. Je schrijft dan een X, een <b>don’t care</b>. Bij een uitgang betekent dat: kies zelf maar 0 of 1. Bij een ingang betekent het dat de uitgang er niet van afhangt, en vervangt één rij er twee. Bij een mux met sel = 0 doet i1 er bijvoorbeeld niet toe.</p>
+      <p>Soms maakt een waarde in de truth table niet uit. Je schrijft dan een X, een <b>don’t care</b>. Bij een uitgang mag je dan zelf 0 of 1 kiezen. Bij een ingang betekent het dat de uitgang er niet van afhangt, en vervangt één rij er twee. Bij een mux met sel = 0 doet i1 er bijvoorbeeld niet toe.</p>
       ${waarheid(['sel', 'i1', 'i0', 'o'], [[0, 'X', 0, 0], [0, 'X', 1, 1], [1, 0, 'X', 0], [1, 1, 'X', 1]])}
       <p>Zo worden acht rijen er vier. De tool gebruikt die vrijheid om een kleiner circuit te vinden. Verwar deze X niet met de X in een simulatie, want die betekent ‘onbekend’.</p>
       <h2>De ALU afwerken</h2>
@@ -72,7 +72,7 @@ deel(4, 'timing', 'Setup time en de register file', {
       <p>Rechts staat het lezen. Een mux krijgt het nummer 1 en laat de inhoud van dat register door. Dat gaat zonder klok. Zo’n uitgang heet een <b>read port</b>. De echte register file heeft er twee, en dus twee muxen die elk uit 32 registers kiezen.</p>
       <h2>Lezen en schrijven tegelijk</h2>
       <p>Lees je een register in dezelfde cyclus waarin je het schrijft, dan krijg je de oude waarde. De nieuwe staat er pas na de flank. Voor een instructie zoals <code>addi t0, t0, 1</code> is dat net wat je wil. De ALU rekent de hele cyclus met de oude t0, en op het einde komt de nieuwe erin.</p>
-      <p>Registers, een ALU, muxen en een klok: meer heb je niet nodig om een processor te bouwen.</p>`);
+      <p>Registers, een ALU, muxen en een klok, meer heb je niet nodig om een processor te bouwen.</p>`);
     kern(root, ['De ingang van een flip-flop moet stilstaan tijdens de <b>setup time</b> en de <b>hold time</b>.', 'Een cyclus duurt minstens het traagste pad plus de setup time.', 'In een <b>register file</b> kiest een decoder waar je schrijft, en een mux wat je leest.']);
   },
 });

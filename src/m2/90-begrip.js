@@ -8,15 +8,15 @@ deel(2, 'begrip', 'Begrip toetsen', {
       ['Schrijf 0x2F6 binair en decimaal.', `<p>Cijfer per cijfer: 0010 1111 0110. Decimaal is het 2 · 256 + 15 · 16 + 6 = ${0x2F6}.</p>`],
       ['Schrijf −37 als signed byte, binair en hexadecimaal.', `<p>37 is ${perVier(tweeB(37, 8))}. Omdraaien geeft ${perVier(tweeB(~37, 8))}, en met 1 erbij krijg je <b>${perVier(tweeB(-37, 8))}</b>, of 0x${(256 - 37).toString(16).toUpperCase()}.</p>`],
       ['Een byte heeft het patroon 1111 0000. Welk getal is dat unsigned, en welk signed?', `<p>Unsigned is het ${0xF0}. Signed is het −128 + 64 + 32 + 16 = −16.</p>`],
-      ['Met 4 bits tel je 0111 en 0001 op. Is er overflow?', '<p>De bits worden 1000. Unsigned klopt dat, want 7 + 1 = 8. Signed is er wel overflow: twee positieve getallen geven −8.</p>'],
+      ['Met 4 bits tel je 0111 en 0001 op. Is er overflow?', '<p>De bits worden 1000. Unsigned klopt dat, want 7 + 1 = 8. Signed is er wel overflow, want twee positieve getallen geven −8.</p>'],
       ['Waarom is er geen aparte optelling voor signed en unsigned, maar wel een aparte vergelijking?', '<p>Dankzij two’s complement zijn de bits van een som in beide gevallen dezelfde. Of een getal kleiner is dan een ander, hangt wel af van hoe je de bits leest. Een register vol enen is signed −1 en unsigned het grootste getal.</p>'],
     ]);
     vragen(root, 'Registers en geheugen', [
       ['Hoe lees je bits 6 tot 4 van a0?', `<p>Schuif ze naar rechts en wis de rest. Een veld van drie bits heeft het masker 0b111 nodig.</p>${code('srli t0, a0, 4\nandi t0, t0, 0b111')}`],
-      ['x is een label in <code>.data</code>. Wat zet <code>la t0, x</code> in t0, en hoe krijg je de waarde van x?', '<p>Het adres van x, dus de plaats waar de waarde staat. De waarde zelf krijg je met een load op dat adres: <code>lw t1, 0(t0)</code>.</p>'],
-      ['Op adres 0x3000 staan de bytes 01 02 03 84. Wat geven lw, lh en lb met dat adres op RV64?', `<p>RISC-V is little-endian, dus <code>lw</code> leest 0x84030201. De hoogste bit is 1, dus na sign extension is dat negatief: ${Riscv.getal(BigInt.asIntN(32, 0x84030201n))}. <code>lh</code> leest 0x0201 = ${0x0201}, en <code>lb</code> leest 1.</p>`],
+      ['x is een label in <code>.data</code>. Wat zet <code>la t0, x</code> in t0, en hoe krijg je de waarde van x?', '<p>Het adres van x, dus de plaats waar de waarde staat. De waarde zelf krijg je met een load op dat adres, dus met <code>lw t1, 0(t0)</code>.</p>'],
+      ['Op adres 0x3000 staan de bytes 01 02 03 84. Wat geven lw, lh en lb met dat adres op RV64?', `<p>RISC-V is little-endian, dus <code>lw</code> leest 0x84030201. De hoogste bit is 1, dus na sign extension is dat negatief, namelijk ${Riscv.getal(BigInt.asIntN(32, 0x84030201n))}. <code>lh</code> leest 0x0201 = ${0x0201}, en <code>lb</code> leest 1.</p>`],
       ['Wanneer geven <code>lb</code> en <code>lbu</code> hetzelfde resultaat?', '<p>Als de hoogste bit van de byte 0 is, dus als de byte unsigned kleiner is dan 128. Beide vullen dan aan met nullen.</p>'],
-      ['Een array van doublewords begint op 0x4000. Op welk adres staat element 3?', '<p>Een doubleword is 8 bytes, dus 3 · 8 = 24 = 0x18 bytes verder: 0x4018.</p>'],
+      ['Een array van doublewords begint op 0x4000. Op welk adres staat element 3?', '<p>Een doubleword is 8 bytes, dus 3 · 8 = 24 = 0x18 bytes verder. Het element staat dus op 0x4018.</p>'],
     ]);
     vragen(root, 'Sprongen, functies en tekst', [
       ['Je wil code enkel uitvoeren als a0 &gt; 0. Welke branch zet je ervoor?', `<p>Een branch die erover springt als a0 ≤ 0, dus als 0 ≥ a0.</p>${code('bge zero, a0, einde')}`],
@@ -24,7 +24,7 @@ deel(2, 'begrip', 'Begrip toetsen', {
       ['Een array heeft 6 words en begint op adres p. Bij welk adres stopt een lus met een pointer?', '<p>Bij p + 24, net voorbij het laatste element. Op p + 20 begint het laatste element zelf, en dat moet nog verwerkt worden.</p>'],
       ['Wat staat er in ra na <code>jal ra, f</code> op adres 0x10020?', '<p>0x10024, het adres van de volgende instructie.</p>'],
       ['Waarom keert een functie terug met jalr en niet met jal?', '<p>Het doel van <code>jal</code> ligt vast in de code. Een functie moet telkens naar een andere plaats terug, en dat adres staat in een register.</p>'],
-      ["Hoeveel bytes neemt de string \"RISC-V\" in, en hoe maak je van het teken '9' het getal 9?", "<p>7 bytes: zes tekens en de byte 0. Van een cijferteken trek je 48 af, want '0' is 48 en '9' is 57.</p>"],
+      ["Hoeveel bytes neemt de string \"RISC-V\" in, en hoe maak je van het teken '9' het getal 9?", "<p>7 bytes, namelijk zes tekens en de byte 0. Van een cijferteken trek je 48 af, want '0' is 48 en '9' is 57.</p>"],
     ]);
     vragen(root, 'Floats en instructies in bits', [
       ['Welk getal is 0 1000 100 in het oefenformaat met 4 bits exp en 3 bits frac?', '<p>E = 8 − 7 = 1 en M = 1,100 = 1,5. Het getal is 1,5 · 2 = 3.</p>'],

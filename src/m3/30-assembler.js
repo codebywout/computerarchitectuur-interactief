@@ -92,16 +92,16 @@ deel(3, 'didactisch', 'Binnenin een compiler: de lexer', {
   lead: 'Voor een compiler is je programma eerst gewoon een lange reeks tekens. Hier zie je in welke stappen hij daar assembly van maakt, en hoe hij in de eerste stap de woorden herkent.',
   bron: 'Opname 03 Les 3, 0:09–6:29, 34:45–39:26, 46:40–48:05 en 1:08:13–1:15:56 · slides 3, p. 51, 53 en 57',
   bouw(root) {
-    tekst(root, `<p>Tot nu toe vertaalden we voorbeelden met de hand. Bij het vak hoort een volledige toolchain in Python, in de map <code>04-toolchain</code>. Ze is klein genoeg om te lezen: ongeveer 1600 lijnen voor de compiler, 900 voor de assembler en 250 voor de linker. Ze maakt code voor RV32, dus een int en een pointer zijn hier allebei 4 bytes groot.</p>
+    tekst(root, `<p>Tot nu toe vertaalden we voorbeelden met de hand. Bij het vak hoort een volledige toolchain in Python, in de map <code>04-toolchain</code>. Ze is klein genoeg om te lezen, met ongeveer 1600 lijnen voor de compiler, 900 voor de assembler en 250 voor de linker. Ze maakt code voor RV32, dus een int en een pointer zijn hier allebei 4 bytes groot.</p>
       <p>We volgen één programma door die compiler, van de tekst tot de assembly.</p>
       ${code('int main() {\n    return 3 * (4 + 5);  // 27\n}')}
-      <p>Jij ziet meteen een functie met een berekening erin. De compiler krijgt een string, zoals een string in Python. Hij ziet dus enkel tekens na elkaar: een i, een n, een t, een spatie, een m enzovoort. Nergens staat dat <code>main</code> een naam is, of dat 4 en 5 samen horen.</p>
+      <p>Jij ziet meteen een functie met een berekening erin. De compiler krijgt een string, zoals een string in Python. Hij ziet dus enkel tekens na elkaar, een i, een n, een t, een spatie, een m enzovoort. Nergens staat dat <code>main</code> een naam is, of dat 4 en 5 samen horen.</p>
       <h2>Drie fasen</h2>
       <p>Een compiler pakt dat aan zoals jij een zin in een vreemde taal vertaalt. Eerst herken je de woorden. Dan zoek je hoe ze samenhangen, bijvoorbeeld wat het onderwerp is. Pas daarna schrijf je de vertaling op. Bij een compiler heten die drie fasen zo.</p>
       ${tabel(['Fase', 'Krijgt', 'Maakt', 'Vergelijk met'], [['<b>Lexer</b>', 'tekst', 'een lijst van tokens', 'woorden herkennen'], ['<b>Parser</b>', 'de tokens', 'een boom', 'de zin ontleden'], ['<b>Code generator</b>', 'de boom', 'assembly', 'de vertaling schrijven']])}
       <p>Elke fase werkt verder met wat de vorige maakte. De lexer en de parser vind je in bijna elke compiler terug. In dit deel bekijken we de lexer.</p>
       <h2>Van tekst naar tokens</h2>
-      <p>De <b>lexer</b> knipt de tekst in <b>tokens</b>. Een token is het kleinste stuk van een programma dat iets betekent, zoals een woord, een getal of een haakje. Bij elk token noteert hij twee dingen: de tekst zelf en de <b>soort</b>.</p>
+      <p>De <b>lexer</b> knipt de tekst in <b>tokens</b>. Een token is het kleinste stuk van een programma dat iets betekent, zoals een woord, een getal of een haakje. Bij elk token noteert hij twee dingen, de tekst zelf en de <b>soort</b>.</p>
       ${tabel(['Soort', 'Wat is het?', 'In ons programma'], [['keyword', 'een woord met een vaste betekenis in C', '<code>int</code> <code>return</code>'], ['identifier', 'een naam die de programmeur koos', '<code>main</code>'], ['getal', 'een of meer cijfers', '<code>3</code> <code>4</code> <code>5</code>'], ['symbool', 'een teken zoals een haakje of een plus', '<code>(</code> <code>)</code> <code>{</code> <code>}</code> <code>*</code> <code>+</code> <code>;</code>']])}
       <p>De soort is handig voor de volgende fase. Die wil vaak enkel weten of er een getal staat, en niet welk getal.</p>
       <p>De lexer begint vooraan en herhaalt telkens dezelfde stap. Hij kijkt welk stuk er nu staat, knipt het af en gaat verder met de rest. Is het een token, dan zet hij het achteraan in een lijst. Spaties, nieuwe regels en commentaar gooit hij weg, want die zijn enkel nuttig voor wie de code leest. Zo beginnen de eerste stappen.</p>
@@ -147,9 +147,9 @@ deel(3, 'parser', 'De parser en de syntax tree', {
       <p>Voor berekeningen volstaan drie regels. In de echte grammar staat er meer, bijvoorbeeld voor <code>&lt;</code>, voor <code>%</code> en voor een oproep.</p>
       ${code('add     ::= mul { ("+" | "-") mul }\nmul     ::= primary { ("*" | "/") primary }\nprimary ::= NUMBER | IDENT | "(" add ")"')}
       ${tabel(['Regel', 'In woorden'], [['<code>add</code>', 'een som: een of meer producten, met een plus of een min ertussen'], ['<code>mul</code>', 'een product: een of meer kleine stukken, met <code>*</code> of <code>/</code> ertussen'], ['<code>primary</code>', 'een klein stuk: een getal, een naam, of een volledige som tussen haakjes']])}
-      <p>Neem <code>1 + 2 * 3</code>. Volgens <code>add</code> is dat een som van twee producten: <code>1</code> en <code>2 * 3</code>. Zo weet de parser dat het product samen hoort, en dus eerst komt. Die voorrang zit dus in de regels zelf. Wil je in een product toch een som zetten, dan kan dat enkel via <code>primary</code>, en daar horen haakjes bij.</p>
+      <p>Neem <code>1 + 2 * 3</code>. Volgens <code>add</code> is dat een som van twee producten, namelijk <code>1</code> en <code>2 * 3</code>. Zo weet de parser dat het product samen hoort, en dus eerst komt. Die voorrang zit dus in de regels zelf. Wil je in een product toch een som zetten, dan kan dat enkel via <code>primary</code>, en daar horen haakjes bij.</p>
       <h2>Van regels naar functies</h2>
-      <p>De parser van de cursus is rechtstreeks uit die regels opgebouwd: bij bijna elke regel hoort één functie. Vermeldt een regel een ander onderdeel, dan roept de functie de functie van dat onderdeel op. Dat heet <b>recursive descent</b>. Dit is een vereenvoudigde versie van twee ervan. <code>kijk()</code> geeft het volgende token maar laat het staan, en <code>neem()</code> haalt het uit de lijst.</p>
+      <p>De parser van de cursus is rechtstreeks uit die regels opgebouwd, en bij bijna elke regel hoort één functie. Vermeldt een regel een ander onderdeel, dan roept de functie de functie van dat onderdeel op. Dat heet <b>recursive descent</b>. Dit is een vereenvoudigde versie van twee ervan. <code>kijk()</code> geeft het volgende token maar laat het staan, en <code>neem()</code> haalt het uit de lijst.</p>
       ${code("def parse_add():\n    e = parse_mul()\n    while kijk() in ('+', '-'):\n        op = neem()\n        e = (op, e, parse_mul())\n    return e\n\ndef parse_primary():\n    t = neem()\n    if t == '(':\n        e = parse_add()\n        verwacht(')')\n        return e\n    return t")}
       <p>Leg <code>parse_add</code> naast de regel <code>add</code>, en je ziet dezelfde bouw. Eerst komt er een <code>mul</code>. De accolades, ‘nul of meer keer’, zijn een while-lus geworden. Een knoop is hier een tuple met de bewerking, de linkerkant en de rechterkant. <code>parse_mul</code> ziet er net zo uit, maar met <code>*</code> en <code>/</code>, en ze roept <code>parse_primary</code> op. De functie <code>verwacht</code> neemt een token en geeft een fout als het een ander is.</p>
       <h2>Stap voor stap</h2>
@@ -184,7 +184,7 @@ deel(3, 'codegen', 'De code generator', {
   bouw(root) {
     tekst(root, `<p>De <b>code generator</b> krijgt de boom van de parser. Hij loopt langs alle knopen en schrijft voor elke knoop enkele instructies. We beginnen met de berekening <code>3 * (4 + 5)</code>, want daar zit het moeilijkste stuk.</p>
       <h2>Eén afspraak voor elke knoop</h2>
-      <p>De generator houdt zich aan één afspraak: na de code van een knoop staat de waarde van die knoop in <code>t0</code>. Voor een getal is dat eenvoudig. Bij de knoop 3 schrijft hij <code>li t0, 3</code>.</p>
+      <p>De generator houdt zich aan één afspraak. Na de code van een knoop staat de waarde van die knoop in <code>t0</code>. Voor een getal is dat eenvoudig. Bij de knoop 3 schrijft hij <code>li t0, 3</code>.</p>
       <p>Bij een bewerking zijn er twee kanten, en die komen allebei in <code>t0</code> terecht. De rechterkant zou de linkerkant dus overschrijven. Daarom gaat de linkerkant intussen op de stack. Dat geeft altijd dezelfde vijf stappen.</p>
       <ol><li>Bereken de linkerkant in <code>t0</code>.</li><li>Zet <code>t0</code> op de stack (push).</li><li>Bereken de rechterkant in <code>t0</code>.</li><li>Haal de linkerkant van de stack, in <code>t1</code> (pop).</li><li>Combineer <code>t1</code> en <code>t0</code>, en zet het resultaat in <code>t0</code>.</li></ol>
       <p>Waarom niet meteen in <code>t1</code> bewaren? Omdat de rechterkant zelf weer een bewerking kan zijn, en die gebruikt <code>t1</code> ook. Op de stack is er altijd plaats voor nog een waarde.</p>
@@ -194,7 +194,7 @@ deel(3, 'codegen', 'De code generator', {
       ${code('gen(*)\n    gen(3)       li t0, 3\n    push t0\n    gen(+)\n        gen(4)   li t0, 4\n        push t0\n        gen(5)   li t0, 5\n        pop t1\n        add      t0 = 4 + 5\n    pop t1\n    mul          t0 = 3 * 9')}
       <p>Schrijf je elke push en pop voluit, dan krijg je deze assembly.</p>
       ${code('  li   t0, 3         # links van *\n  addi sp, sp, -4\n  sw   t0, 0(sp)     # push 3\n  li   t0, 4         # links van +\n  addi sp, sp, -4\n  sw   t0, 0(sp)     # push 4\n  li   t0, 5         # rechts van +\n  lw   t1, 0(sp)     # pop 4\n  addi sp, sp, 4\n  add  t0, t1, t0    # 4 + 5\n  lw   t1, 0(sp)     # pop 3\n  addi sp, sp, 4\n  mul  t0, t1, t0    # 3 * 9')}
-      <p>In de tabel zie je wat er na elk stuk in de registers en op de stack staat. Bij de derde rij wachten er twee waarden: 3 voor het product en 4 voor de som.</p>
+      <p>In de tabel zie je wat er na elk stuk in de registers en op de stack staat. Bij de derde rij wachten er twee waarden, 3 voor het product en 4 voor de som.</p>
       ${tabel(['Na', '<code>t1</code>', '<code>t0</code>', 'Stack'], [['push 3', '', 3, '3'], ['push 4', '', 4, '3, 4'], ['<code>li t0, 5</code>', '', 5, '3, 4'], ['pop 4', 4, 5, '3'], ['<code>add</code>', 4, 9, '3'], ['pop 3', 3, 9, 'leeg'], ['<code>mul</code>', 3, 27, 'leeg']])}
       <h2>Namen</h2>
       <p>In de meeste berekeningen staan ook variabelen. De generator moet dan weten waar elke variabele zit. Daarom houdt hij een lijst bij van alle namen die op dat moment gelden, met hun type en hun plaats. Dat is zijn <b>symbol table</b>, zoals de assembler er een heeft voor labels.</p>
@@ -232,7 +232,7 @@ deel(3, 'uitvoeren', 'Van main tot executable', {
       <h2>De object module als tekst</h2>
       <p>De assembler van de cursus schrijft een object module als <b>JSON</b>, een tekstformaat dat sterk op een dictionary in Python lijkt. Ze heeft vier velden. Voor de zeven regels hierboven is dit het resultaat.</p>
       ${code('{ "text": "ef0000009308d00573000000",\n  "data": "",\n  "symbols": {\n    "_start": {\n      "section": "text",\n      "offset": 0, "global": true } },\n  "relocations": [\n    { "section": "text", "offset": 0,\n      "type": "R_RISCV_JAL",\n      "symbol": "main" } ] }')}
-      <p>In <code>text</code> staan drie instructies als hexadecimale bytes, in little-endian volgorde. De eerste is <code>ef 00 00 00</code>, of het word ${j(0)}. Dat is een <code>jal ra</code> met een lege immediate. Onder <code>relocations</code> staat waarom: main ontbreekt nog.</p>
+      <p>In <code>text</code> staan drie instructies als hexadecimale bytes, in little-endian volgorde. De eerste is <code>ef 00 00 00</code>, of het word ${j(0)}. Dat is een <code>jal ra</code> met een lege immediate. Onder <code>relocations</code> lees je dat main nog ontbreekt.</p>
       <p>Om zo’n word te maken, zoekt de assembler de instructie op in een dictionary. Daar staan het formaat, de opcode en de funct-velden. Dan schuift hij elk veld naar zijn plaats. Voor een R-type ziet dat er in Python zo uit.</p>
       ${code('def enc_r(f7, rs2, rs1, f3, rd, opc):\n    return ((f7  & 0x7f) << 25 |\n            (rs2 & 0x1f) << 20 |\n            (rs1 & 0x1f) << 15 |\n            (f3  & 0x7)  << 12 |\n            (rd  & 0x1f) << 7  |\n            (opc & 0x7f))')}
       <p>Elke <code>&amp;</code> houdt enkel de bits over die in het veld passen, elke <code>&lt;&lt;</code> zet ze op hun plaats, en elke <code>|</code> voegt ze samen. Dat is precies het schuiven en maskeren uit module 2.</p>
@@ -253,7 +253,7 @@ deel(3, 'echt', 'Echte toolchains', {
   lead: 'Voor <code>n * n</code> maakt onze compiler ruim vijftien instructies, en gcc maar twee. Toch werkt een echte toolchain volgens dezelfde stappen, en ze doet vooral meer moeite om goede code te maken.',
   bron: 'Opname 03 Les 3, 1:48:24–1:51:35 · slides 3, p. 68–70 · boek §2.12',
   bouw(root) {
-    tekst(root, `<p>Ook de ideeën erachter zijn dezelfde: secties, symbol tables, relocations en calling conventions. Enkel de namen en de omvang verschillen.</p>
+    tekst(root, `<p>Ook de ideeën erachter zijn dezelfde, zoals secties, symbol tables, relocations en calling conventions. Enkel de namen en de omvang verschillen.</p>
       ${tabel(['Stap', 'In de cursus', 'In de praktijk'], [['Compiler', '<code>compiler.py</code>', 'gcc, clang'], ['Assembler', '<code>assembler.py</code>', 'GNU as'], ['Linker', '<code>linker.py</code>', 'GNU ld, lld'], ['Loader', 'besturings\u00adsysteem', 'idem, met ld.so']])}
       <p>In plaats van JSON gebruiken ze op Linux het formaat <b>ELF</b> voor object modules en executables. ${NIET}</p>
       <p>Op twee punten gaan de echte toolchains veel verder.</p>

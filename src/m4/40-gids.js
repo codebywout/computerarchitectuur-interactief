@@ -19,7 +19,7 @@ deel(4, 'svcombi', 'Valkuilen in combinational code', {
     const a = 6, b = 1;
     tekst(root, `<p>De meeste fouten komen uit drie hoeken: de verkeerde operator, een verkeerde breedte, of een geval dat je vergat.</p>
       <h2>Bit per bit, of waar en onwaar</h2>
-      <p><code>&amp;</code> en <code>&amp;&amp;</code> lijken op elkaar. De eerste is <b>bitwise</b>: ze werkt bit per bit en geeft een vector. De tweede is <b>logical</b>. Die ziet een hele vector als waar als hij niet 0 is, en geeft één bit. Neem a = ${bin(a, 4)} en b = ${bin(b, 4)}.</p>
+      <p><code>&amp;</code> en <code>&amp;&amp;</code> lijken op elkaar. De eerste is <b>bitwise</b>. Ze werkt bit per bit en geeft een vector. De tweede is <b>logical</b>. Die ziet een hele vector als waar als hij niet 0 is, en geeft één bit. Neem a = ${bin(a, 4)} en b = ${bin(b, 4)}.</p>
       ${tabel(['Code', 'Soort', 'Resultaat'], [['<code>a &amp; b</code>', 'bitwise', bin(a & b, 4)], ['<code>a &amp;&amp; b</code>', 'logical', +!!(a && b)], ['<code>~a</code>', 'bitwise', bin(~a & 15, 4)], ['<code>!a</code>', 'logical', +!a]])}
       <p>Er is geen enkele plaats waar a en b allebei een 1 hebben, dus de eerste geeft enkel nullen. Toch zijn ze allebei verschillend van 0, en is de tweede waar. De gids raadt aan om de logical operatoren enkel met signalen van 1 bit te gebruiken.</p>
       <h2>Breder maken</h2>
@@ -52,7 +52,7 @@ deel(4, 'svseq', 'Toestand en logica uit elkaar houden', {
       ${drieluik()}
       <p>Neem een shift register van 4 bits dat drie dingen kan. De ingang <code>ctrl</code> kiest: 00 is niets doen, 01 is naar rechts schuiven, en 10 is een nieuw getal d inladen. Bij het schuiven komt <code>s_in</code> links binnen, en valt de rechtse bit eraf.</p>
       ${code("module shift_reg(\n  input  logic clk, rst, s_in,\n  input  logic [1:0] ctrl,\n  input  logic [3:0] d,\n  output logic [3:0] q,\n  output logic s_out\n);\n  logic [3:0] state, next;\n\n  // state register\n  always_ff @(posedge clk)\n    if (rst) state <= 0;\n    else     state <= next;\n\n  // next-state logic\n  always_comb\n    case (ctrl)\n      2'b01:   next = {s_in, state[3:1]};\n      2'b10:   next = d;\n      default: next = state;\n    endcase\n\n  // output logic\n  assign q = state;\n  assign s_out = state[0];\nendmodule")}
-      <p>Het blok <code>always_ff</code> is altijd hetzelfde: neem <code>next</code> over. Al het denkwerk zit in het <code>always_comb</code>-blok. We laden 1101, schuiven twee keer, doen niets, en schuiven nog eens.</p>
+      <p>Het blok <code>always_ff</code> is altijd hetzelfde en neemt <code>next</code> over. Al het denkwerk zit in het <code>always_comb</code>-blok. We laden 1101, schuiven twee keer, doen niets, en schuiven nog eens.</p>
       ${tabel(['Flank', 'ctrl', 's_in', 'q', 's_out'], r.map((x, i) => [i + 1, ...x]), { cls: 'waarheid' })}
       <p>Zo haal je uit een getal van 4 bits de bits een voor een naar buiten, op één draad.</p>
       <h2>Twee blokken, één klok</h2>

@@ -33,7 +33,7 @@ deel(6, 'hierarchie', 'Een cache ertussen', {
       <h2>De woorden die erbij horen</h2>
       <p>De kleinste hoeveelheid die je kopieert, heet een <b>block</b> of <b>cache line</b>. Vindt de processor wat hij zoekt in de cache, dan is dat een <b>hit</b>. Anders is het een <b>miss</b>.</p>
       <p>Stel dat van 1000 toegangen er 950 een hit zijn. De <b>hit rate</b> is dan 95%, en de <b>miss rate</b> is de rest, 5%.</p>
-      <p>Ook de tijden hebben een naam. De <b>hit time</b> is hoe lang een hit duurt. Daarin zit ook het nakijken of het wel een hit is. De <b>miss penalty</b> is de extra tijd van een miss: het block ophalen, en het in de cache zetten.</p>
+      <p>Ook de tijden hebben een naam. De <b>hit time</b> is hoe lang een hit duurt. Daarin zit ook het nakijken of het wel een hit is. De <b>miss penalty</b> is de extra tijd van een miss, om het block op te halen en in de cache te zetten.</p>
       <h2>Meer dan twee niveaus</h2>
       <p>Hetzelfde idee kan je herhalen. Zo krijg je een <b>memory hierarchy</b>, een reeks geheugens die telkens groter en trager worden.</p>
       ${niveaufiguur()}
@@ -50,7 +50,7 @@ deel(6, 'directmapped', 'Direct-mapped cache', {
     tekst(root, `<p>De cache moet dan enkel op die plaats kijken. Overal zoeken zou te lang duren, en dan is de winst weg.</p>
       <p>We nemen een kleine cache met 8 plaatsen, en in elke plaats past één word. Het geheugen telt 32 words, met nummers 0 tot 31. Schrijf die nummers in rijen van 8, en de kolom is de plaats in de cache.</p>
       ${plaatsfiguur()}
-      <p>Word 22 staat in kolom 6 en hoort dus op plaats 6. Je vindt die plaats met de rest van een deling: 22 = 2 × 8 + 6. In Python is dat <code>22 % 8</code>, en in de cursus schrijft men 22 mod 8. Een cache die zo werkt, heet <b>direct-mapped</b>.</p>
+      <p>Word 22 staat in kolom 6 en hoort dus op plaats 6. Je vindt die plaats met de rest van een deling, want 22 = 2 × 8 + 6. In Python is dat <code>22 % 8</code>, en in de cursus schrijft men 22 mod 8. Een cache die zo werkt, heet <b>direct-mapped</b>.</p>
       <p class="formule">plaats = nummer mod aantal plaatsen</p>
       <p>De hardware hoeft niet te delen. In het binair is 22 gelijk aan 10110. De laatste drie bits, 110, zijn 6. Die bits heten de <b>index</b>.</p>
       <h2>Welk word staat er?</h2>
@@ -109,12 +109,12 @@ deel(6, 'blokken', 'Grotere blocks', {
       <p>Met 16 bytes per block telt de offset 4 bits, want 2<sup>4</sup> = 16. Met 64 plaatsen telt de index 6 bits. Er blijven 32 − 6 − 4 = ${b.tag} bits over voor de tag.</p>
       <p>Je kan het ook uitrekenen zonder bits. Deel het adres eerst door de grootte van een block. Doe daarna hetzelfde als bij de kleine cache.</p>
       ${tabel(['Wat', 'Berekening', ''], [['blocknummer', `${A} / 16`, blok], ['index', `${blok} mod 64`, blok % 64], ['tag', `${blok} / 64, naar beneden`, Math.floor(blok / 64)]])}
-      <p>De bits zeggen hetzelfde: de index is <code>${s.slice(22, 28)}</code>, en dat is ${blok % 64}.</p>
+      <p>De bits zeggen hetzelfde. De index is <code>${s.slice(22, 28)}</code>, en dat is ${blok % 64}.</p>
       <h2>Te groot is ook niet goed</h2>
       <p>De cache blijft even groot, dus met grotere blocks zijn er minder plaatsen. Stel dat een programma twee arrays optelt. Het leest om de beurt een element uit de ene en uit de andere. Beide arrays tellen 16 words, en de tweede begint bij word 68. De cache is weer 16 words groot.</p>
       ${tabel(['Words per block', ...maten], [['Plaatsen', ...maten.map(w => 16 / w)], ['Misses op 32', ...twee]], { cls: 'waarheid smal' })}
       <p>Eerst daalt het aantal misses. Bij 8 words zijn er nog maar twee plaatsen, en dan beginnen de twee arrays elkaar te verdringen. Bij 16 is de hele cache één block. Elke toegang gooit dan het block van de andere array eruit.</p>
-      <p>Er is nog een nadeel. Een groter block ophalen duurt langer, dus stijgt de miss penalty. De beste grootte hangt af van de cache: hoe groter ze is, hoe groter haar blocks mogen zijn.</p>`);
+      <p>Er is nog een nadeel. Een groter block ophalen duurt langer, dus stijgt de miss penalty. De beste grootte hangt af van de cache. Hoe groter ze is, hoe groter haar blocks mogen zijn.</p>`);
     kern(root, ['Met blocks van meerdere words gebruikt een cache <b>spatial locality</b>.', 'Blocknummer = adres / bytes per block. Index = blocknummer mod aantal plaatsen.', 'De offset telt log<sub>2</sub>(bytes per block) bits.', 'Te grote blocks verdringen elkaar en maken de <b>miss penalty</b> groter.']);
   },
 });
@@ -127,7 +127,7 @@ deel(6, 'schrijven', 'Misses en writes', {
       <ol><li>Ze stuurt het adres naar het hoofdgeheugen.</li><li>Ze wacht op het antwoord, al snel honderden cycli.</li><li>Ze zet het block op zijn plaats, met zijn tag, en zet de valid bit op 1.</li></ol>
       <p>Daarna gebeurt de toegang opnieuw, en nu is het een hit. Onze pipeline staat al die tijd stil. Dat is een stall zoals bij een <a href="#m5-loaduse">load-use hazard</a>, maar veel langer. Een processor met out-of-order execution voert intussen andere instructies uit. Dat is een belangrijke reden om er zo een te bouwen.</p>
       <h2>Schrijven</h2>
-      <p>Een store schrijft in de cache. Maar in het hoofdgeheugen staat dan nog de oude waarde. De twee zijn <b>inconsistent</b>: ze hebben een andere waarde voor hetzelfde adres. Er zijn twee manieren om daarmee om te gaan.</p>
+      <p>Een store schrijft in de cache. Maar in het hoofdgeheugen staat dan nog de oude waarde. De twee zijn <b>inconsistent</b>, want ze hebben een andere waarde voor hetzelfde adres. Er zijn twee manieren om daarmee om te gaan.</p>
       <ul><li><b>Write-through</b>: elke store schrijft meteen ook naar het hoofdgeheugen.</li><li><b>Write-back</b>: een store schrijft enkel in de cache. Het hoofdgeheugen krijgt de waarde pas als het block uit de cache moet.</li></ul>
       <p>Neem een lus die een teller in het geheugen verhoogt van 0 tot 1000. De teller blijft al die tijd in de cache. De twee laatste kolommen tonen wat er in het hoofdgeheugen staat.</p>
       ${tabel(['Na', 'Cache', 'Write-through', 'Write-back'], [['het begin', 0, 0, 0], ['store 1', 1, 1, 0], ['store 2', 2, 2, 0], ['store 1000', 1000, 1000, 0], ['de eviction', '–', 1000, 1000]], { cls: 'waarheid smal' })}

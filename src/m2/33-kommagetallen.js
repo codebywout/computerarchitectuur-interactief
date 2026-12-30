@@ -3,14 +3,14 @@ deel(2, 'kommagetallen', 'Kommagetallen', {
   lead: 'Met 32 bits kan je tot ruim 4 miljard tellen, maar 0,5 kan je er niet mee schrijven. Voor zulke getallen, en ook voor heel grote, heb je een andere voorstelling nodig.',
   bron: 'Opname 02 Les 4, 4:12–13:27 · slides 2, p. 50–52 · boek §3.5',
   bouw(root) {
-    tekst(root, `<p>Gehele getallen hebben twee beperkingen: tussen 0 en 1 is er niets, en het bereik houdt ergens op. Je kan dat in software oplossen, bijvoorbeeld door een breuk als teller en noemer te bewaren. Dat is wel traag, en de getallen worden al snel heel lang. Daarom heeft hardware een eigen voorstelling. We bouwen ze op met twee ideeën die je van op school kent.</p>
+    tekst(root, `<p>Gehele getallen hebben twee beperkingen. Tussen 0 en 1 is er niets, en het bereik houdt ergens op. Je kan dat in software oplossen, bijvoorbeeld door een breuk als teller en noemer te bewaren. Dat is wel traag, en de getallen worden al snel heel lang. Daarom heeft hardware een eigen voorstelling. We bouwen ze op met twee ideeën die je van op school kent.</p>
       <h2>Cijfers na de komma</h2>
       <p>In 2,37 staat de 3 voor drie tienden en de 7 voor zeven honderdsten. Elke plaats is tien keer minder waard dan de vorige. Binair is elke plaats twee keer minder waard, dus na de komma komen ½, ¼, ⅛ enzovoort.</p>
       ${plaatswaarde([...'101,11'], [4, 2, 1, '', '½', '¼'], 'De bits 101,11 met hun waarden 4, 2, 1, een half en een kwart')}
       <p class="formule">101,11 = 4 + 1 + ½ + ¼ = 5,75</p>
       <p>Omgekeerd vermenigvuldig je het deel na de komma telkens met 2. Het cijfer dat voor de komma verschijnt, is de volgende bit. Voor 0,625 gaat dat zo.</p>
       ${tabel(['Berekening', 'Bit', 'Rest'], (() => { const r = []; let x = .625; while (x) { r.push([`${komma(x)} · 2 = ${komma(2 * x)}`, `<b>${2 * x >= 1 ? 1 : 0}</b>`, komma(2 * x % 1)]); x = 2 * x % 1; } return r; })())}
-      <p>De rest is 0, dus je bent klaar: 0,625 is binair 0,101. Dat klopt, want ½ + ⅛ = 0,625.</p>
+      <p>De rest is 0, dus je bent klaar. Het getal 0,625 is binair 0,101. Dat klopt, want ½ + ⅛ = 0,625.</p>
       ${extra(`<p>Probeer nu 0,1. Je krijgt 0,2, dan 0,4, 0,8, 1,6, 1,2 en opnieuw 0,4. Vanaf daar herhaalt alles zich. Binair heeft <b>0,1 oneindig veel cijfers</b>, zoals ⅓ decimaal. Een computer moet het dus afronden.</p>`)}
       <p>Zet je de komma altijd op dezelfde plaats, bijvoorbeeld in het midden van 32 bits, dan heet dat <b>fixed point</b>. Wat je achter de komma wint, verlies je ervoor. Met 16 bits voor de komma stopt het al bij 65 536, en heel kleine getallen kan je nog altijd niet schrijven.</p>
       <h2>Een komma die verschuift</h2>
@@ -51,7 +51,7 @@ deel(2, 'floats', 'Floating point in bits', {
       <p>Als elk getal met ‘1,’ begint, kan je 0 niet schrijven. Daarom hebben de patronen met enkel nullen in exp een eigen regel. Ze heten <b>denormalized</b>, en daarvoor geldt M = 0,frac en E = 1 − bias. Staan alle bits op nul, dan is het getal 0.</p>
       <p>Dat E hier 1 − bias is en niet 0 − bias, lijkt vreemd. Kijk daarom naar de overgang tussen de twee soorten.</p>
       ${tabel(['Bits', 'Soort', 'Berekening', 'Waarde'], [6, 7, 8, 9].map(v => { const e = v >> 3, f = v & 7; return [`<code>0 ${tweeB(e, 4)} ${tweeB(f, 3)}</code>`, e ? 'normalized' : 'denormalized', `${e ? 1 : 0},${tweeB(f, 3)} · 2${hoog('−6')}`, `${v}/512`]; }))}
-      <p>De waarden lopen netjes door: 6, 7, 8 en 9 gedeeld door 512. Dat kan enkel omdat beide soorten hier dezelfde exponent −6 gebruiken.</p>
+      <p>De waarden lopen netjes door, want het zijn 6, 7, 8 en 9 gedeeld door 512. Dat kan enkel omdat beide soorten hier dezelfde exponent −6 gebruiken.</p>
       <h2>Oneindig en NaN</h2>
       <p>Ook exp met enkel enen is apart. Is frac dan 0, dan betekent het <b>oneindig</b>, bijvoorbeeld na 1/0. In alle andere gevallen is het <b>NaN</b>, ‘not a number’, zoals na 0/0. Alles samen zijn er dus drie gevallen.</p>
       ${tabel(['exp', 'Soort', 'E', 'M'], [['enkel nullen', 'denormalized', '1 − bias', '0,frac'], ['iets anders', 'normalized', 'exp − bias', '1,frac'], ['enkel enen', '∞ als frac 0 is, anders NaN', '', '']])}

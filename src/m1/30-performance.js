@@ -63,13 +63,13 @@ deel(1, 'cputime', 'Waar komt CPU time vandaan?', {
       <p>Een ontwerper gebruikt de formule andersom. Stel dat een programma 10 s duurt op een computer van 2 GHz. Een nieuwe computer moet het in 6 s doen, maar heeft door zijn ontwerp 1,2 keer zoveel cycli nodig. Nu kost het programma 10 × 2 · 10⁹ = 20 · 10⁹ cycli, straks 24 · 10⁹. De clock rate moet dan 24 · 10⁹ / 6 = 4 · 10⁹ worden, of 4 GHz. De klok moet dus dubbel zo snel tikken, voor een programma dat maar ${komma(10 / 6, 2)} keer zo snel wordt.</p>
       ${extra(`<p>De clock rate ligt trouwens niet altijd vast. Een moderne processor kan tijdelijk sneller tikken, tot hij te warm wordt. Intel noemt dat <b>Turbo mode</b>, en dan reken je met de gemiddelde clock rate.</p>`)}
       <h2>CPI is een gemiddelde</h2>
-      <p>Een deling kost meer cycli dan een optelling. De CPI hangt dus af van de <b>instruction mix</b>: hoe vaak elke soort voorkomt. Stel dat soort X 1 cyclus kost, soort Y 2 en soort Z 3. Een compiler kan dezelfde regel C op twee manieren vertalen.</p>
+      <p>Een deling kost meer cycli dan een optelling. De CPI hangt dus af van de <b>instruction mix</b>, dus van hoe vaak elke soort voorkomt. Stel dat soort X 1 cyclus kost, soort Y 2 en soort Z 3. Een compiler kan dezelfde regel C op twee manieren vertalen.</p>
       ${tabel(['', 'X', 'Y', 'Z', 'Instructies', 'Cycli', 'CPI'], [['Versie 1', 2, 1, 2], ['Versie 2', 4, 1, 1]].map(([n, x, y, z]) => { const i = x + y + z, c = x + 2 * y + 3 * z; return [n, x, y, z, i, `${x} · 1 + ${y} · 2 + ${z} · 3 = <b>${c}</b>`, `${c} / ${i} = ${komma(c / i, 2)}`]; }))}
       <p>Hieronder staan de twee versies op dezelfde klok. Elke instructie is zo breed als het aantal cycli dat ze kost.</p>
       ${klokfiguur()}
       <p>Versie 2 heeft meer instructies en is toch sneller klaar. Enkel instructies tellen is dus gevaarlijk.</p>
       <h2>De factoren hangen samen</h2>
-      <p>Een processor sneller maken lijkt nu eenvoudig: verlaag één van de drie factoren. Vaak stijgt er dan een andere. Met krachtigere instructies heb je er minder nodig, maar elke instructie kost dan misschien meer cycli of maakt de cyclus langer. In het slechtste geval win je niets. Deze tabel toont welke keuze welke factor beïnvloedt.</p>
+      <p>Een processor sneller maken lijkt nu eenvoudig, want je verlaagt gewoon één van de drie factoren. Vaak stijgt er dan een andere. Met krachtigere instructies heb je er minder nodig, maar elke instructie kost dan misschien meer cycli of maakt de cyclus langer. In het slechtste geval win je niets. Deze tabel toont welke keuze welke factor beïnvloedt.</p>
       ${tabel(['Keuze', 'Beïnvloedt', 'Waarom?'], [
         ['Algoritme', 'instruction count, CPI', 'Het bepaalt hoeveel stappen er zijn. Gebruikt het veel delingen, dan stijgt de CPI.'],
         ['Programmeertaal', 'instruction count, CPI', 'Elke regel wordt vertaald naar instructies. Sommige talen, zoals Java, hebben daarvoor tragere instructies nodig.'],
@@ -97,7 +97,7 @@ deel(1, 'amdahl', 'De wet van Amdahl en valkuilen', {
       <p>Vijf keer zo snel lukt nooit. Dan zou het programma nog 20 s mogen duren, en die 20 s gaan al naar de rest. Je ziet ook dat elke extra inspanning minder oplevert. Dat heet de wet van de afnemende meeropbrengst.</p>
       <p>Meet dus eerst waar de tijd naartoe gaat, en verbeter wat het meest kost. Dat principe heet <b>make the common case fast</b>. De wet verklaart ook waarom acht cores een programma geen acht keer zo snel maken.</p>
       <h2>Valkuil: MIPS</h2>
-      <p>Verkopers gebruiken graag één getal, en <b>MIPS</b> is zo’n getal: het aantal miljoen instructies per seconde.</p>
+      <p>Verkopers gebruiken graag één getal, en <b>MIPS</b> is zo’n getal. Het is het aantal miljoen instructies per seconde.</p>
       <p class="formule">MIPS = instruction count / (execution time × 10⁶) = clock rate / (CPI × 10⁶)</p>
       <p>In de tweede vorm is de instruction count verdwenen. MIPS gebruikt dus maar twee van de drie factoren. Waarom dat fout loopt, zie je bij hetzelfde programma op twee computers van 4 GHz.</p>
       ${tabel(['', 'Instructies', 'CPI', 'Tijd', 'MIPS'], [['A', 10, 1], ['B', 8, 1.1]].map(([n, i, c]) => [n, `${i} miljard`, komma(c, 1), `${komma(i * c / 4, 2)} s`, komma(4000 / c, 0)]))}

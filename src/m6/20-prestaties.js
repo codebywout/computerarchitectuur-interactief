@@ -15,7 +15,7 @@ deel(6, 'performance', 'Wat kost een miss?', {
       <p>Maak je enkel de processor sneller, dan wordt dat aandeel nog groter. Met een CPI van 1 blijven de ${getal(stall)} wachtcycli bestaan, en is wachten ${Math.round(stall / (N + stall) * 100)}% van de tijd. Dat is de wet van Amdahl uit module 1.</p>
       <h2>Wat de vuistregel niet ziet</h2>
       <p>De formule telt enkel misses. Een grotere cache mist minder, maar zoeken in een grotere tabel duurt langer. Dan stijgt de hit time, en die staat niet in de formule.</p>
-      <p>Wie een cache ontwerpt, heeft bovendien veel keuzes: het aantal niveaus, de grootte, de block size, write-through of write-back, en aparte caches voor instructies en data of niet. Om ontwerpen echt te vergelijken, voer je de programma’s uit die je wil versnellen. Zo’n meting met echte programma’s heet een <b>benchmark</b>.</p>
+      <p>Wie een cache ontwerpt, heeft bovendien veel keuzes, zoals het aantal niveaus, de grootte, de block size, write-through of write-back, en aparte caches voor instructies en data of niet. Om ontwerpen echt te vergelijken, voer je de programma’s uit die je wil versnellen. Zo’n meting met echte programma’s heet een <b>benchmark</b>.</p>
       <p>De formule toont wel waar je moet zoeken. Je kan de miss rate verlagen, of de miss penalty.</p>`);
     kern(root, ['<b>Memory-stall cycles</b> = toegangen × miss rate × miss penalty.', 'Per instructie is er één toegang om ze op te halen, en bij een load of store nog een tweede.', 'Een snellere processor met hetzelfde geheugen wacht een groter deel van de tijd.', 'De formule is een vuistregel: ze ziet de <b>hit time</b> niet.']);
   },
@@ -83,7 +83,7 @@ deel(6, 'software', 'Code die de cache helpt', {
       ${naast('for (i = 0; i < 8; i++)\n  for (j = 0; j < 8; j++)\n    som += a[i][j];', 'for (j = 0; j < 8; j++)\n  for (i = 0; i < 8; i++)\n    som += a[i][j];', 'Rij per rij', 'Kolom per kolom')}
       <p>We volgen beide op een fully associative cache. Ze heeft plaats voor 4 blocks van 4 elementen. Blauw is een hit, en × is een miss.</p>
       ${matrixfiguur()}
-      <p>Rij per rij gebruik je elk block helemaal: één miss, dan drie hits. Kolom per kolom spring je telkens naar een ander block. Eén kolom raakt er 8, en er passen er maar 4. Begin je aan de volgende kolom, dan is het block dat je nodig hebt al weg.</p>
+      <p>Rij per rij gebruik je elk block helemaal, met telkens één miss en dan drie hits. Kolom per kolom spring je telkens naar een ander block. Eén kolom raakt er 8, en er passen er maar 4. Begin je aan de volgende kolom, dan is het block dat je nodig hebt al weg.</p>
       <h2>Matrices vermenigvuldigen</h2>
       <p>Bij C = A × B is elk element van C een rij van A maal een kolom van B. Een van de twee ligt dus altijd slecht in het geheugen. In deze code staan de matrices kolom per kolom in één lange array. Het element op rij <code>i</code> en kolom <code>j</code> is dan <code>C[i+j*n]</code>.</p>
       ${code('for (i = 0; i < n; i++)\n  for (j = 0; j < n; j++) {\n    cij = C[i+j*n];\n    for (k = 0; k < n; k++)\n      cij += A[i+k*n] * B[k+j*n];\n    C[i+j*n] = cij;\n  }')}
@@ -139,7 +139,7 @@ deel(6, 'drie', 'Drie soorten misses', {
       <p>Bij de derde toegang is block 0 net verdrongen door block 4, want ze horen allebei op plaats 0. De drie andere plaatsen waren nog leeg. Dat is een conflict. Bij de laatste toegang zijn er al vijf verschillende blocks gebruikt. Die passen nooit samen in vier plaatsen, dus is het capacity.</p>
       <h2>Wat helpt?</h2>
       ${tabel(['Verandering', 'Minder', 'Nadeel'], [['Grotere cache', 'capacity misses', 'langere hit time'], ['Meer ways', 'conflict misses', 'langere hit time'], ['Grotere blocks', 'compulsory misses', 'grotere miss penalty']])}
-      <p>Elke verbetering heeft dus een nadeel. Ook software kan helpen: een blocked algorithm heeft minder blocks tegelijk nodig, en dus minder capacity misses.</p>
+      <p>Elke verbetering heeft dus een nadeel. Ook software kan helpen. Een blocked algorithm heeft minder blocks tegelijk nodig, en dus minder capacity misses.</p>
       <h2>Wat komt het vaakst voor?</h2>
       <p>In de metingen van het boek zijn er zo weinig compulsory misses dat je ze op de grafiek niet ziet. Een miss op een instructie van een lus gebeurt één keer, en daarna volgen duizenden hits. Het aantal capacity misses daalt naarmate de cache groter wordt. Van de conflict misses verdwijnt het grootste deel al bij de stap van 1 naar 2 ways.</p>`);
     kern(root, ['<b>Compulsory</b>: de eerste toegang tot een block.', '<b>Capacity</b>: ook een fully associative cache van dezelfde grootte mist.', '<b>Conflict</b>: enkel een miss omdat te veel blocks in dezelfde set horen.', 'Een grotere cache helpt tegen capacity, meer ways tegen conflict.']);

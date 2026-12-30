@@ -8,12 +8,12 @@ deel(4, 'sv', 'Een circuit als tekst', {
     tekst(root, `<p>Dat doe je in een <b>hardware description language</b> (HDL). Tekst kan je bewaren, vergelijken en door een programma laten verwerken. Het boek blijft bij tekeningen. De les gebruikt ook <b>SystemVerilog</b>, een van de bekendste HDL’s. Je leert er maar een klein stuk van.</p>
       <p>Een circuit heet in SystemVerilog een <b>module</b>. Dit is de mux van daarnet, met dezelfde vier poorten.</p>
       ${code(MUX)}
-      <p>Tussen de haakjes na <code>module mux</code> staat de buitenkant: drie ingangen (<code>input</code>) en één uitgang (<code>output</code>). Die heten <b>ports</b>. Het woord <code>logic</code> betekent gewoon ‘een draad’. Daarna volgt de binnenkant, tot aan <code>endmodule</code>. Eerst krijgen de drie draden binnenin een naam. Dan plaatst elke regel één poort.</p>
+      <p>Tussen de haakjes na <code>module mux</code> staat de buitenkant, met drie ingangen (<code>input</code>) en één uitgang (<code>output</code>). Die heten <b>ports</b>. Het woord <code>logic</code> betekent gewoon ‘een draad’. Daarna volgt de binnenkant, tot aan <code>endmodule</code>. Eerst krijgen de drie draden binnenin een naam. Dan plaatst elke regel één poort.</p>
       <p>Neem <code>and g1(f1, i0, not_sel);</code>. Dat is een AND-poort met de naam g1. Tussen haakjes staan de draden waaraan ze hangt, met <b>de uitgang eerst</b>. Ze zet dus i0 AND not_sel op draad f1.</p>
       <h2>Geen programma</h2>
       <p>In Python loopt regel 2 pas als regel 1 klaar is. Hier staan er vier poorten op een chip, en die werken allemaal tegelijk. De volgorde van de regels maakt dus niet uit. Je mag <code>not g4</code> ook onderaan zetten, en krijgt hetzelfde circuit. Vraag je bij zulke code altijd af welk circuit er staat, en niet wat er eerst gebeurt.</p>
       <h2>Zeggen wat het doet</h2>
-      <p>De mux hierboven is <b>structural</b> beschreven: je zegt uit welke onderdelen hij bestaat. Je kan ook enkel het gedrag beschrijven. Dat heet <b>behavioral</b>.</p>
+      <p>De mux hierboven is <b>structural</b> beschreven, want je zegt uit welke onderdelen hij bestaat. Je kan ook enkel het gedrag beschrijven. Dat heet <b>behavioral</b>.</p>
       ${code('module mux(\n  input  logic i0, i1, sel,\n  output logic o\n);\n  assign o = sel ? i1 : i0;\nendmodule')}
       <p><code>assign</code> geeft een draad een waarde, en niet één keer maar voortdurend. Verandert er rechts iets, dan verandert o mee. Het stuk <code>sel ? i1 : i0</code> lees je als ‘i1 als sel 1 is, en anders i0’. Zo bestaat het ook in C.</p>
       <h2>Modules in modules</h2>
@@ -34,7 +34,7 @@ deel(4, 'signalen', 'Signalen van meer dan één bit', {
     const d = '10100110', b = i => +d[7 - i];
     tekst(root, `<p>Je bundelt de draden tot een <b>vector</b>. Tussen de vierkante haken staan het hoogste en het laagste bitnummer.</p>
       ${code('logic        x;           // 1 draad\nlogic [31:0] data;        // 32 draden\nlogic [31:0] M [0:255];   // 256 vectoren')}
-      <p>Bit 0 staat rechts, zoals bij binaire getallen. De laatste regel maakt een <b>array</b>: een rij van 256 vectoren van 32 bits. Zo beschrijf je een geheugen.</p>
+      <p>Bit 0 staat rechts, zoals bij binaire getallen. De laatste regel maakt een <b>array</b>, een rij van 256 vectoren van 32 bits. Zo beschrijf je een geheugen.</p>
       <h2>Getallen met een breedte</h2>
       <p>In hardware heeft elk getal een breedte. Je schrijft eerst het aantal bits, dan een accent, dan <code>b</code> voor binair, <code>h</code> voor hexadecimaal of <code>d</code> voor decimaal, en dan het getal zelf.</p>
       ${tabel(['Schrijfwijze', 'Bits', 'Waarde'], [["<code>2'b10</code>", '10', '2'], ["<code>8'h0F</code>", '00001111', '15'], ["<code>4'd9</code>", '1001', '9']])}
@@ -51,7 +51,7 @@ deel(4, 'signalen', 'Signalen van meer dan één bit', {
       <p>Schuiven over een vast aantal plaatsen kost geen poorten, maar optellen en vermenigvuldigen wel. Een korte regel kan dus een groot circuit zijn. Ook een decoder past op één regel. Die schuift een 1 evenveel plaatsen op als het nummer i zegt.</p>
       ${code("module decoder(\n  input  logic [2:0] i,\n  output logic [7:0] o\n);\n  assign o = 8'b1 << i;\nendmodule")}
       <h2>X en Z</h2>
-      <p>In een simulatie kan een draad naast 0 en 1 nog twee waarden hebben. <b>X</b> betekent onbekend: de draad kreeg nooit een waarde. <b>Z</b> betekent dat hij nergens mee verbonden is. In deze cursus wijzen ze allebei op een fout in je ontwerp.</p>`);
+      <p>In een simulatie kan een draad naast 0 en 1 nog twee waarden hebben. <b>X</b> betekent onbekend, want de draad kreeg nooit een waarde. <b>Z</b> betekent dat hij nergens mee verbonden is. In deze cursus wijzen ze allebei op een fout in je ontwerp.</p>`);
     kern(root, ['<code>logic [31:0] d</code> is een bundel van 32 draden, met bit 0 rechts.', "<code>4'b1010</code> is een getal van 4 bits, binair geschreven.", 'Bits kiezen, plakken en vast schuiven kost geen poorten.', 'Zie je X of Z in een simulatie, dan ben je iets vergeten.']);
   },
 });
@@ -64,14 +64,14 @@ deel(4, 'keuzes', 'Keuzes en lussen in hardware', {
       ${code("module mux4(\n  input  logic i0, i1, i2, i3,\n  input  logic [1:0] op,\n  output logic o\n);\n  always_comb\n    case (op)\n      2'b00: o = i0;\n      2'b01: o = i1;\n      2'b10: o = i2;\n      2'b11: o = i3;\n    endcase\nendmodule")}
       <p><code>case</code> zoekt de regel die bij <code>op</code> past, en voert die uit. Je leest de code dus als een klein programma, van boven naar onder. Dat programma loopt niet op de chip. Het zegt enkel welke uitgang bij welke ingangen hoort, en de tool maakt daar één circuit van.</p>
       <h2>Vergeet geen geval</h2>
-      <p>Er is één eis: elke uitgang moet in elk geval een waarde krijgen. Laat je de regel voor 11 weg, dan staat er niet wat o dan is. Het circuit zou de vorige waarde moeten onthouden, en is niet meer combinational. Heb je maar drie ingangen, dan schrijf je voor de rest een <code>default</code>.</p>
+      <p>Er is één eis. Elke uitgang moet in elk geval een waarde krijgen. Laat je de regel voor 11 weg, dan staat er niet wat o dan is. Het circuit zou de vorige waarde moeten onthouden, en is niet meer combinational. Heb je maar drie ingangen, dan schrijf je voor de rest een <code>default</code>.</p>
       <p>Soms doen niet alle bits ertoe. In een <code>casez</code> schrijf je op die plaats een vraagteken. Dit blok geeft het nummer van de hoogste 1 in een signaal van drie bits.</p>
       ${code("always_comb\n  casez (inp)\n    3'b1??:  y = 2'd3;   // 100 tot 111\n    3'b01?:  y = 2'd2;   // 010 en 011\n    3'b001:  y = 2'd1;\n    default: y = 2'd0;   // 000\n  endcase")}
       <p>Past het signaal bij meerdere regels, dan wint de eerste.</p>
       <h2>Een lus is geen herhaling</h2>
       <p>Hoeveel van de 8 bits van x zijn er 1? Zo’n circuit heet een <b>population count</b>. De uitkomst gaat van 0 tot 8, en heeft dus 4 bits nodig. Met een lus lijkt het op Python.</p>
       ${code("always_comb begin\n  count = 4'b0;\n  for (int i = 0; i < 8; i++)\n    count += x[i];\nend")}
-      <p><code>begin</code> en <code>end</code> houden de regels samen, zoals inspringen in Python. Op een chip bestaan geen lussen. De tool rolt de lus uit: elke ronde wordt een aparte opteller, die op de vorige wacht. Je kan de bits ook twee per twee optellen. De tussenresultaten p0 tot p3 hebben 2 bits, en q0 en q1 hebben er 3.</p>
+      <p><code>begin</code> en <code>end</code> houden de regels samen, zoals inspringen in Python. Op een chip bestaan geen lussen. De tool rolt de lus uit, zodat elke ronde een aparte opteller wordt, die op de vorige wacht. Je kan de bits ook twee per twee optellen. De tussenresultaten p0 tot p3 hebben 2 bits, en q0 en q1 hebben er 3.</p>
       ${code('assign p0 = x[0] + x[1];\nassign p1 = x[2] + x[3];\nassign p2 = x[4] + x[5];\nassign p3 = x[6] + x[7];\nassign q0 = p0 + p1;\nassign q1 = p2 + p3;\nassign count = q0 + q1;')}
       ${telfiguur()}
       <p>In beide circuits staan zeven echte optellers. De eerste ronde van de lus telt enkel x[0] bij nul, en dat kost niets. Toch is de boom sneller. Duurt een optelling 1 ns, dan is de lus na 7 ns klaar, en de boom na 3 ns. Wie hardware schrijft, denkt dus aan het circuit dat eruit komt.</p>
@@ -79,7 +79,7 @@ deel(4, 'keuzes', 'Keuzes en lussen in hardware', {
       <p>Wil je buiten een always-blok veel gelijke onderdelen plaatsen, dan gebruik je <code>generate</code>. Dit circuit test of twee vectoren van 8 bits gelijk zijn. Een XNOR is een omgekeerde XOR, en geeft 1 als zijn twee ingangen gelijk zijn.</p>
       ${code('module eq8(\n  input  logic [7:0] a, b,\n  output logic eq\n);\n  logic [7:0] same;\n\n  generate\n    genvar i;\n    for (i = 0; i < 8; i = i + 1)\n      xnor g(same[i], a[i], b[i]);\n  endgenerate\n\n  assign eq = &same;     // alle acht 1?\nendmodule')}
       <p>De variabele i (een <code>genvar</code>) bestaat enkel bij het maken van het circuit. Je krijgt acht XNOR-poorten die tegelijk werken, en de reduction <code>&amp;</code> voegt hun uitkomsten samen.</p>
-      <p>Een optelling, een keuze, een vergelijking: je kan ze nu allemaal beschrijven. Wat nog ontbreekt, is een circuit dat iets onthoudt.</p>`);
+      <p>Een optelling, een keuze en een vergelijking kan je nu allemaal beschrijven. Wat nog ontbreekt, is een circuit dat iets onthoudt.</p>`);
     kern(root, ['In <code>always_comb</code> ken je toe met <code>=</code>.', 'Elke uitgang krijgt in <b>elk</b> geval een waarde. Een <code>default</code> helpt daarbij.', 'Een lus wordt uitgerold tot aparte hardware per ronde.']);
   },
 });

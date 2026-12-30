@@ -15,7 +15,7 @@ deel(5, 'begrip', 'Begrip toetsen', {
       [`Wat doet deze regel, en waarom staat er <code>>> 2</code>? ${code('assign rd = RAM[a >> 2];')}`, '<p>Hij leest het word op adres a. Adressen tellen bytes, en de tabel telt words van 4 bytes. Delen door 4 geeft de juiste plaats.</p>'],
     ]);
     vragen(root, 'Pipelining', [
-      ['Maakt pipelining een instructie sneller?', '<p>Nee. Eén instructie duurt even lang of langer. Er komen wel meer instructies per seconde klaar: de throughput stijgt.</p>'],
+      ['Maakt pipelining een instructie sneller?', '<p>Nee. Eén instructie duurt even lang of langer. Er komen wel meer instructies per seconde klaar, dus de throughput stijgt.</p>'],
       ['De stages duren 200, 100, 200, 200 en 100 ps. Je maakt ID dubbel zo snel. Wat verandert er aan de klok?', '<p>Niets. De traagste stage bepaalt de cyclus, en die duurt nog altijd 200 ps.</p>'],
       ['Hoeveel cycli kosten 20 instructies als er niemand moet wachten?', '<p>5 + 19 = 24.</p>'],
       ['Waarom staat rd ook in MEM/WB?', '<p>In WB moet de register file weten waar de waarde naartoe moet. In IF/ID staat dan al een veel jongere instructie.</p>'],

@@ -25,7 +25,7 @@ deel(5, 'pipelining', 'Instructies overlappen', {
       <p class="formule">tijd = (n + 4) × 200&nbsp;ps</p>
       ${tabel(['Instructies', 'Single-cycle', 'Pipeline', 'Sneller'], [3, 100, 1000000].map(n => [n < 1e6 ? n : '1 miljoen', `${n < 1e6 ? psT(een(n)) + ' ps' : `${een(n) / 1e6} µs`}`, `${n < 1e6 ? psT(pijp(n)) + ' ps' : `${pijp(n) / 1e6 | 0} µs`}`, `${komma(een(n) / pijp(n), 1)} keer`]))}
       <p>Met veel instructies wordt het 4 keer. Je zou 5 verwachten, want er zijn vijf stages. Maar ID en WB hebben maar 100 ps nodig en krijgen toch een cyclus van 200 ps. Enkel met stages die precies even lang duren, is de winst gelijk aan hun aantal.</p>
-      <p>Eén losse <code>lw</code> wordt zelfs trager: 5 × 200 = 1000 ps in plaats van 800. Pipelining verbetert dus niet de tijd per instructie, maar de <b>throughput</b>. Dat is het aantal instructies dat per seconde klaarkomt, een begrip uit module 1.</p>
+      <p>Eén losse <code>lw</code> wordt zelfs trager, want 5 × 200 = 1000 ps in plaats van 800. Pipelining verbetert dus niet de tijd per instructie, maar de <b>throughput</b>. Dat is het aantal instructies dat per seconde klaarkomt, een begrip uit module 1.</p>
       <h2>RISC-V is hiervoor ontworpen</h2>
       <p>Alle instructies zijn even lang, dus ophalen lukt altijd in één stage. De registernummers staan altijd op dezelfde plaats, dus kan ID meteen lezen. Enkel loads en stores gebruiken het data memory, dus volstaat één stage daarvoor.</p>
       <p>Bij x86 is dat anders. Een instructie telt daar 1 tot 15 bytes, en een optelling mag haar getallen uit het geheugen halen. Die processors vertalen elke instructie eerst naar eenvoudigere, en sturen die door een pipeline.</p>`);
@@ -88,7 +88,7 @@ deel(5, 'hazards', 'Als instructies van elkaar afhangen', {
       <p>De <code>sub</code> schrijft x2 in WB, in cyclus 5. De <code>and</code> leest x2 in ID, in cyclus 3. Ze krijgt dus nog 10. Op de single-cycle processor klopte dit programma, en op deze pipeline niet meer. Dat mag nooit.</p>
       <h2>Drie soorten problemen</h2>
       <p>Kan de volgende instructie niet zomaar in de volgende cyclus verder, dan spreekt men van een <b>hazard</b>. Er zijn er drie.</p>
-      <p>Bij een <b>structural hazard</b> hebben twee instructies in dezelfde cyclus hetzelfde onderdeel nodig. Met één geheugen voor instructies en data zou dat gebeuren: IF haalt een instructie op terwijl MEM data leest. Daarom hebben wij er twee.</p>
+      <p>Bij een <b>structural hazard</b> hebben twee instructies in dezelfde cyclus hetzelfde onderdeel nodig. Met één geheugen voor instructies en data zou dat gebeuren, want IF haalt een instructie op terwijl MEM data leest. Daarom hebben wij er twee.</p>
       <p>Bij een <b>data hazard</b> is een waarde nog niet klaar, zoals hierboven. Bij een <b>control hazard</b> weet de processor nog niet welke instructie volgt, na een branch. Daarover gaat het verderop.</p>
       <h2>Hoe ver reikt een data hazard?</h2>
       <p>We zetten er nog drie instructies bij die allemaal x2 lezen. In elke rij telt enkel de cyclus van ID.</p>
@@ -144,10 +144,10 @@ deel(5, 'loaduse', 'Wachten op een load', {
       <h2>Herkennen</h2>
       <p>De <b>hazard detection unit</b> kijkt in ID of het nodig is. Zit er een load in EX, en schrijft die een register dat ik lees?</p>
       ${code('stall = ID_EX.MemRead\n  && (ID_EX.rd == IF_ID.rs1 ||\n      ID_EX.rd == IF_ID.rs2);')}
-      <p>Hier dient dus het signaal <code>MemRead</code>: het is 1 bij een load.</p>
+      <p>Hier dient dus het signaal <code>MemRead</code>, want het is 1 bij een load.</p>
       <h2>Tegenhouden en opvullen</h2>
       <p>Dan moeten er twee dingen gebeuren. De instructies in IF en ID mogen niet verder. Daarvoor volstaat het dat de PC en IF/ID op de flank hun oude waarde houden. Beide stages doen dan de volgende cyclus hetzelfde nog eens.</p>
-      <p>Ook het gat in EX moet onschuldig zijn. Wat een instructie verandert, gebeurt altijd via een stuursignaal: <code>RegWrite</code>, <code>MemWrite</code> of <code>Branch</code>. Zet je die in ID/EX allemaal op 0, dan verandert ze niets meer. Zo maakt de hardware zelf een <code>nop</code>. De load en de instructies ervoor lopen ondertussen gewoon door.</p>
+      <p>Ook het gat in EX moet onschuldig zijn. Wat een instructie verandert, gebeurt altijd via een stuursignaal, namelijk <code>RegWrite</code>, <code>MemWrite</code> of <code>Branch</code>. Zet je die in ID/EX allemaal op 0, dan verandert ze niets meer. Zo maakt de hardware zelf een <code>nop</code>. De load en de instructies ervoor lopen ondertussen gewoon door.</p>
       <h2>De compiler kan helpen</h2>
       <p>De processor geeft altijd het juiste resultaat. Maar een andere volgorde kan sneller zijn. Neem deze twee regels C.</p>
       ${code('a = b + e;\nc = b + f;')}

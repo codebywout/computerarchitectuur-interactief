@@ -49,7 +49,7 @@ deel(4, 'latches', 'Een flip-flop uit poorten', {
       ${dfiguur(1, 1)}
       <p>Is C gelijk aan 1, dan volgt Q gewoon D. De latch is dan doorzichtig, of <b>transparent</b>. Wordt C 0, dan zijn S en R allebei 0 en houdt Q zijn laatste waarde. De latch is dan dicht, of <b>opaque</b>.</p>
       <h2>Enkel op de flank</h2>
-      <p>Verbind je C met de klok, dan heb je bijna een flip-flop. Er is één probleem: zolang de klok 1 is, loopt elke verandering van D meteen door. Vergelijk hieronder de latch met een flip-flop die dezelfde D krijgt.</p>
+      <p>Verbind je C met de klok, dan heb je bijna een flip-flop. Er is één probleem. Zolang de klok 1 is, loopt elke verandering van D meteen door. Vergelijk hieronder de latch met een flip-flop die dezelfde D krijgt.</p>
       ${golf([{ naam: 'clk', klok: true }, { naam: 'D', bit: D, per: 1 / 6 }, { naam: 'latch', bit: L, per: 1 / 6, cls: 'uit' }, { naam: 'flipflop', bit: F, per: 1 / 6, cls: 'uit' }], { n: 4, B: 80, aria: 'De latch volgt D zolang de klok hoog is, de flip-flop verandert enkel op de flank' })}
       <p>In cyclus 1 wordt D pas 1 na de flank. De latch laat dat meteen door, de flip-flop wacht op flank 2. De korte puls in cyclus 3 glipt door de latch, maar niet door de flip-flop.</p>
       <p>De oplossing is twee D latches na elkaar. De tweede krijgt de klok omgekeerd. Zo staat er altijd één open en één dicht, en is er nooit een open weg van D naar Q.</p>
@@ -104,7 +104,7 @@ deel(4, 'tellers', 'Tellen, schuiven en Fibonacci', {
       <p>De accolades plakken ook links signalen aan elkaar. In één regel krijgt q2 dus de oude q1, q1 de oude q0, en q0 de nieuwe bit. Hieronder beginnen we met drie nullen, en komen ${s.slice(0, -1).join(', ')} en ${s.at(-1)} binnen.</p>
       ${tabel(['Flank', 's', 'q2', 'q1', 'q0'], sch.map((r, i) => [i || 'begin', i ? s[i - 1] : '', ...r]), { cls: 'waarheid' })}
       <h2>De rij van Fibonacci</h2>
-      <p>In de rij van Fibonacci is elk getal de som van de twee vorige: 0, 1, 1, 2, 3, 5 enzovoort. Je moet er dus twee onthouden, het huidige (cur) en het volgende (nxt).</p>
+      <p>In de rij van Fibonacci is elk getal de som van de twee vorige, dus 0, 1, 1, 2, 3, 5 enzovoort. Je moet er dus twee onthouden, het huidige (cur) en het volgende (nxt).</p>
       ${code("module fibonacci(\n  input  logic clk, rst,\n  output logic [7:0] fib\n);\n  logic [7:0] cur, nxt;\n\n  always_ff @(posedge clk)\n    if (rst) begin\n      cur <= 8'd0;\n      nxt <= 8'd1;\n    end else\n      {cur, nxt} <= {nxt, cur + nxt};\n\n  assign fib = cur;\nendmodule")}
       <p>Na de reset staan er 0 en 1. Op elke volgende flank krijgt cur de oude nxt, en nxt de som van de twee oude waarden.</p>
       ${tabel(['Flanken na de reset', 'cur', 'nxt', 'cur + nxt'], F.map(([a, b], i) => [i, a, b, a + b]), { cls: 'waarheid' })}

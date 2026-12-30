@@ -60,7 +60,7 @@ deel(3, 'frames', 'Stack frames', {
       ${code('f:\n  addi sp, sp, -32    # maak het frame\n  sd   ra, 24(sp)     # bewaar ra\n  sd   s0, 16(sp)     # bewaar de oude fp\n  addi s0, sp, 32     # zet de nieuwe fp\n  sd   a0, -24(s0)    # bewaar p\n\n  li   a0, 12\n  sd   a0, -32(s0)    # l = 12\n  ld   a0, -32(s0)    # l\n  ld   a1, -24(s0)    # p\n  add  a0, a0, a1     # het resultaat\n\n  ld   ra, 24(sp)     # zet ra terug\n  ld   s0, 16(sp)     # zet fp terug\n  addi sp, sp, 32     # ruim het frame op\n  ret')}
       <p>De plaatsen zijn dezelfde als in de figuur. Ze staan enkel op twee manieren opgeschreven. In de prologue is de afstand geteld vanaf <code>sp</code>, onderaan. Zodra <code>s0</code> klaarstaat, telt men vanaf de bovenkant, dus met een minteken. <code>-24(s0)</code> is dezelfde plaats als <code>8(sp)</code>.</p>
       <p>Roep je f op met 5, dan komt 5 op de plaats van p en 12 op die van l. De body laadt ze allebei en zet 17 in <code>a0</code>. Daarna hebben <code>sp</code> en <code>s0</code> weer precies hun oude waarde. Dat moet ook, want ze zijn allebei preserved.</p>
-      <p>Deze code is voorzichtig, niet zuinig. Ze bewaart <code>ra</code>, terwijl f niemand oproept. Ook p en l hadden in een register gekund. Het resultaat is hetzelfde met <code>addi a0, a0, 12</code> en <code>ret</code>. Het lange recept heeft wel een voordeel: het werkt voor elke functie, met één of met honderd variabelen.</p>
+      <p>Deze code is voorzichtig, niet zuinig. Ze bewaart <code>ra</code>, terwijl f niemand oproept. Ook p en l hadden in een register gekund. Het resultaat is hetzelfde met <code>addi a0, a0, 12</code> en <code>ret</code>. Het lange recept heeft wel een voordeel, want het werkt voor elke functie, met één of met honderd variabelen.</p>
       <p>De compiler rekent zelf uit hoe groot het frame wordt. Dat kan omdat hij de grootte van elk type kent. Het getal rondt hij af naar een veelvoud van 16.</p>
       <h2>Recursie</h2>
       <p>Nu zie je ook waarom een functie zichzelf kan oproepen. Neem de faculteit.</p>
@@ -113,7 +113,7 @@ deel(3, 'controle', 'If en while', {
       <h2>While</h2>
       <p>Bij een while gaat er ook een sprong terug. Compilers zetten de test graag <b>onderaan</b>.</p>
       ${naast('long f(long p) {\n    long sum = 0;\n    long i = 0;\n    while (i < p) {\n        sum = sum + i;\n        i = i + 1;\n    }\n    return sum;\n}', W + '\n  ret')}
-      <p>Staat de test bovenaan, dan kost elke ronde twee sprongen: een <code>j</code> terug en een branch die meestal niet springt. Met de test onderaan is dat er maar één. De eerste <code>j l_cond</code> zorgt dat er ook vóór de eerste ronde getest wordt, zodat de lus voor p = 0 geen enkele keer loopt. Voor p = 3 zien de tests er zo uit.</p>
+      <p>Staat de test bovenaan, dan kost elke ronde twee sprongen, een <code>j</code> terug en een branch die meestal niet springt. Met de test onderaan is dat er maar één. De eerste <code>j l_cond</code> zorgt dat er ook vóór de eerste ronde getest wordt, zodat de lus voor p = 0 geen enkele keer loopt. Voor p = 3 zien de tests er zo uit.</p>
       ${rondes(W, 'l_cond', ['a5', 'a4', 'a0'], { start: { a0: 3 }, kop: ['i (<code>a5</code>)', 'sum (<code>a4</code>)', 'p (<code>a0</code>)'] })}
       <p>Bij de vierde test is i gelijk aan p. De branch springt niet meer, en f geeft 0 + 1 + 2 = 3 terug.</p>
       <h2>For</h2>

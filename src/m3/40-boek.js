@@ -40,7 +40,7 @@ deel(3, 'java', 'Java, JIT en lazy linking', {
       <h2>Bytecode</h2>
       <p>De Java-compiler maakt geen machine code voor een echte processor. Hij maakt <b>bytecode</b>, instructies voor een bedachte computer. Een programma, de <b>Java Virtual Machine</b> (JVM), voert die uit.</p>
       ${keten([['compiler', '', 'prog'], ['bytecode', '.class'], ['Java Virtual Machine', '', 'prog']])}
-      <p>De JVM is een <b>interpreter</b>. Hij leest een instructie, doet wat er staat, en gaat naar de volgende. Op elk toestel met een JVM werkt dus dezelfde bytecode. De prijs is snelheid: een geïnterpreteerd programma is ongeveer 10 keer zo traag als hetzelfde programma in C.</p>
+      <p>De JVM is een <b>interpreter</b>. Hij leest een instructie, doet wat er staat, en gaat naar de volgende. Op elk toestel met een JVM werkt dus dezelfde bytecode. De prijs is snelheid, want een geïnterpreteerd programma is ongeveer 10 keer zo traag als hetzelfde programma in C.</p>
       <h2>Vertalen tijdens de uitvoering</h2>
       <p>Daarom bevat de JVM meestal ook een <b>Just In Time compiler</b> (JIT). Die houdt bij welke methodes je vaak gebruikt, en vertaalt net die naar echte machine code. De eerste keren loopt zo’n methode dus traag, en daarna snel. Het vertalen kost zelf ook tijd. Bij een programma dat maar even loopt, win je er weinig mee.</p>
       <h2>Linken bij de eerste oproep</h2>
