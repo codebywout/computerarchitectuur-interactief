@@ -21,7 +21,7 @@
 - Draai na elke wijziging `node build.js` en `node test/paginas.js`, en bekijk gewijzigde figuren op 1280 en 390 pixels.
 - De repository is openbaar: zet er geen slides, pdf’s, video’s, sleutels of persoonlijke gegevens in.
 - Afdrukken moet blijven werken: `src/print.css` geldt enkel op papier, en `build.js` beperkt regels voor kleine schermen tot het scherm.
-- De leerstof is wat in het boek (leeslijst) én in de les staat. Transcripties van de lessen staan naast deze map in `../Lesopnames/*.txt`. Ze zijn automatisch gemaakt: controleer namen en cijfers met slides en boek, en zet ze niet in de repository.
+- De leerstof is de unie van het boek (leeslijst) en de les (01 Les 1, 6:54): wat in één van de twee staat, telt mee. Uitspraken van de docent over wat je wel en niet moet kennen staan in het deel `kennen` (`src/examen/10-voorbeelden.js`). Transcripties van de lessen staan naast deze map in `../Transcripties/*.txt`. Ze zijn automatisch gemaakt: controleer namen en cijfers met slides en boek, en zet ze niet in de repository.
 - Een deel is opgebouwd als een handboek: een inleiding met een herkenbaar voorbeeld, uitleg met een figuur of demo, een voorbeeld in gewone, doorlopende tekst (niet interactief, geen ‘Toon stap’-knop), een controlevraag (niet meer in module 1 tot 6) en `kern`.
 - Elke module met huiswerk heeft daarvoor een deel (`src/m*/80-huiswerk.js`, helper `huiswerk` in `src/les.js`). Zeg wat de student maakt en nodig heeft; neem geen opgavetekst of oplossingen over uit de oefeningenrepository.
 - `huiswerk/` is een kopie van de opgaven uit de oefeningenrepository van het vak, om lokaal in de container te maken. Zet er geen modeloplossingen, slides of cheat sheets bij.

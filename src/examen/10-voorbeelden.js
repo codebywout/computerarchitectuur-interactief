@@ -11,7 +11,7 @@ deel(7, 'opbouw', 'Hoe ziet het examen eruit?', {
       <p>Let op de details, want daar zitten de fouten: gaat het over RV32 of RV64, wordt elke instructie juist gebruikt, worden registers bewaard en teruggezet. Lees ook in welke vorm het antwoord gevraagd wordt, bijvoorbeeld hexadecimaal.</p>
       <p>Het vak is nieuw: het voegt twee vroegere vakken samen. Oude examenvragen zijn daarom niet zomaar een goed beeld van wat je mag verwachten.</p>
       <h2>Wat vind je hier?</h2>
-      <p>De volgende delen werken de voorbeeldvragen uit de slides uit. De slides geven <b>geen modeloplossing</b>. De oplossingen op deze site zijn dus eigen uitwerkingen. Daarna volgt een lijst met begrippen om te oefenen. Voor de cacheoefening kan je met de <a href="#sim-cache">cache-simulator</a> zelf nieuwe opgaven maken, en voor hazards is er de <a href="#sim-pipeline">pipeline-simulator</a>.</p>
+      <p>Het volgende deel zet samen <a href="#examen-kennen">wat je volgens de lessen wel en niet moet kennen</a>. De delen daarna werken de voorbeeldvragen uit de slides uit. De slides geven <b>geen modeloplossing</b>. De oplossingen op deze site zijn dus eigen uitwerkingen. Daarna volgt een lijst met begrippen om te oefenen. Voor de cacheoefening kan je met de <a href="#sim-cache">cache-simulator</a> zelf nieuwe opgaven maken, en voor hazards is er de <a href="#sim-pipeline">pipeline-simulator</a>.</p>
       <h2>Welke paragrafen van het boek?</h2>
       ${tabel(['Module', 'Boek (Patterson en Hennessy, RISC-V)', 'Opmerking'], [
         ['1', '§1.1–1.8, §1.11–1.12', 'komt maar ruw overeen met de les'],
@@ -27,6 +27,62 @@ deel(7, 'opbouw', 'Hoe ziet het examen eruit?', {
       <p>‘Niet in de les’ betekent niet ‘niet op het examen’. Voor de vraag met definities raadt de docent aan om de slides en het boek te overlopen op nieuwe termen (06 Les 1, 1:33:54).</p>
       <p>De blokken <b>Te onthouden</b> vatten de kern samen. Het is een eigen selectie, geen officiële lijst voor het examen.</p>
       ${kader('Tip voor definities', '<p>Een goede definitie zegt wat iets is, waarvoor het dient, en geeft een kort voorbeeld of een contrast. Voorbeeld: ‘Throughput is het aantal taken dat een systeem per tijdseenheid afwerkt. Pipelining verhoogt de throughput, maar niet de execution time van één instructie.’</p>')}`);
+  },
+});
+
+deel(7, 'kennen', 'Wat moet je wel en niet kennen?', {
+  lead: 'Tijdens de lessen zegt de docent geregeld wat je niet hoeft te kennen, en wat net belangrijk is. Dit overzicht zet die uitspraken samen, met de plaats waar je ze terugvindt.',
+  bron: 'Alle opnames · slides 1 tot 7',
+  bouw(root) {
+    const b = t => `<br><small class="zacht">${t}</small>`;
+    tekst(root, `<p>De leerstof is alles wat in de <a href="#examen-opbouw">opgegeven paragrafen van het boek</a> staat, plus alles wat in de les kwam. In de eerste les heet dat ‘de unie’ van de twee (01 Les 1, 6:54). Iets wat enkel in het boek staat, kan dus ook gevraagd worden.</p>
+      <h2>Niet vanbuiten leren</h2>
+      <p>Je hoeft niet alle instructies van RISC-V of de volledige syntax van C en SystemVerilog vanbuiten te kennen. Heb je voor een vraag de cheat sheet nodig, dan zit ze bij het examen (06 Les 1, 1:34:22). Ook de code van de single-cycle processor krijg je mee als er een vraag over komt (06 Les 1, 1:34:58).</p>
+      <h2>Dit moet je niet kennen</h2>
+      <p>Bij deze onderwerpen zegt de docent of een slide dat ze niet nodig zijn, of dat het vak er niet op ingaat. De laatste kolom zegt wat je er wel van moet weten.</p>
+      ${tabel(['Module', 'Niet nodig', 'Wat wel volstaat'], [
+        ['1', `Technologie in detail${b('slides 1, p. 16')}`, 'Transistoren werden steeds kleiner en goedkoper.'],
+        ['2', `Assembly van Intel, ARM en andere processors${b('02 Les 1, 18:20–18:56')}`, 'RISC-V'],
+        ['2', `De C-extensie, die instructies korter maakt${b('02 Les 2, 1:20:55 · slides 2, p. 66')}`, 'Instructies van 32 bits'],
+        ['2', `Hardware die met kommagetallen rekent${b('02 Les 4, 7:00')}`, 'Hoe een kommagetal in bits staat'],
+        ['2', `Robuuste numerieke programma’s schrijven${b('slides 2, p. 61')}`, 'Overflow, underflow en afronding bestaan.'],
+        ['3', `De precieze regels voor alignment${b('03 Les 1, 51:08')}`, 'Er kan padding staan, en je herkent ze.'],
+        ['3', `De registers <code>gp</code> en <code>tp</code>${b('03 Les 2, 46:04–46:28')}`, 'De namen en de rol van alle andere registers'],
+        ['4', `Hoe een transistor zich precies gedraagt${b('04 Les 1, 8:52–9:17 · slides 4, p. 6')}`, 'Een transistor is een schakelaar.'],
+        ['4', `Zelf een testbench schrijven, en de details van cocotb${b('04 Les 2, 14:59 en 20:36')}`, 'Een testbench kunnen lezen'],
+        ['4', `FPGA-borden en Vivado, hoofdstuk 8 en 9 van de gids${b('04 Les 2, 15:24 · slides 4, p. 43')}`, 'De rest van de gids over SystemVerilog'],
+        ['4', `Het precieze verschil tussen <code>x</code> en <code>z</code>${b('04 Les 2, 27:11')}`, '<code>x</code> is niet geïnitialiseerd, <code>z</code> is nergens mee verbonden.'],
+        ['5', `Hoe je de beslissing van een branch in ID uitwerkt${b('05 Les 2, 1:58:39 en 2:02:13 · slides 5, p. 78')}`, 'De beslissing valt in ID, en dat spaart cycli uit.'],
+        ['5', `Vectored interrupts${b('05 Les 2, 2:19:36')}`, 'Eén vast adres voor de exception handler'],
+        ['5', `Privilege levels bij <code>ecall</code>${b('05 Les 2, 2:12:22')}`, 'Een <code>ecall</code> lijkt op een synchrone exception.'],
+        ['6', `De hardware van een cache controller bij een miss${b('06 Les 1, 42:21–42:49')}`, 'De stappen die bij een miss gebeuren'],
+        ['–', `GPU’s en andere versnellers, multithreading en beveiliging${b('06 Les 1, 1:26:53–1:30:20 · slides 7, p. 6')}`, 'Er was geen tijd voor.']])}
+      <h2>Dit moet je in grote lijnen kennen</h2>
+      <p>Van technieken om <a href="#m5-ilp">meer dan één instructie per cyclus</a> te starten, moet je weten dat ze bestaan en ongeveer hoe ze werken. Je hoeft ze niet zelf te kunnen uitwerken (05 Les 2, 2:09:13–2:09:37 en 2:29:06). Ook <a href="#m3-echt">echte toolchains</a> bespreekt de les kort. Daar gaat het om het verschil met de toolchain van de cursus (03 Les 3, 1:48:24–1:51:35).</p>
+      <h2>Dit moet je zeker kennen</h2>
+      <p>De docent benadrukt deze zaken, of ze staan als voorbeeldvraag op de slides.</p>
+      ${tabel(['Module', 'Wat je moet kunnen'], [
+        ['2, 3', `Een kort programma in RISC-V volledig begrijpen, en er <a href="#examen-conventies">fouten in vinden</a>${b('06 Les 1, 1:38:43 · slides 7, p. 9')}`],
+        ['2, 3', `RV32 en RV64 uit elkaar houden, bijvoorbeeld <code>sw</code> of <code>sd</code> om een adres te bewaren${b('06 Les 1, 1:38:08')}`],
+        ['3', `De <a href="#m3-calling">calling conventions</a>: wat een functie bij het begin mag verwachten, en op het einde moet herstellen${b('03 Les 2, 44:12–46:28')}`],
+        ['3', `De <a href="#m3-didactisch">fasen van de compiler</a>: de lexer maakt tokens, de parser maakt een abstract syntax tree, en de code generator maakt assembly${b('03 Les 3, 35:21–39:02 · slides 3, p. 53 en 57')}`],
+        ['3', `Hoe <a href="#m3-didactisch">de compiler, assembler en linker van de cursus</a> werken. De docent raadt aan die code grondig te bestuderen, en er kunnen vragen over komen.${b('03 Les 2, 4:01 · 03 Les 3, 2:36–3:54')}`],
+        ['4', `Synchrone schakelingen <a href="#m4-registers">beschrijven in SystemVerilog</a>${b('04 Les 2, 14:59')}`],
+        ['4', `Uit een module en haar ingangen <a href="#examen-golfvorm">de waveform van de uitgangen</a> afleiden${b('06 Les 1, 1:39:14–1:39:44 · slides 7, p. 10')}`],
+        ['5', `De <a href="#m5-cpu">single-cycle processor</a> volgen in zijn code${b('06 Les 1, 1:34:58')}`],
+        ['5', `<a href="#m5-pipelining">Pipelining</a> in detail, zodat je ze in principe zelf zou kunnen bouwen${b('05 Les 2, 53:13–53:38')}`],
+        ['5', `De <a href="#examen-hazards">soorten hazards</a>, elk met een voorbeeld en een oplossing${b('06 Les 1, 1:41:15 · slides 7, p. 12')}`],
+        ['6', `<a href="#examen-cache">De grootte van een cache berekenen</a>, en toegangen volgen met hits en misses${b('06 Les 1, 1:40:44 · slides 7, p. 11')}`]])}
+      <p>De processor uit de les kent maar zeven instructies. Gelijkaardige instructies zou je daarna zelf moeten kunnen toevoegen (05 Les 1, 5:05–5:32).</p>
+      <h2>Twijfelgevallen</h2>
+      <p>Op vier onderwerpen gaat de les niet dieper in, terwijl ze wel in een opgegeven paragraaf van het boek staan. Leer er minstens de definitie van, of vraag het na.</p>
+      ${tabel(['Onderwerp', 'Wat de les zegt', 'Boek'], [
+        ['<a href="#m2-locks">Synchronisatie</a> en de A-extensie', `Komt in het vak besturingssystemen.${b('02 Les 2, 1:21:57–1:22:24')}`, '§2.11'],
+        ['Technieken voor <a href="#m3-java">dynamic linking</a>', `Komen in het vak besturingssystemen.${b('03 Les 3, 1:51:11–1:51:35')}`, '§2.12'],
+        ['Hoe een <a href="#m5-voorspellen">branch predictor</a> werkt', `De les noemt enkele soorten, maar maakt er verder abstractie van.${b('05 Les 2, 2:03:32–2:04:51')}`, '§4.9'],
+        ['De compiler die <a href="#m5-hazards">data hazards</a> vermijdt', `Is geen onderdeel van dit vak.${b('05 Les 2, 1:23:32')}`, '§4.6']])}
+      <h2>Hoe zeker is dit?</h2>
+      <p>Dit is geen officiële lijst. Ze is gemaakt door met zoektermen te zoeken in automatische transcripties, dus er kan een uitspraak ontbreken. Een onderwerp dat hier niet staat, hoort gewoon bij de leerstof als het in de les of in de opgegeven paragrafen voorkomt. Spreekt het overzicht op Toledo deze pagina tegen, volg dan Toledo.</p>`);
   },
 });
 
