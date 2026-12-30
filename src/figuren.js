@@ -52,3 +52,28 @@ const LAGEN = [['Structured programming language', 'C'], ['Compiler of interpret
 const lagen = nu => `<ol class="lagen">${LAGEN.map(([n, v, tussen], i) => `<li class="${tussen ? 'tussen' : ''} ${nu === i ? 'nu' : ''}">${n}${v ? `<small>${v}</small>` : ''}</li>`).join('')}</ol>`;
 /* Reeks blokken met pijlen ertussen */
 const keten = (l, nu = -1) => `<div class="keten">${l.map(([t, s, soort], i) => `<div class="${soort || ''} ${i === nu ? 'nu' : ''}"><b>${t}</b>${s ? `<small>${s}</small>` : ''}</div>`).join('')}</div>`;
+
+/* ---- Rustige tekeningen in de hoofdstukken: vakken, pijlen en labels ---- */
+/* Hou b op hoogstens 430, dan blijft de tekst leesbaar op 390 pixels. */
+const tekening = (b, h, aria, inhoud, schaal = 1.2) => `<svg class="beeld teken" style="max-width:${Math.round(b * schaal)}px" viewBox="0 0 ${b} ${h}" role="img" aria-label="${aria}">${inhoud}</svg>`;
+const label = (x, y, t, k = '') => `<text class="${k}" x="${x}" y="${y}">${t}</text>`;
+/* Vak met een tekst en eventueel een kleine tweede regel. k: '' | 'blauw' | 'groen' | 'geel' | 'leeg' */
+const doos = (x, y, w, h, t = '', k = '', o = '', tk = '') => `<rect class="${k}" x="${x}" y="${y}" width="${w}" height="${h}" rx="3"/>${t === '' ? '' : label(x + w / 2, y + h / 2 - (o ? 8 : 0), t, tk)}${o ? label(x + w / 2, y + h / 2 + 10, o, 'as') : ''}`;
+/* Pijl door de punten [x, y], met de kop op het laatste */
+function pijl(punten, k = '') {
+  const [x, y] = punten.at(-1), [a, b] = punten.at(-2), l = Math.hypot(x - a, y - b), u = (x - a) / l, v = (y - b) / l, f = n => +n.toFixed(1), q = [f(x - 7 * u), f(y - 7 * v)];
+  return `<path class="${k}" d="M${[...punten.slice(0, -1), q].map(p => p.join(' ')).join('L')}"/><path class="punt ${k}" d="M${x} ${y}L${f(x - 9 * u - 5 * v)} ${f(y - 9 * v + 5 * u)}L${f(x - 9 * u + 5 * v)} ${f(y - 9 * v - 5 * u)}Z"/>`;
+}
+/* Instructies onder elkaar met hun adres, en ernaast een pijl per sprong.
+   rijen: [[adres, tekst]], een label heeft geen adres. sprongen: [{ van, naar, uit, t, k, a, b }]: rijnummers, hoe ver de pijl uitsteekt,
+   het bijschrift, de kleur, en een kleine verschuiving bij vertrek (a), aankomst (b) en bijschrift (l). */
+function sprongkaart(rijen, sprongen, aria, { b = 400, R = 235 } = {}) {
+  const H = 25, y = i => 16 + i * H;
+  return tekening(b, rijen.length * H + 8, aria, `<rect class="veld" x="${rijen.some(r => r[0]) ? 74 : 4}" y="2" width="${R - (rijen.some(r => r[0]) ? 74 : 4)}" height="${rijen.length * H + 4}" rx="3"/>`
+    + rijen.map(([a, t], i) => `${a ? label(66, y(i), a, 'c as rechts') : ''}${label((rijen.some(r => r[0]) ? 84 : 14) + (t.endsWith(':') ? 0 : 14), y(i), t, `c links ${t.endsWith(':') ? 'naam' : ''}`)}`).join('')
+    + sprongen.map(({ van, naar, uit, t = '', k = '', a = 0, b: c = 0, l = 0 }) => { const p = y(van) + a, q = y(naar) + c; return pijl([[R + 2, p], [R + uit, p], [R + uit, q], [R + 2, q]], k) + (t ? label(R + uit + 6, (p + q) / 2 + l, t, `links as ${k}`) : ''); }).join(''));
+}
+/* Bits met hun plaatswaarde erboven; bits die 1 zijn, vallen op */
+function plaatswaarde(bits, waarden, aria, extra = '', hoogte = 62) {
+  const U = 44; return tekening(bits.length * U + 8, hoogte, aria, bits.map((v, i) => v === ',' ? label(4 + (i + .5) * U, 44, ',', 'groot') : label(4 + (i + .5) * U, 10, waarden[i], v === '1' ? '' : 'grijs') + doos(6 + i * U, 22, U - 4, 34, v, v === '1' ? 'blauw' : '', '', 'c')).join('') + extra);
+}

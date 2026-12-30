@@ -1,6 +1,24 @@
 /* Module 1 · wat een computer is, en waarom je hem in lagen bekijkt */
 const inBits = (v, n = 8) => v.toString(2).padStart(n, '0');
 const macht = (g, n) => `${g}<sup>${n}</sup>`;
+/* Een klein zwart-witbeeld, en één rij ervan als getallen */
+function pixelfiguur() {
+  const P = ['00111100', '01000010', '10200201', '10000001', '10200201', '10022001', '01000010', '00111100'], G = { 0: 230, 1: 40, 2: 110 }, rij = 2, U = 19;
+  return tekening(420, 166, 'Een beeld van acht op acht pixels. De derde rij bestaat uit de getallen ' + [...P[rij]].map(c => G[c]).join(', '),
+    P.map((r, y) => [...r].map((c, x) => `<rect class="pixel" style="fill:rgb(${G[c]},${G[c]},${G[c]})" x="${4 + x * U}" y="${4 + y * U}" width="${U}" height="${U}"/>`).join('')).join('')
+    + `<rect class="kaal" style="stroke:var(--stam);stroke-width:2.5" x="4" y="${4 + rij * U}" width="${8 * U}" height="${U}"/>` + pijl([[162, 4 + (rij + .5) * U], [184, 4 + (rij + .5) * U]], 'b')
+    + [...P[rij]].map((c, x) => doos(190 + x * 28, 36, 28, 32, G[c], c === '0' ? '' : 'blauw', '', 'as')).join('') + label(190, 86, 'één getal per pixel', 'links as grijs'));
+}
+/* Van taal tot transistor: talen in blauw, wat ze verbindt ertussen */
+function lagenfiguur() {
+  const L = [['Programmeertaal', 'C', 'module 3', 1], ['compiler of interpreter', '', 'module 3'], ['Instruction Set Architecture', 'RISC-V', 'module 2', 1], ['processor', '', 'module 5'], ['Hardware description language', 'SystemVerilog', 'module 4', 1], ['technologie voor schakelingen', '', 'kort in deze module']];
+  let y = 4; return tekening(420, 258, 'Stapel van zes lagen, van programmeertaal bovenaan tot technologie voor schakelingen onderaan', L.map(([t, o, m, taal]) => { const h = taal ? 48 : 30, s = doos(4, y, 260, h, t, taal ? 'blauw' : '', o, taal ? 'vet' : '') + label(276, y + h / 2, m, 'links as grijs'); y += h + 3; return s; }).join(''));
+}
+/* De ISA als grens tussen software en hardware */
+const isafiguur = () => tekening(420, 196, 'Drie programma’s bovenaan gebruiken één ISA. Drie processoren onderaan voeren die ISA uit.',
+  ['browser', 'spel', 'tekstverwerker'].map((t, i) => doos(4 + i * 140, 4, 132, 36, t) + pijl([[70 + i * 140, 42], [70 + i * 140, 74]])).join('')
+  + doos(4, 76, 412, 44, 'ISA', 'blauw', 'welke instructies er zijn, en wat ze doen', 'vet')
+  + ['zuinige processor', 'snelle processor', 'nieuwe processor'].map((t, i) => pijl([[70 + i * 140, 154], [70 + i * 140, 122]]) + doos(4 + i * 140, 156, 132, 36, t, 'groen')).join(''));
 
 deel(1, 'digitaal', 'Eén machine voor alles', {
   lead: 'Je smartphone is telefoon, kaart, camera en spelconsole tegelijk. Hoe kan één toestel dat allemaal?',
@@ -16,7 +34,9 @@ deel(1, 'digitaal', 'Eén machine voor alles', {
         ['Geluid', 'Geluid is een golf. Je meet duizenden keren per seconde hoe hoog die staat, en elke meting is een getal.'],
         ['Video', 'Een reeks beelden na elkaar.'],
         ['Programma', 'Elke opdracht voor de computer krijgt een eigen nummer.']])}
-      <p>Het woord ‘Hoi’ wordt zo 72, 111, 105, en in bits <code>${[...'Hoi'].map(t => inBits(t.charCodeAt(0))).join(' ')}</code>. Wil je een beeld of een geluid nauwkeuriger bewaren, dan neem je meer pixels of meer metingen, en dus meer bits. Alles lukt nog niet. Voor geur bestaat er bijvoorbeeld geen goede manier.</p>
+      <p>Het woord ‘Hoi’ wordt zo 72, 111, 105, en in bits <code>${[...'Hoi'].map(t => inBits(t.charCodeAt(0))).join(' ')}</code>. Een beeld lees je rij per rij. Hieronder zie je een gezichtje van acht op acht pixels, met de getallen van de derde rij.</p>
+      ${pixelfiguur()}
+      <p>Wil je een beeld of een geluid nauwkeuriger bewaren, dan neem je meer pixels of meer metingen, en dus meer bits. Alles lukt nog niet. Voor geur bestaat er bijvoorbeeld geen goede manier.</p>
       <p>Aan de bits zelf zie je niet wat ze voorstellen. De byte 72 is een getal, de letter H of een donkergrijze pixel, afhankelijk van hoe een programma haar gebruikt.</p>
       <h2>Dan volstaat één machine</h2>
       <p>Als alle informatie uit bits bestaat, heb je maar één soort machine nodig, namelijk een die bits verwerkt. Het <b>programma</b> zegt haar wat ze moet doen. Dat programma bestaat zelf ook uit bits, zodat je het kan opslaan, kopiëren en vervangen. Daarom wijst je smartphone je de weg zodra je een kaartenapp installeert, terwijl er aan het toestel zelf niets verandert.</p>
@@ -142,14 +162,8 @@ deel(1, 'lagen', 'Abstractielagen', {
       <p>Het eerste beeld ken je al. De volledige beschrijving van Python telt zo’n 200 bladzijden, en dat kan één mens wel begrijpen. Over de hardware leer je er niets uit.</p>
       <h2>Lagen op elkaar</h2>
       <p>Die beelden staan niet los van elkaar. Python of C wordt uitgevoerd met eenvoudige instructies, en die instructies worden uitgevoerd door een schakeling. Een computersysteem is dus een stapel lagen, en elke laag is gebouwd met de laag eronder.</p>
-      ${tabel(['Laag', 'In deze cursus', 'Waar?'], [
-        ['<b>Programmeertaal</b>', 'C', 'module 3'],
-        ['<span class="zacht">compiler of interpreter</span>', '', 'module 3'],
-        ['<b>Instruction Set Architecture</b> (ISA)', 'RISC-V', 'module 2'],
-        ['<span class="zacht">processor</span>', '', 'module 5'],
-        ['<b>Hardware description language</b>', 'SystemVerilog', 'module 4'],
-        ['<span class="zacht">technologie voor schakelingen</span>', '', 'kort in deze module']])}
-      <p>De vette rijen zijn talen, en bij elke taal hoort één abstracte machine. De grijze rijen maken de sprong naar de laag eronder. Wat elke rij doet, zie je het best als je één optelling volgt, van boven naar beneden.</p>
+      ${lagenfiguur()}
+      <p>De blauwe lagen zijn talen, en bij elke taal hoort één abstracte machine. De grijze lagen maken de sprong naar de taal eronder. Wat elke laag doet, zie je het best als je één optelling volgt, van boven naar beneden.</p>
       <h2>De reis van a + b</h2>
       <p>Bovenaan schrijf je een functie. We gebruiken C in plaats van Python, maar de twee lijken op elkaar. In C zet je voor elke naam welke soort waarde erin zit, en <code>int</code> is een geheel getal.</p>
       ${naast('def som(a, b):\n    return a + b', 'int som(int a, int b) {\n    return a + b;\n}', 'Python', 'C')}
@@ -221,6 +235,8 @@ deel(1, 'isa', 'ISA en implementatie', {
       <p>De bits zijn wel anders. Een programma dat voor x86 vertaald is, werkt dus niet zomaar op ARM. De C-code kan je meestal houden, maar je hebt een andere compiler nodig.</p>
       <h2>Hoe: de implementatie</h2>
       <p>Een concrete processor die zich aan de ISA houdt, heet een <b>implementation</b>. Hoe hij vanbinnen gebouwd is, noemt men ook zijn <b>microarchitecture</b>. Van één ISA kunnen er veel implementaties bestaan. In de iPhone die we eerder openden, zie je dat zelfs op één chip. Er staan twee grote, snelle ARM-processoren op en vier kleine, zuinige. Ze begrijpen dezelfde instructies, dus een app kan op allebei lopen. Op een grote is ze sneller klaar, op een kleine spaart ze je batterij. Het resultaat is hetzelfde.</p>
+      ${isafiguur()}
+      <p>Boven de ISA zie je enkel software, eronder enkel hardware. Ze moeten elkaar niet kennen, want ze houden zich allebei aan dezelfde afspraak.</p>
       ${tabel(['', 'ISA', 'Implementatie'], [
         ['Vraag', 'Wat doet een instructie?', 'Hoe voert deze processor ze uit?'],
         ['Voorbeeld', '<code>add a0,a0,a1</code> zet de som van a0 en a1 in a0', 'welke schakeling optelt, en hoe snel de klok tikt'],

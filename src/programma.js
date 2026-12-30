@@ -32,12 +32,6 @@ function rondes(bron, label, regs, { start = {}, mem = [], kop = regs, max = 300
   for (let k = 0; k < max && !m.klaar; k++) { if (m.pc === p.labels[label]) rijen.push([`${rijen.length + 1}`, ...nr.map(r => toonGetal(m.x[r])), ...plaatsen(p, m, mem)]); m.stap(); }
   return tabel([eerste, ...kop, ...mem.map(q => q[0])], rijen);
 }
-/* Een programma met het adres van elke regel ervoor. Labels krijgen een eigen rij. */
-function metAdres(bron) {
-  const p = Riscv.assembleer(bron, 64), rijen = [], gezien = new Set();
-  p.instr.forEach(i => { Object.entries(p.labels).filter(([, a]) => a === i.adres).forEach(([l]) => rijen.push(['', `<code>${l}:</code>`])); if (!gezien.has(i.regel)) rijen.push([Riscv.hex(i.adres, 5), `<code>${i.tekst.replace(/\s+/g, ' ')}</code>`]); gezien.add(i.regel); });
-  return tabel(['Adres', 'Instructie'], rijen);
-}
 const regTabel = (x, lijst, { nieuw = 0, x1 = false } = {}) => `<table class="regs">${lijst.map(r => `<tr class="${r === nieuw ? 'nieuw' : ''}"><th scope="row">${x1 ? `x${r}` : Riscv.ABI[r]}</th><td>${r === 2 || r === 8 && x[r] > 0x70000n || x[r] >= 0x10000n && x[r] < 0x90000n ? Riscv.hex(x[r], 5) : Riscv.getal(x[r])}</td></tr>`).join('')}</table>`;
 /* Stukken geheugen. zicht: [{ naam, adres (getal of label), n, maat, namen, hex, omlaag }] */
 function geheugen(p, m, zicht, { schrijf, lees } = {}) {

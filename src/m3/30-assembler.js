@@ -42,7 +42,8 @@ deel(3, 'linker', 'De linker', {
       <p>De linker werkt in drie stappen.</p>
       <h2>1. Alles een plaats geven</h2>
       <p>Bij de <b>layout</b> zet hij de <code>.text</code> van alle modules achter elkaar, en daarna ook hun <code>.data</code>. In de toolchain van de cursus begint de code op 0x10000 en de data op 0x20000. <code>main.o</code> telt zes instructies, of 24 bytes. In hexadecimaal is dat 0x18.</p>
-      ${tabel(['Module', 'Grootte', 'Begint op'], [['<code>main.o</code>', '24 bytes', '0x10000'], ['<code>f.o</code>', '8 bytes', '0x10018']])}
+      ${layoutfiguur()}
+      <p>De code van f begint dus op 0x10018, vlak na die van main. In dit voorbeeld heeft geen van beide modules data, maar het principe is hetzelfde.</p>
       <h2>2. Alle symbolen opzoeken</h2>
       <p>Bij <b>symbol resolution</b> berekent hij het adres van elk global label. Dat is het begin van de module plus de offset uit de symbol table. Hier staat main op 0x10000 en f op 0x10018. Ontbreekt een symbool in alle modules, dan stopt de linker met een fout. Dat zie je bijvoorbeeld als je een functie wel aankondigt, maar nergens schrijft.</p>
       <h2>3. De gaten vullen</h2>
@@ -164,7 +165,7 @@ deel(3, 'uitvoeren', 'Van main tot executable', {
       <p>Elke <code>&amp;</code> houdt enkel de bits over die in het veld passen, elke <code>&lt;&lt;</code> zet ze op hun plaats, en elke <code>|</code> voegt ze samen. Dat is precies het schuiven en maskeren uit module 2.</p>
       <h2>De volgorde van de modules</h2>
       <p>De linker zet de twee modules achter elkaar vanaf 0x10000. Staat de library vooraan, dan neemt ze in dit voorbeeld 12 bytes in en begint main op 0x1000c. Staat main vooraan, dan komt <code>_start</code> pas na 56 bytes, op 0x10038.</p>
-      ${tabel(['Vooraan', '<code>call main</code> op', '<code>main</code> op', 'Afstand'], [['library', '0x10000', '0x1000c', '12'], ['main', '0x10038', '0x10000', '−56']])}
+      ${volgordefiguur()}
       <p>In beide gevallen werkt het programma, want de linker vult telkens de juiste afstand in. De sprong gaat de ene keer vooruit en de andere keer terug. Een negatieve afstand staat gewoon in two’s complement in de instructie. Het word is <code>${j(12)}</code> in het eerste geval en <code>${j(-56)}</code> in het tweede.</p>
       <p>Een afstand is handiger dan een vast adres. Verschuif je het hele programma, dan blijven alle sprongen kloppen. Bij <code>ret</code> kan dat niet, want het return address is elke keer anders. Daarom springt <code>jalr</code> naar een adres in een register.</p>
       <h2>Uitvoeren</h2>
@@ -191,6 +192,7 @@ deel(3, 'echt', 'Echte toolchains', {
       <h2>Dynamisch linken</h2>
       <p>Onze linker kopieert de volledige library in de executable. Dat heet <b>static linking</b>. Bijna elk programma gebruikt de standaardbibliotheek van C, en die is volgens het boek ongeveer 1,5 MiB groot. Elk programma krijgt dan een eigen kopie.</p>
       <p>Daarom bestaat er ook <b>dynamic linking</b>. De library blijft dan een apart bestand, op Linux met de extensie <code>.so</code> en op Windows <code>.dll</code>. In de executable staat enkel welke symbolen er nodig zijn. Bij het starten zoekt de <b>dynamic loader</b> de libraries op en koppelt hij alles aan elkaar.</p>
+      ${linkfiguur()}
       ${tabel(['', 'Static', 'Dynamic'], [['Executable', 'groter, maar volledig', 'kleiner, heeft de library nodig'], ['In het geheugen', 'een kopie per programma', 'programma’s delen één kopie'], ['Fout in de library', 'elk programma opnieuw linken', 'enkel de library vervangen']])}
       <p>Zo’n library komt niet altijd op hetzelfde adres terecht. Ze moet dus overal werken, en heet daarom <b>position-independent code</b>. Oproepen naar de library lopen via tabellen die bij het laden ingevuld worden, de PLT en de GOT.</p>
       <p>Daarmee is de weg van broncode tot lopend programma rond. Elke stap maakt het programma iets concreter, en heeft een vaste in- en uitvoer. Daardoor kan je elk van de stappen apart begrijpen en vervangen. Het boek voegt daar nog enkele onderwerpen aan toe.</p>`);

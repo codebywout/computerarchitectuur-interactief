@@ -1,4 +1,20 @@
 /* Module 1 · performance */
+/* Tien aanvragen op server A (één processor, 1 ms) en server B (tien processoren, 2 ms) */
+const serverfiguur = () => { const X = 74, U = 32; return tekening(420, 228, 'Server A werkt tien aanvragen na elkaar af in 10 milliseconden. Server B werkt er tien tegelijk af in 2 milliseconden.',
+  Array.from({ length: 11 }, (_, i) => `<path class="stip" d="M${X + i * U} 4V200"/>${i % 2 ? '' : label(X + i * U, 214, i, 'as grijs')}`).join('') + label(X + 10 * U + 14, 214, 'ms', 'as grijs')
+  + label(4, 21, 'Server A', 'links') + Array.from({ length: 10 }, (_, i) => doos(X + i * U, 8, U, 26, i + 1, 'blauw', '', 'as')).join('')
+  + label(4, 122, 'Server B', 'links') + Array.from({ length: 10 }, (_, i) => doos(X, 48 + i * 15, 2 * U, 15, i + 1, 'groen', '', 'as')).join('')); };
+/* Twee vertalingen van dezelfde regel, op dezelfde klok */
+function klokfiguur() {
+  const X = 66, U = 34, C = { X: [1, 'blauw'], Y: [2, 'groen'], Z: [3, 'geel'] }; let g = `M${X} 30`; for (let i = 0; i < 10; i++) g += `V12H${X + (i + .5) * U}V30H${X + (i + 1) * U}`;
+  const rij = (n, y, s) => { let x = X; return label(4, y + 15, n, 'links') + [...s].map(k => { const r = doos(x, y, C[k][0] * U, 30, k, C[k][1]); x += C[k][0] * U; return r; }).join(''); };
+  return tekening(420, 134, 'Versie 1 duurt tien klokcycli voor vijf instructies, versie 2 negen cycli voor zes instructies', Array.from({ length: 11 }, (_, i) => `<path class="stip" d="M${X + i * U} 8V116"/>`).join('') + label(4, 21, 'Klok', 'links') + `<path d="${g}"/>` + rij('Versie 1', 44, 'XXYZZ') + rij('Versie 2', 84, 'XXXXYZ') + Array.from({ length: 10 }, (_, i) => label(X + (i + .5) * U, 126, i + 1, 'as grijs')).join(''));
+}
+/* Tijd van een programma als enkel het vermenigvuldigen sneller wordt */
+const amdahlfiguur = () => { const X = 92, U = 3.2; return tekening(420, 178, 'De tijd voor vermenigvuldigen krimpt van 80 naar 0,8 seconden, de andere 20 seconden blijven altijd staan',
+  [1, 2, 4, 10, 100].map((n, i) => { const y = 4 + i * 30, w = 80 / n * U; return label(84, y + 12, n === 1 ? 'nu' : `${n} keer`, 'rechts') + doos(X, y, 20 * U, 24, '20', 'geel', '', 'as') + doos(X + 20 * U, y, w, 24, n < 10 ? komma(80 / n) : '', 'blauw', '', 'as') + (n < 10 ? '' : label(X + 20 * U + w + 6, y + 12, komma(80 / n, n > 10 ? 1 : 0), 'links as')); }).join('')
+  + doos(X, 160, 12, 12, '', 'geel') + label(X + 18, 166, 'de rest', 'links as') + doos(X + 90, 160, 12, 12, '', 'blauw') + label(X + 108, 166, 'vermenigvuldigen', 'links as')); };
+
 deel(1, 'performance', 'Wat is snel?', {
   lead: 'Welk vliegtuig is het snelst, de Concorde of de Airbus A380? Het hangt ervan af wat je wil.',
   bron: 'Opname 01 Les 1, 55:14–1:00:20 · slides 1, p. 25 en 26 · boek §1.6',
@@ -12,7 +28,9 @@ deel(1, 'performance', 'Wat is snel?', {
       <p>Nu wint de Airbus ruim, hoewel hij half zo snel vliegt. Welk toestel het best is, hangt dus af van je doel.</p>
       <h2>Twee maten voor een computer</h2>
       <p>Bij computers is het net zo. De <b>execution time</b> is de totale tijd tussen de start en het einde van één taak. Alles telt mee, ook het wachten op een schijf. Dat is de Concorde. De <b>throughput</b> of <b>bandwidth</b> is het aantal taken dat per tijdseenheid klaar raakt. Dat is de Airbus.</p>
-      <p>Sorteer je een lijst op je laptop, dan telt de execution time. Een webserver krijgt duizenden kleine aanvragen, en of één ervan 1 of 2 milliseconden duurt, merkt niemand. Daar telt de throughput. Neem twee servers. Server A heeft één snelle processor, die 1 ms per aanvraag nodig heeft. Server B heeft tien tragere processoren, die elk 2 ms nodig hebben.</p>
+      <p>Sorteer je een lijst op je laptop, dan telt de execution time. Een webserver krijgt duizenden kleine aanvragen, en of één ervan 1 of 2 milliseconden duurt, merkt niemand. Daar telt de throughput. Neem twee servers. Server A heeft één snelle processor, die 1 ms per aanvraag nodig heeft. Server B heeft tien tragere processoren, die elk 2 ms nodig hebben. Voor tien aanvragen ziet dat er zo uit.</p>
+      ${serverfiguur()}
+      <p>De eerste aanvraag is bij A sneller klaar, de tiende bij B.</p>
       ${tabel(['Aanvragen', 'A is klaar na', 'B is klaar na', 'Wie wint?'], [1, 10, 100].map(n => [n, `${n} ms`, `${B(n)} ms`, n < B(n) ? 'A' : 'B']))}
       <p>A heeft de beste execution time, B de beste throughput. Met een snellere processor verbeter je allebei. Zet je er processoren bij, dan verbetert enkel de throughput, tenzij taken op elkaar stonden te wachten. Dan daalt ook hun wachttijd.</p>
       <p>In het boek heet de execution time ook response time, elapsed time of wall clock time. Wees voorzichtig met response time, want in besturingssystemen betekent dat soms iets anders.</p>
@@ -46,6 +64,8 @@ deel(1, 'cputime', 'Waar komt CPU time vandaan?', {
       <h2>CPI is een gemiddelde</h2>
       <p>Een deling kost meer cycli dan een optelling. De CPI hangt dus af van de <b>instruction mix</b>: hoe vaak elke soort voorkomt. Stel dat soort X 1 cyclus kost, soort Y 2 en soort Z 3. Een compiler kan dezelfde regel C op twee manieren vertalen.</p>
       ${tabel(['', 'X', 'Y', 'Z', 'Instructies', 'Cycli', 'CPI'], [['Versie 1', 2, 1, 2], ['Versie 2', 4, 1, 1]].map(([n, x, y, z]) => { const i = x + y + z, c = x + 2 * y + 3 * z; return [n, x, y, z, i, `${x} · 1 + ${y} · 2 + ${z} · 3 = <b>${c}</b>`, `${c} / ${i} = ${komma(c / i, 2)}`]; }))}
+      <p>Hieronder staan de twee versies op dezelfde klok. Elke instructie is zo breed als het aantal cycli dat ze kost.</p>
+      ${klokfiguur()}
       <p>Versie 2 heeft meer instructies en is toch sneller klaar. Enkel instructies tellen is dus gevaarlijk.</p>
       <h2>De factoren hangen samen</h2>
       <p>Een processor sneller maken lijkt nu eenvoudig: verlaag één van de drie factoren. Vaak stijgt er dan een andere. Met krachtigere instructies heb je er minder nodig, maar elke instructie kost dan misschien meer cycli of maakt de cyclus langer. In het slechtste geval win je niets. Deze tabel toont welke keuze welke factor beïnvloedt.</p>
@@ -70,6 +90,8 @@ deel(1, 'amdahl', 'De wet van Amdahl en valkuilen', {
       <p class="formule">nieuwe tijd = tijd van het verbeterde deel / verbetering + tijd van de rest</p>
       <p>Neem een programma van 100 s, waarvan 80 s naar vermenigvuldigen gaat. Wat gebeurt er als je het vermenigvuldigen altijd sneller maakt?</p>
       ${tabel(['Vermenigvuldigen', 'Nieuwe tijd', 'Programma'], [2, 4, 10, 100].map(n => [`${n} keer zo snel`, `80 / ${n} + 20 = ${komma(80 / n + 20, 1)} s`, `${komma(100 / (80 / n + 20), 2)} keer zo snel`]))}
+      <p>Teken je de seconden als balken, dan zie je waar de grens zit.</p>
+      ${amdahlfiguur()}
       <p>Vijf keer zo snel lukt nooit. Dan zou het programma nog 20 s mogen duren, en die 20 s gaan al naar de rest. Je ziet ook dat elke extra inspanning minder oplevert. Dat heet de wet van de afnemende meeropbrengst.</p>
       <p>Meet dus eerst waar de tijd naartoe gaat, en verbeter wat het meest kost. Dat principe heet <b>make the common case fast</b>. De wet verklaart ook waarom acht cores een programma geen acht keer zo snel maken.</p>
       <h2>Valkuil: MIPS</h2>

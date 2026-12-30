@@ -21,7 +21,6 @@ deel(3, 'calling', 'Calling conventions', {
   lead: 'Twee functies zijn apart vertaald en delen dezelfde 32 registers. Hoe blijven ze van elkaars waarden af?',
   bron: 'Opname 03 Les 2, 8:30–27:06, 44:12–49:36 en 1:11:18–1:13:26 · slides 3, p. 27–28 en 30 · boek §2.8',
   bouw(root) {
-    const FG = 'main:\n  li   a0, 13\n  call f\n  j    einde\nf:\n  li   a1, 12\n  call g\n  ret\ng:\n  add  a0, a0, a1\n  ret\neinde:';
     tekst(root, `<p>Door afspraken te maken die voor elke functie gelden, ook als ze door een andere compiler vertaald is. Dat zijn de <b>calling conventions</b>. In <a href="#m2-functies">module 2</a> zag je ze al kort. Nu bekijken we waarom ze zo zijn.</p>
       <h2>Argumenten en resultaat</h2>
       <p>De eerste acht argumenten staan in <code>a0</code> tot <code>a7</code>, het resultaat komt in <code>a0</code>, en het return address staat in <code>ra</code>. Een argument moet dan wel in een register passen. Van een array geeft de caller daarom enkel het adres mee. Ook van een grote struct gaat er een adres mee, dat van een kopie. Heeft een functie meer dan acht argumenten, dan komt de rest op de stack.</p>
@@ -29,9 +28,9 @@ deel(3, 'calling', 'Calling conventions', {
       <p>Rond de oproep staan vier instructies die <code>ra</code> bewaren en terugzetten. Dat lijkt veel moeite. Wat gebeurt er als je ze weglaat?</p>
       <h2>Een functie die ra vergeet</h2>
       <p>In dit programma telt f 12 op bij haar argument. Ze laat de optelling over aan g, en bewaart <code>ra</code> niet.</p>
-      ${metAdres(FG)}
-      <p>De eerste oproep, op 0x10004, zet 0x10008 in <code>ra</code>. Dat is het adres waar f straks naartoe terug moet. In f staat op 0x10010 een tweede oproep, en die zet 0x10014 in hetzelfde register. Het oude adres is nu weg.</p>
-      <p>Voor g is er geen probleem. Ze berekent 25 en springt terug naar 0x10014. Daar staat de <code>ret</code> van f zelf, en die springt naar het adres in <code>ra</code>. Dat is nog altijd 0x10014, dus springt ze naar zichzelf. Het programma raakt nooit meer uit die lus. Het rare is dat de argumenten en het resultaat wel kloppen.</p>
+      ${sprongkaart([['', 'main:'], ['0x10000', 'li a0, 13'], ['0x10004', 'call f'], ['0x10008', 'j einde'], ['', 'f:'], ['0x1000c', 'li a1, 12'], ['0x10010', 'call g'], ['0x10014', 'ret'], ['', 'g:'], ['0x10018', 'add a0, a0, a1'], ['0x1001c', 'ret'], ['', 'einde:']], [{ van: 2, naar: 5, uit: 26, t: '1', k: 'b' }, { van: 6, naar: 9, uit: 60, t: '2', k: 'b' }, { van: 10, naar: 7, uit: 26, t: '3', k: 'g', b: 6 }, { van: 7, naar: 7, uit: 92, t: '4: blijft hangen', k: 'r', a: -7, b: -1 }], 'Main roept f op, f roept g op, g keert terug naar f, en de ret van f springt telkens naar zichzelf.', { b: 430, R: 225 })}
+      <p>De eerste oproep (pijl 1), op 0x10004, zet 0x10008 in <code>ra</code>. Dat is het adres waar f straks naartoe terug moet. In f staat op 0x10010 een tweede oproep (pijl 2), en die zet 0x10014 in hetzelfde register. Het oude adres is nu weg.</p>
+      <p>Voor g is er geen probleem. Ze berekent 25 en springt terug naar 0x10014 (pijl 3). Daar staat de <code>ret</code> van f zelf, en die springt naar het adres in <code>ra</code>. Dat is nog altijd 0x10014, dus springt ze naar zichzelf (pijl 4). Het programma raakt nooit meer uit die lus. Het rare is dat de argumenten en het resultaat wel kloppen.</p>
       <h2>Wie bewaart wat?</h2>
       <p>Hetzelfde kan met elk register gebeuren. Er zijn drie afspraken denkbaar.</p>
       ${tabel(['Afspraak', 'Nadeel'], [['Een functie zet <b>alle</b> registers terug', 'de callee bewaart ook wat de caller niet meer nodig heeft'], ['Een functie mag <b>alles</b> overschrijven', 'de caller bewaart ook wat de callee niet gebruikt'], ['Een <b>mengvorm</b>: sommige wel, andere niet', 'je moet onthouden welke']])}
@@ -105,7 +104,8 @@ deel(3, 'controle', 'If en while', {
   bron: 'Opname 03 Les 2, 1:13:26–1:17:26 · slides 3, p. 34–35 · boek §2.7',
   bouw(root) {
     const W = 'f:\n  li   a4, 0         # sum = 0\n  li   a5, 0         # i = 0\n  j    l_cond\nl_loop:\n  add  a4, a4, a5    # sum = sum + i\n  addi a5, a5, 1     # i = i + 1\nl_cond:\n  blt  a5, a0, l_loop\n  mv   a0, a4';
-    tekst(root, `<p>De compiler werkt met vaste sjablonen. In elk sjabloon staan enkele labels en sprongen, en daartussen komt de code van de voorwaarde en van de blokken. Omdat hij die apart vertaalt, maakt het niet uit hoe groot ze zijn.</p>
+    tekst(root, `<p>De compiler werkt met vaste sjablonen. In elk sjabloon staan enkele labels en sprongen, en daartussen komt de code van de voorwaarde en van de blokken. Omdat hij die apart vertaalt, maakt het niet uit hoe groot ze zijn. Dit zijn de twee sjablonen, met een pijl voor elke sprong. Staat er ‘ja’ bij, dan springt de code enkel als het antwoord ja is.</p>
+      ${sjablonen()}
       <h2>If en else</h2>
       ${naast('int f(int p) {\n    int result;\n    if (p > 0) {\n        result = 123;\n    } else {\n        result = 345;\n    }\n    return result;\n}', 'f:\n    blez a0, l_else   # niet p > 0\n    li   t1, 123\n    j    l_end\nl_else:\n    li   t1, 345\nl_end:\n    mv   a0, t1\n    ret')}
       <p>De compiler test het <b>omgekeerde</b> van de voorwaarde. <code>blez</code> springt als a0 kleiner is dan of gelijk aan 0, dus als p &gt; 0 niet klopt. Dan gaat het naar het else-deel. Klopt de voorwaarde wel, dan loopt de code gewoon door, en slaat <code>j l_end</code> het else-deel over. Zonder die sprong zou f altijd 345 teruggeven.</p>

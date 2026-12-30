@@ -6,6 +6,7 @@ deel(2, 'kommagetallen', 'Kommagetallen', {
     tekst(root, `<p>Gehele getallen hebben twee beperkingen: tussen 0 en 1 is er niets, en het bereik houdt ergens op. Je kan dat in software oplossen, bijvoorbeeld door een breuk als teller en noemer te bewaren. Dat is wel traag, en de getallen worden al snel heel lang. Daarom heeft hardware een eigen voorstelling. We bouwen ze op met twee ideeën die je van op school kent.</p>
       <h2>Cijfers na de komma</h2>
       <p>In 2,37 staat de 3 voor drie tienden en de 7 voor zeven honderdsten. Elke plaats is tien keer minder waard dan de vorige. Binair is elke plaats twee keer minder waard, dus na de komma komen ½, ¼, ⅛ enzovoort.</p>
+      ${plaatswaarde([...'101,11'], [4, 2, 1, '', '½', '¼'], 'De bits 101,11 met hun waarden 4, 2, 1, een half en een kwart')}
       <p class="formule">101,11 = 4 + 1 + ½ + ¼ = 5,75</p>
       <p>Omgekeerd vermenigvuldig je het deel na de komma telkens met 2. Het cijfer dat voor de komma verschijnt, is de volgende bit. Voor 0,625 gaat dat zo.</p>
       ${tabel(['Berekening', 'Bit', 'Rest'], (() => { const r = []; let x = .625; while (x) { r.push([`${komma(x)} · 2 = ${komma(2 * x)}`, `<b>${2 * x >= 1 ? 1 : 0}</b>`, komma(2 * x % 1)]); x = 2 * x % 1; } return r; })())}

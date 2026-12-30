@@ -81,6 +81,10 @@ textarea{display:block;width:100%;min-height:300px;padding:10px 12px;resize:vert
 .ascii :is(th,td){padding:3px 7px;text-align:center}
 /* module 3: pijlen in een geheugenfiguur */
 .wijs path{fill:none;stroke:var(--veld-sterk);stroke-width:2}.wijs .punt{fill:var(--veld-sterk);stroke:none}.wijs .links{text-anchor:start}.wijs .rechts{text-anchor:end}
+/* rustige tekeningen in de hoofdstukken (tekening in figuren.js) */
+.teken rect{fill:var(--vul);stroke:var(--veld-sterk);stroke-width:1.2}.teken .blauw{fill:var(--stam-l);stroke:var(--stam)}.teken .groen{fill:var(--goed-l);stroke:var(--goed)}.teken .geel{fill:var(--let-l);stroke:var(--let)}.teken .leeg{fill:none;stroke:var(--veld);stroke-dasharray:4 3}.teken .veld{stroke:var(--veld)}.teken .pixel{stroke:none}.teken .kaal{fill:none}
+.teken path{fill:none;stroke:var(--veld-sterk);stroke-width:1.6}.teken .punt{fill:var(--veld-sterk);stroke:none}.teken path.b{stroke:var(--stam)}.teken .punt.b{fill:var(--stam);stroke:none}.teken path.g{stroke:var(--goed)}.teken .punt.g{fill:var(--goed);stroke:none}.teken path.r{stroke:var(--laat)}.teken .punt.r{fill:var(--laat);stroke:none}.teken .stip{stroke:var(--veld);stroke-width:1;stroke-dasharray:3 3}
+.teken text{font-family:var(--letter);font-size:13px}.teken .c{font-family:var(--letter-code)}.teken .as{font-size:12px}.teken .links{text-anchor:start}.teken .rechts{text-anchor:end}.teken .naam{fill:var(--stam-d);font-weight:600}.teken .vet{font-weight:600}.teken .groot{font-size:24px}.teken text.b{fill:var(--stam-d)}.teken text.g{fill:var(--goed)}.teken text.r{fill:var(--laat)}
 /* doorlopend hoofdstuk: één kolom, geen kaarten of gekleurde vlakken */
 .handboek.doorlopend{max-width:760px}.doorlopend .prose>*{max-width:none}
 .doorlopend .vak{background:none;border:0;border-block:1px solid var(--rand);border-radius:0;padding:16px 0}.doorlopend .schuif{--vlak:var(--bg)}

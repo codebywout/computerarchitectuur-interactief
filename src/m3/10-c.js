@@ -4,8 +4,8 @@ deel(3, 'toolchain', 'De toolchain', {
   bron: 'Opname 03 Les 1, 3:16–10:14 · slides 3, p. 3–4 · boek §2.12',
   bouw(root) {
     tekst(root, `<p>In module 2 schreef je zelf RISC-V. Dat gaat traag, en een kleine fout geeft al vreemde problemen. Meestal schrijf je daarom in een taal zoals Python, Java of C. Die tekst heet <b>broncode</b> (source code), en de processor kan er niets mee.</p>
-      <p>Hij voert enkel machine code uit, en die moet als bits in het geheugen staan, samen met de data. De programma’s die je broncode tot daar brengen, heten samen de <b>toolchain</b>. Voor C zijn het er vier, en elk werkt verder met wat het vorige maakte.</p>
-      ${keten([['compiler', '', 'prog'], ['assembler', '', 'prog'], ['linker', '', 'prog'], ['loader', '', 'prog']])}
+      <p>Hij voert enkel machine code uit, en die moet als bits in het geheugen staan, samen met de data. De programma’s die je broncode tot daar brengen, heten samen de <b>toolchain</b>. Voor C zijn het er vier, en elk werkt verder met wat het vorige maakte. Hieronder bestaat het programma uit twee bestanden, <code>main.c</code> en <code>list.c</code>, en gebruikt het ook code uit een bibliotheek, <code>lib.a</code>.</p>
+      ${toolchainfiguur()}
       ${tabel(['Programma', 'Krijgt', 'Maakt'], [['<b>Compiler</b>', 'C (<code>file.c</code>)', 'assembly (<code>file.s</code>)'], ['<b>Assembler</b>', 'die assembly', 'een <b>object module</b> (<code>file.o</code>): de machine code van dat ene bestand'], ['<b>Linker</b>', 'alle object modules en bibliotheken (<code>lib.a</code>)', 'een <b>executable</b>: één volledig programma'], ['<b>Loader</b>', 'de executable', 'een programma in het geheugen, klaar om te starten']])}
       <p>Een <b>bibliotheek</b> (library) is code die iemand anders al geschreven en vertaald heeft, bijvoorbeeld om tekst op het scherm te zetten.</p>
       <h2>Waarom niet in één keer?</h2>
@@ -208,6 +208,9 @@ deel(3, 'modules', 'Een programma in meerdere bestanden', {
       <p>Wie de lijst wil gebruiken, schrijft <code>#include "list.h"</code>. Voor het compileren vervangt een hulpprogramma, de <b>preprocessor</b>, die regel door de volledige tekst van het bestand. Tussen aanhalingstekens staat een header van jezelf. Tussen punthaken, zoals in <code>#include &lt;stdio.h&gt;</code>, staat er een van een bibliotheek. In <code>stdio.h</code> vind je bijvoorbeeld het prototype van <code>printf</code>.</p>
       ${code('#include <stdio.h>\n#include "list.h"\n\nint main() {\n    unsigned int a[3] = {10, 20, 30};\n    struct ListNode *list = 0;\n    for (int i = 0; i < 3; i++)\n        list = prepend(list, a[i]);\n    printf("sum = %u\\n", sum(list));\n    free_list(list);\n    return 0;\n}', { titel: 'main.c' })}
       <p>Dit programma bouwt de lijst 30 → 20 → 10 en toont <code>sum = 60</code>. De definitions van de drie functies staan in <code>list.c</code>. Dat bestand voegt <code>list.h</code> zelf ook in, zodat de compiler ziet of alles bij elkaar past.</p>
+      ${tekening(420, 178, 'list.h wordt ingevoegd in main.c en in list.c. Elk van de twee wordt een object module, en de linker maakt er één programma van.',
+        doos(145, 4, 130, 34, 'list.h', 'geel', '', 'c') + pijl([[180, 40], [100, 66]]) + pijl([[240, 40], [320, 66]]) + label(210, 56, '#include', 'c as')
+        + [['main.c', 'main.o', 30], ['list.c', 'list.o', 260]].map(([a, b, x]) => doos(x, 68, 130, 34, a, 'blauw', '', 'c') + pijl([[x + 65, 104], [x + 65, 136]]) + doos(x, 138, 130, 34, b, 'groen', '', 'c')).join('') + label(210, 118, 'apart vertaald', 'as grijs') + pijl([[162, 155], [180, 155]]) + pijl([[258, 155], [240, 155]]) + label(210, 155, 'linker', 'as vet'))}
       <h2>Wie merkt welke fout?</h2>
       <p>Vergeet je <code>#include "list.h"</code>, dan kent de compiler <code>sum</code> niet, en meldt hij dat meteen. Staat het prototype er wel, maar is <code>sum</code> nergens gedefinieerd, dan kan hij dat niet weten. Misschien staat ze in een ander bestand. Pas de linker, die alle stukken samen ziet, merkt dat er iets ontbreekt.</p>
       <p>Je kent nu het deel van C dat we nodig hebben. Tijd om te zien wat de compiler ermee doet.</p>`);
