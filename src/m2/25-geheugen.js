@@ -1,102 +1,78 @@
 /* Module 2 · geheugen */
 deel(2, 'geheugen', 'Laden en bewaren', {
-  lead: 'Je getal staat in het geheugen, maar rekenen kan enkel in registers. <b>Hoe haal je het op?</b>',
-  bron: 'Les 2 en 3 · slides 2 · boek §2.3',
+  lead: 'Je getal staat in het geheugen, maar rekenen kan enkel in registers. Hoe haal je het op?',
+  bron: 'Opname 02 Les 2, 8:11–32:08 · slides 2, p. 24 · boek §2.3',
   bouw(root) {
-    const stop = [];
-    tekst(root, `<p>De meeste data staat dus niet op de plaats waar je ermee kan rekenen. Vergelijk het geheugen met een groot magazijn vol genummerde vakken, en de registers met een kleine werkbank. In het magazijn zelf werk je nooit. Je haalt iets naar de werkbank, bewerkt het en legt het resultaat terug.</p>
-      ${keten([['Load', 'geheugen → register'], ['Reken', 'in registers'], ['Store', 'register → geheugen']])}
-      <p>De instructies die tussen geheugen en registers kopiëren, heten <b>data transfer instructions</b>. De twee belangrijkste laden en bewaren een word.</p>
-      ${code('lw t0, 8(a0)    # laad het word op adres a0 + 8 in t0\nsw t0, 8(a0)    # bewaar het word uit t0 op adres a0 + 8')}
-      <p><code>lw</code> staat voor load word en <code>sw</code> voor store word. Tussen haakjes staat het <b>base register</b>, waarin een adres zit. Ervoor staat de <b>offset</b>, een vast getal dat bij dat adres wordt opgeteld. Die som is het adres dat echt gebruikt wordt, het <b>effective address</b>. De offset is een immediate van 12 bits en gaat dus weer van −2048 tot 2047. Heb je geen offset nodig, dan schrijf je <code>0(a0)</code>. Let bij een store op de volgorde. In <code>sw t0, 8(a0)</code> is t0 de <b>bron</b>, terwijl bij rekenen en laden het eerste register juist de bestemming is.</p>
-      <p>Bijna iedereen verwart weleens een adres met wat er op dat adres staat. Op huisnummer 12 kunnen vier mensen wonen, en aan het nummer zie je dat niet. Zo kan op adres 0x20000 het getal 43 staan. In een register kan dan het ene of het andere zitten.</p>
-      <p>Om een adres in een register te zetten, geef je het eerst een naam. Zo’n naam heet een <b>label</b>, en je kiest ze zelf, bijvoorbeeld <code>getal</code>. <code>la a0, getal</code> (load address) zet het adres dat bij die naam hoort in a0. Net als <code>li</code> is het een pseudo-instruction.</p>
-      ${tabel(['Na deze instructie', 'staat in het register', 'en dat is'], [['<code>la a0, getal</code>', '0x20000', 'het <b>adres</b>'], ['<code>lw t0, 0(a0)</code>', '43', 'de <b>inhoud</b> op dat adres']])}
-      <p>Een volledig programma bestaat uit twee delen. Na <code>.data</code> beschrijf je wat er <b>bij de start</b> in het geheugen staat, en dat deel wordt niet uitgevoerd. Zo zet <code>getal: .word 43</code> een word met de waarde 43 klaar, onder de naam <code>getal</code>. <code>result: .zero 4</code> reserveert 4 bytes met waarde 0. Na <code>.text</code> komen de instructies, en het label <code>main</code> zegt waar het programma begint. Het programma hieronder telt 1 op bij een getal uit het geheugen en bewaart het resultaat op een andere plaats.</p>`);
-    stop.push(programma(root, 'Load, reken, store', { bron: '.data\ngetal:  .word 43      # een word: 43\nresult: .zero 4       # 4 bytes, nog 0\n.text\nmain:\n  la   a0, getal      # adres van getal\n  lw   t0, 0(a0)      # inhoud van getal\n  addi t0, t0, 1\n  sw   t0, 4(a0)      # in result', regs: ['a0', 't0'], mem: [{ naam: 'Geheugen', adres: 'getal', n: 2, namen: ['getal', 'result'] }] }, '<code>la</code> bestaat uit twee echte instructies. Daarom duurt ze hier twee stappen.'));
-    tekst(root, `<p>Op welk adres de data echt terechtkomt, ligt pas vast als het programma geladen wordt, en zo hoef je zelf geen adressen bij te houden.</p>
-      <p>Let ook op wat er na <code>lw</code> gebeurt. Het getal 43 bestaat dan twee keer, in het geheugen en in t0. Verander je t0, dan verandert het geheugen pas mee bij de <code>sw</code>.</p>
-      <p>Dit werkt enkel als het adresregister echt een adres bevat. Vergeet je dat klaar te zetten, dan gebruikt de load wat er toevallig in het register zit.</p>`);
-    stop.push(programma(root, 'Een vergeten adres', { bron: 'main:\n  # la a0, getal   <- vergeten\n  lw   t0, 0(a0)', regs: ['a0', 't0'] }, 'Hier staat er toevallig 0 in a0.'));
-    tekst(root, `<p>Krijg je bij de oefeningen de melding ‘accessed invalid memory’, controleer dan eerst dat register.</p>
-      `);
-    tekst(root, `<p>Neem als voorbeeld <code>b = a + 7</code>, waarbij a en b words in het geheugen zijn. Het adres van a staat in a0 en dat van b in a1.</p>
-      ${code('lw   t0, 0(a0)     # laad a\naddi t0, t0, 7     # reken in een register\nsw   t0, 0(a1)     # bewaar in b')}
-      <p>Eén regel C wordt zo drie instructies, waarvan er maar één rekent.</p>
-      <p>Tot hier lazen en schreven we altijd een heel word. Een word beslaat vier adressen, en dus kan je je afvragen welke byte op welk adres staat.</p>`);
-    quiz(root, 'Even controleren', [
-      { v: 'a0 bevat 0x20010. Op dat adres staat het word 5. Wat staat er in t0 na lw t0, 0(a0)?', juist: 0, uitleg: 'Een load haalt de inhoud op.', opties: [['5'], ['0x20010', 'Dat is het adres, en dat staat in a0.'], ['0']] },
-      { v: 'Hoe tel je 1 op bij een word in het geheugen?', juist: 2, uitleg: 'Rekenen kan enkel in registers.', opties: [['Met één addi', 'addi werkt enkel op registers.'], ['Met addi en dan sw', 'Je moet de oude waarde eerst ophalen.'], ['Met lw, addi en sw']] },
-      { v: 'Welk register verandert door sw t1, 4(a0)?', juist: 2, uitleg: 'Enkel het geheugen op adres a0 + 4 verandert.', opties: [['t1'], ['a0'], ['Geen enkel']] },
-    ]);
-    kern(root, ['Patroon: <b>load, reken, store</b>.', 'Adres = <b>base register + offset</b>, geschreven als <code>offset(register)</code>.', 'Een adres is niet de inhoud. <code>la</code> geeft het adres, <code>lw</code> geeft de inhoud.', 'Bij een store is het eerste register de bron.', 'Een ongeldig adres geeft een <b>fault</b>.']);
-    return stop;
+    const P = '.data\ngetal:  .word 43      # een word met waarde 43\nresult: .word 0       # plaats voor het antwoord\n.text\nmain:\n  la   t1, getal      # t1 = adres van getal\n  lw   t2, 0(t1)      # t2 = inhoud op dat adres\n  addi t2, t2, 1\n  la   t3, result     # t3 = adres van result\n  sw   t2, 0(t3)      # bewaar t2 in result';
+    tekst(root, `<p>Vergelijk het geheugen met een groot magazijn vol genummerde vakken, en de registers met een kleine werkbank. In het magazijn zelf werk je niet. Je haalt iets naar de werkbank, bewerkt het daar en legt het resultaat terug. Bijna elk programma volgt dat patroon: <b>load, reken, store</b>.</p>
+      <p>Een <b>load</b> kopieert van het geheugen naar een register, een <b>store</b> van een register naar het geheugen. Voor een word heten ze <code>lw</code> (load word) en <code>sw</code> (store word).</p>
+      ${code('lw t0, 8(a0)    # t0 = word op adres a0 + 8\nsw t0, 8(a0)    # word op adres a0 + 8 = t0')}
+      <p>Tussen haakjes staat het <b>base register</b>, dat een adres bevat. Ervoor staat de <b>offset</b>, een constante die daarbij wordt opgeteld. Bevat a0 het adres 0x20000, dan gaan beide instructies dus over adres 0x20008. De offset is weer een immediate van 12 bits. Je schrijft hem decimaal, of hexadecimaal met <code>0x</code> ervoor, en ook een offset van nul moet er staan: <code>0(a0)</code>.</p>
+      <p>Let op de volgorde bij een store. Bij alle vorige instructies stond de bestemming vooraan, maar in <code>sw t0, 8(a0)</code> is t0 de <b>bron</b>. Een store verandert geen enkel register.</p>
+      <h2>Een adres is niet de inhoud</h2>
+      <p>Op huisnummer 12 kunnen vier mensen wonen, en aan het nummer zie je dat niet. Zo kan op adres 0x20000 het getal 43 staan. Een register kan het ene of het andere bevatten, en het is aan jou om te onthouden welk van de twee het is. Dit is de meest gemaakte fout bij het programmeren in assembly.</p>
+      <p>Hoe weet je op welk adres iets staat? Dat kies je niet zelf. Je geeft de data een naam, een <b>label</b>, en als het programma geladen wordt, beslist systeemsoftware waar ze terechtkomt. Zo blijft je programma werken op een computer waar andere adressen vrij zijn. Met <code>la t1, getal</code> (load address) zet je het adres van het label <code>getal</code> in t1. Ook dat is een pseudo-instruction.</p>
+      <h2>Een volledig programma</h2>
+      <p>Een programma bestaat uit twee delen. Na de regel <code>.data</code> beschrijf je wat er bij de start in het geheugen moet staan. Dat deel wordt niet uitgevoerd. Na de regel <code>.text</code> komen de instructies. Dit programma telt 1 op bij een getal uit het geheugen en bewaart het resultaat op een andere plaats. Met <code>.word 43</code> zet je een word met waarde 43 klaar.</p>
+      ${code(P)}
+      ${verloop(P, ['t1', 't2', 't3'], { mem: [['getal', 'getal', 0, 4], ['result', 'result', 0, 4]] })}
+      <p>Na de <code>lw</code> bestaat het getal 43 twee keer, in het geheugen en in t2. De <code>addi</code> verandert enkel de kopie in het register. Pas de <code>sw</code> past het geheugen aan, en <code>getal</code> zelf blijft 43.</p>
+      <p>Vergeet je de <code>la</code>, dan gebruikt de load wat er toevallig in t1 staat. Meestal is dat geen geldig adres, en dan stopt het programma met een fout zoals ‘accessed invalid memory’. Controleer in dat geval eerst het register tussen haakjes.</p>
+      <p>Heb je maar één adresregister nodig, dan is de offset handig. Omdat <code>result</code> hier 4 bytes na <code>getal</code> staat, kon je het antwoord ook bewaren met <code>sw t2, 4(t1)</code>.</p>
+      <p>Een word beslaat vier adressen, maar in de instructie noem je er maar één. Welke byte staat waar?</p>`);
+    kern(root, ['Vast patroon: <b>load, reken, store</b>.', '<code>offset(register)</code> betekent: het adres in dat register plus de offset.', '<code>la</code> geeft het adres, <code>lw</code> geeft de inhoud.', 'Bij een store staat de bron vooraan.', '<code>.data</code> beschrijft het geheugen bij de start, <code>.text</code> bevat de instructies.']);
   },
 });
 
-/* Een doubleword-register als 8 bytes. bytes van hoog naar laag: [tekst, klasse] */
-const byteRij = (l, naam) => `<div class="schuif"><div class="byterij" role="img" aria-label="${naam}: ${l.map(q => q[0]).join(' ')}">${l.map(([t, c, o]) => `<span class="${c || ''}"><b>${t}</b>${o === undefined ? '' : `<small>${o}</small>`}</span>`).join('')}</div></div>`;
-
 deel(2, 'bytevolgorde', 'Bytes in een word', {
-  lead: 'Je bewaart <code>0x12345678</code> en kijkt daarna byte per byte in het geheugen. Er staat <b>78 56 34 12</b>. Wat is hier gebeurd?',
-  bron: 'Les 2 en 3 · slides 2 · boek §2.3, §2.4 en §2.9',
+  lead: 'Je bewaart <code>0x12345678</code> en bekijkt daarna het geheugen byte per byte. Er staat 78 56 34 12. Wat is hier gebeurd?',
+  bron: 'Opnames 02 Les 2, 32:08–39:25 en 02 Les 3, 27:55–41:16 · slides 2, p. 24–26 · boek §2.3, §2.4 en §2.9',
   bouw(root) {
-    const stop = [], T = 0x12345678;
-    tekst(root, `<p>De bytes staan in omgekeerde volgorde, en toch is er niets misgegaan. Elk adres hoort bij één byte, dus een word vult vier adressen na elkaar. Voor de volgorde van die vier bytes zijn er twee redelijke keuzes, en computers hebben ze allebei gebruikt.</p>`);
-    const d = demo(root, 'Kies de volgorde', '<p>Het word <code>0x12345678</code> wordt bewaard op adres 0x1000.</p>');
-    wissel(d, 'Volgorde', [['klein', 'Little-endian (RISC-V)'], ['groot', 'Big-endian']], 'klein', (u, k) => {
-      const b = [0x12, 0x34, 0x56, 0x78].map((v, i) => [v.toString(16), `b${i}`]), m = k === 'klein' ? [...b].reverse() : b;
-      u.innerHTML = `<p class="codetitel">Het word in een register (belangrijkste byte links)</p>${byteRij(b, 'Register')}<p class="codetitel">In het geheugen (laagste adres links)</p>${byteRij(m.map(([t, c], i) => [t, c, `0x${(0x1000 + i).toString(16)}`]), 'Geheugen')}<p>${k === 'klein' ? 'De <b>minst</b> belangrijke byte, 78, staat op het laagste adres.' : 'De <b>meest</b> belangrijke byte, 12, staat op het laagste adres.'}</p>`;
-    });
-    tekst(root, `<p>Bij <b>little-endian</b> staat de minst belangrijke byte op het laagste adres. Zo werken RISC-V en de meeste computers van vandaag. Bij <b>big-endian</b> staat daar juist de meest belangrijke byte. Geen van beide is beter. Zolang je hele words laadt en bewaart, merk je er niets van, omdat <code>lw</code> de bytes zelf weer juist samenzet. Je ziet de volgorde pas als je hetzelfde geheugen met een andere grootte leest, of als je data uitwisselt met een machine die het anders doet.</p>
-      <p>Met een andere grootte lezen kan inderdaad, want er bestaan loads en stores voor één, twee, vier en acht bytes.</p>
-      ${tabel(['Grootte', 'Load signed', 'Load unsigned', 'Store'], [['byte (1)', '<code>lb</code>', '<code>lbu</code>', '<code>sb</code>'], ['halfword (2)', '<code>lh</code>', '<code>lhu</code>', '<code>sh</code>'], ['word (4)', '<code>lw</code>', '<code>lwu</code> (RV64)', '<code>sw</code>'], ['doubleword (8)', '<code>ld</code> (RV64)', 'niet nodig', '<code>sd</code> (RV64)']])}
-      <p>De naam van de instructie zegt wat ze doet. Eerst komt <b>l</b>oad of <b>s</b>tore, dan <b>b</b>yte, <b>h</b>alfword, <b>w</b>ord of <b>d</b>oubleword, en eventueel een <b>u</b> voor unsigned. Laad je minder bytes dan er in het register passen, dan moet de rest nog gevuld worden. Dat gaat zoals bij <a href="#m2-overflow">Overflow en breder maken</a>: sign extension voor een signed waarde en zero extension voor een unsigned. Met de u kies je de tweede.</p>`);
-    const e = demo(root, 'Laad met een andere grootte', '<p>In het geheugen staan vanaf het adres in a0 de bytes F8, FF, 34 en 12.</p>'), M = [0xF8, 0xFF, 0x34, 0x12];
-    wissel(e, 'Instructie', ['lb', 'lbu', 'lh', 'lhu', 'lw'].map(k => [k, `${k} t0, 0(a0)`]), 'lb', (u, k) => {
-      const n = { b: 1, h: 2, w: 4 }[k[1]], z = k.endsWith('u'), neg = M[n - 1] > 127, vul = !z && neg ? 'ff' : '00', H = v => v.toString(16).padStart(2, '0');
-      let w = 0n; for (let i = 0; i < 8; i++) w |= BigInt(i < n ? M[i] : parseInt(vul, 16)) << BigInt(8 * i); w = BigInt.asIntN(64, w);
-      u.innerHTML = `<p class="codetitel">Geheugen (laagste adres links)</p>${byteRij(M.map((v, i) => [H(v), i < n ? 'kies' : '', `+${i}`]), 'Geheugen')}<p class="codetitel">Register t0 (belangrijkste byte links)</p>${byteRij(Array.from({ length: 8 }, (_, i) => 7 - i).map(i => i < n ? [H(M[i]), 'kies'] : [vul, 'vul']), 'Register t0')}<p>${n === 1 ? 'Er wordt 1 byte geladen' : `Er worden ${n} bytes geladen`}. ${z ? 'De u betekent unsigned, dus de rest wordt 0.' : `De hoogste bit van de geladen data is ${neg ? 1 : 0}, dus de rest wordt ${neg ? 'gevuld met enen' : '0'}.`} In t0 staat <b>${Riscv.getal(w)}</b>.</p>`;
-    });
-    tekst(root, `<p>Voor tekst gebruik je <code>lbu</code>, omdat tekens als unsigned bytes bewaard worden. Bij een store speelt die keuze niet. De instructie <code>sb</code> schrijft de laagste byte van het register en laat de rest vallen, en daarom bestaat er geen <code>sbu</code>. In het programma hieronder komt alles samen: je bewaart een word en leest er daarna losse bytes uit. Met <code>li t0, 0x123456F8</code> komt dat getal eerst in t0. Het is te groot voor één instructie, dus maakt de assembler er twee van. Hoe dat werkt, lees je in Grote constanten en verre sprongen.</p>`);
-    stop.push(programma(root, 'Bewaar een word, lees losse bytes', { bron: '.data\nplek: .zero 4\n.text\nmain:\n  la  a0, plek\n  li  t0, 0x123456F8\n  sw  t0, 0(a0)\n  lb  t1, 0(a0)     # signed\n  lbu t2, 0(a0)     # unsigned\n  lb  t3, 3(a0)', regs: ['a0', 't0', 't1', 't2', 't3'], mem: [{ naam: 'Geheugen (bytes)', adres: 'plek', n: 4, maat: 1, hex: true }] }, 'Voorspel wat er in t1, t2 en t3 komt.'));
-    tekst(root, `<p>De volgorde van de bytes merk je wanneer je geheugen byte per byte bekijkt. Stel dat een debugger vanaf adres 0x10000 de bytes 7F 45 4C 46 toont. RISC-V is little-endian, dus de eerste byte is de minst belangrijke en komt rechts. <code>lw</code> laadt van dat adres daarom <code>0x464C457F</code>. Op een big-endian machine zou het 0x7F454C46 zijn.</p>`);
-    quiz(root, 'Even controleren', [
-      { v: 'Op adres 0x100 staat het word 0xAABBCCDD (little-endian). Wat laadt lbu t0, 1(a0) als a0 = 0x100?', juist: 1, uitleg: 'Op 0x100 staat DD, op 0x101 staat CC.', opties: [['0xBB', 'Dat krijg je bij big-endian.'], ['0xCC'], ['0xDD', 'Dat staat op offset 0.']] },
-      { v: 'Een byte bevat 0x80. Wat staat er na lb in het register?', juist: 0, uitleg: 'De hoogste bit is 1, dus sign extension vult aan met enen: −128.', opties: [['−128'], ['128', 'Dat geeft lbu.'], ['0']] },
-      { v: 'Een byte bevat 0x25. Maakt het uit of je lb of lbu gebruikt?', juist: 1, uitleg: 'De hoogste bit is 0. Beide vullen dus aan met nullen.', opties: [['Ja'], ['Nee']] },
-    ]);
-    kern(root, ['RISC-V is <b>little-endian</b>: de minst belangrijke byte staat op het laagste adres.', 'Je merkt de bytevolgorde enkel als je met een andere grootte leest, of data uitwisselt.', '<code>lb</code>, <code>lh</code> en <code>lw</code> doen <b>sign extension</b>. Met een <code>u</code> erbij wordt het <b>zero extension</b>.']);
-    return stop;
+    tekst(root, `<p>Er is niets misgegaan. Elk adres hoort bij één byte, dus een word vult vier adressen na elkaar. In welke volgorde die vier bytes staan, moet iemand ooit kiezen, en er zijn twee redelijke mogelijkheden.</p>
+      <p>Bij <b>little-endian</b> staat de minst belangrijke byte op het laagste adres, bij <b>big-endian</b> de meest belangrijke. Voor het word <code>0x12345678</code> op adres 0x1000 geeft dat:</p>
+      ${tabel(['Adres', '0x1000', '0x1001', '0x1002', '0x1003'], [['Little-endian', '<code>78</code>', '<code>56</code>', '<code>34</code>', '<code>12</code>'], ['Big-endian', '<code>12</code>', '<code>34</code>', '<code>56</code>', '<code>78</code>']])}
+      <p>Geen van beide is beter. RISC-V is little-endian, net als de meeste computers van vandaag. Dat ziet er achterstevoren uit, omdat wij de minst belangrijke cijfers achteraan schrijven.</p>
+      <p>Zolang je hele words bewaart en laadt, merk je er niets van, want <code>lw</code> zet de bytes zelf weer goed. De volgorde wordt pas zichtbaar als je hetzelfde geheugen met een andere grootte leest, of als je data uitwisselt met een machine die het anders doet. Ook in een debugger zie je ze. Die toont het geheugen meestal in rijen van acht bytes, met links het adres van de eerste.</p>
+      ${tabel(null, [['<code>0x10000</code>', '<code>7f 45 4c 46 02 01 01 00</code>'], ['<code>0x10008</code>', '<code>00 00 00 00 00 00 00 00</code>'], ['<code>0x10010</code>', '<code>02 00 f3 00 01 00 00 00</code>']])}
+      <p>Welk word laadt <code>lw</code> van adres 0x10000? De eerste byte, 7f, is de minst belangrijke en komt dus rechts. Het word is <code>0x464c457f</code>.</p>
+      <h2>Loads en stores van elke grootte</h2>
+      <p>Niet alles is een word. Een letter is één byte, en een adres op RV64 een doubleword. Voor elke grootte is er daarom een load en een store. De letter aan het einde zegt hoe groot: <b>b</b>yte, <b>h</b>alfword, <b>w</b>ord of <b>d</b>oubleword.</p>
+      ${tabel(['Grootte', 'Load signed', 'Load unsigned', 'Store'], [['1 byte', '<code>lb</code>', '<code>lbu</code>', '<code>sb</code>'], ['2 bytes', '<code>lh</code>', '<code>lhu</code>', '<code>sh</code>'], ['4 bytes', '<code>lw</code>', '<code>lwu</code> *', '<code>sw</code>'], ['8 bytes', '<code>ld</code> *', '', '<code>sd</code> *']])}
+      <p>De instructies met een sterretje bestaan enkel op RV64. Bij RV32 vult een word het hele register, dus is er niets te kiezen.</p>
+      <p>Waarom zijn er twee soorten loads? Laad je één byte in een register van 64 bits, dan moeten de andere 56 bits ook een waarde krijgen. Dat is precies het probleem uit <a href="#m2-overflow">Overflow en breder maken</a>. De gewone load gaat ervan uit dat de waarde signed is en doet sign extension. Met een <b>u</b> van unsigned krijg je zero extension.</p>
+      <p>Stel dat vanaf het adres in a0 de bytes F8 FF 34 12 staan.</p>
+      ${tabel(['Instructie', 'Leest', 'In t0 staat', 'Dat is'], [['lb', 1, 1], ['lbu', 1, 0], ['lh', 2, 1], ['lhu', 2, 0], ['lw', 4, 1]].map(([k, n, s]) => { const M = [0xF8, 0xFF, 0x34, 0x12]; let w = 0n; for (let i = 0; i < n; i++) w |= BigInt(M[i]) << BigInt(8 * i); const v = s ? BigInt.asIntN(8 * n, w) : w; return [`<code>${k} t0, 0(a0)</code>`, `<code>${M.slice(0, n).map(q => q.toString(16)).join(' ')}</code>`, `<code>${Riscv.hex(v, 16)}</code>`, Riscv.getal(v)]; }))}
+      <p>De byte F8 is dus −8 of 248, naargelang de load die je kiest. Bij <code>lw</code> is de hoogste bit van de data 0, en dan geven signed en unsigned hetzelfde. Voor tekst gebruik je <code>lbu</code>, omdat tekens unsigned bytes zijn.</p>
+      <p>Bij een store hoef je niet te kiezen. <code>sb</code> schrijft gewoon de laagste byte van het register weg en laat de andere vallen.</p>
+      <p>Tot slot een voorbeeld waarin alles samenkomt. In t0 staat 0x123456F8, en a0 bevat een geldig adres.</p>
+      ${code('sw  t0, 0(a0)    # in het geheugen: f8 56 34 12\nlb  t1, 0(a0)    # byte f8, signed: -8\nlbu t2, 0(a0)    # byte f8, unsigned: 248\nlb  t3, 3(a0)    # byte 12: 18')}
+      <p>De laatste load leest op offset 3 de <b>hoogste</b> byte van het word, omdat RISC-V little-endian is. Nu je losse waarden kan laden, is een hele rij waarden de volgende stap.</p>`);
+    kern(root, ['RISC-V is <b>little-endian</b>: de minst belangrijke byte staat op het laagste adres.', 'Je merkt de bytevolgorde enkel als je met een andere grootte leest of data uitwisselt.', '<code>lb</code>, <code>lh</code> en <code>lw</code> doen sign extension, <code>lbu</code>, <code>lhu</code> en <code>lwu</code> zero extension.', 'Stores hebben geen unsigned versie.']);
   },
 });
 
 deel(2, 'arrays', 'Arrays', {
-  lead: 'In Python schrijf je <code>a[2]</code>. In het geheugen bestaan enkel adressen. <b>Waar staat element 2?</b>',
-  bron: 'Les 2 · slides 2 · boek §2.3 en §2.22',
+  lead: 'In Python schrijf je <code>a[2]</code>. In het geheugen bestaan enkel adressen. Waar staat element 2?',
+  bron: 'Opname 02 Les 2, 39:25–44:37 · slides 2, p. 27–28 · boek §2.3',
   bouw(root) {
-    tekst(root, `<p>Met een base register en een offset kan je nu ook met een <b>array</b> werken, een rij elementen van dezelfde soort. In het geheugen staan die elementen vlak na elkaar, zonder gaten. Neem vier words.</p>
+    const P = '.data\na: .word 10, 20, 30, 40\n.text\nmain:\n  la   a0, a\n  li   a1, 3        # i = 3\n  slli t0, a1, 2    # t0 = i * 4\n  add  t0, a0, t0   # t0 = adres van a[i]\n  lw   t1, 0(t0)    # t1 = a[i]';
+    tekst(root, `<p>Een <b>array</b> is een rij elementen van dezelfde soort. In het geheugen staan ze vlak na elkaar, zonder gaten. Voor vier words ziet dat er zo uit, met bovenaan de afstand tot het begin.</p>
       ${strook([['10', 4, '', 'a[0]'], ['20', 4, '', 'a[1]'], ['30', 4, 'groen', 'a[2]'], ['40', 4, '', 'a[3]']], { U: 24, adres: a => `+${a}`, aria: 'Array van vier words' })}
-      <p>Elk word is 4 bytes groot, dus de adressen springen telkens 4 verder. Element 2 begint daardoor 2 · 4 = 8 bytes na het begin. In het algemeen geldt de volgende regel.</p>
-      <p class="formule">adres van a[i] = beginadres + i · grootte van één element</p>
-      <p>Zo zie je meteen waarom men vanaf 0 telt: a[0] staat <b>op</b> het beginadres. Wie dat adres kent, kan aan elk element, en daarom geef je een array door als één adres. Kies hieronder een grootte en een index.</p>`);
-    const d = demo(root, 'Zoek het adres', '<p>De array begint op adres 0x2000.</p>'), toon = vulvak(d); let soort = 4, stand = { i: 3 };
-    const vers = () => { const { i } = stand, a = 0x2000 + i * soort, N = { 1: 'bytes', 2: 'halfwords', 4: 'words', 8: 'doublewords' }[soort]; toon(`${strook(Array.from({ length: 6 }, (_, k) => [`a[${k}]`, 4, k === i ? 'groen' : '']), { U: 20, adres: q => `+${q / 4 * soort}`, aria: `Array van zes ${N}, element ${i} licht op` })}<p>${i} · ${soort} = ${i * soort} bytes na het begin. Adres: 0x2000 + ${i * soort} = <b>0x${a.toString(16).toUpperCase()}</b>.</p>`); };
-    keuze(d, 'Soort element', [[1, 'byte'], [2, 'halfword'], [4, 'word'], [8, 'doubleword']], 4, v => { soort = +v; vers(); });
-    regelaars(d, [['i', 'Index i', 0, 5, 1, 3]], v => { stand = v; vers(); }, 0);
-    tekst(root, `<p>Ken je de index al wanneer je het programma schrijft, dan reken je de offset zelf uit en zet je die in de instructie. Voor a[2] in een array van words wordt dat <code>lw t0, 8(a0)</code>.</p>`);
-    tekst(root, `<p>Neem <code>a[5] = h + a[3]</code>, met een array van words. Het beginadres staat in a0 en h in a1. a[3] staat 3 · 4 = 12 bytes ver, en a[5] staat 5 · 4 = 20 bytes ver. In de instructies staan dus 12 en 20, niet 3 en 5.</p>
-      ${code('lw  t0, 12(a0)    # a[3]\nadd t0, a1, t0    # h + a[3]\nsw  t0, 20(a0)    # a[5]')}`);
-    tekst(root, `<p>Vaak ligt i niet vast, bijvoorbeeld omdat het in een lus telkens verandert. Dan moet het programma het adres zelf berekenen, want de offset moet een constante zijn en <code>lw t0, a1(a0)</code> bestaat niet. Je telt dus eerst i · 4 bij het beginadres op. Maal 4 doe je door 2 plaatsen naar links te schuiven.</p>`);
-    const stop = programma(root, 'Lees a[i]', { bron: '.data\na: .word 10, 20, 30, 40\n.text\nmain:\n  la   a0, a\n  li   a1, 3        # i = 3\n  slli t0, a1, 2    # i * 4\n  add  t0, a0, t0   # adres van a[i]\n  lw   t1, 0(t0)    # a[i]', regs: ['a0', 'a1', 't0', 't1'], mem: [{ naam: 'Array a', adres: 'a', n: 4, namen: ['a[0]', 'a[1]', 'a[2]', 'a[3]'] }] });
-    tekst(root, `<p>De klassieke fout is 1 optellen om bij het volgende element te komen. Het volgende word staat <b>4</b> adressen verder. C en Python verbergen dat voor je, maar in assembly moet je er zelf aan denken. Dezelfde formule werkt voor elementen van elke grootte. Is een element zelf weer een array, dan krijg je een tabel met rijen en kolommen.</p>
-      <p>Sommige computers eisen ook dat een word op een veelvoud van 4 begint, een <b>alignment restriction</b>. RISC-V eist dat niet, al kan uitgelijnde data wel sneller geladen worden.</p>
-      <p>Alle programma’s tot nu liepen gewoon van boven naar beneden. Om alle elementen van een array af te gaan, moet een programma kunnen kiezen en herhalen.</p>`);
-    quiz(root, 'Even controleren', [
-      { v: 'Een array van doublewords begint op 0x2000. Waar staat element 5?', juist: 0, uitleg: '5 · 8 = 40 = 0x28.', opties: [['0x2028'], ['0x2005', 'Je moet de index met de grootte vermenigvuldigen.'], ['0x2014', 'Dat klopt voor words van 4 bytes.'], ['0x2040', '40 is decimaal. Hexadecimaal is dat 28.']] },
-      { v: 'a0 is het begin van een array van halfwords. Welke instructie laadt a[7]?', juist: 1, uitleg: 'Een halfword is 2 bytes, dus 7 · 2 = 14.', opties: [['lh t0, 7(a0)', 'Dat is het midden van een element.'], ['lh t0, 14(a0)'], ['lw t0, 14(a0)', 'lw leest 4 bytes, dus ook een stuk van a[8].']] },
-    ]);
-    kern(root, ['Elementen staan <b>vlak na elkaar</b>. Het beginadres stelt de array voor.', 'Adres van a[i] = begin + i · <b>grootte van een element</b>.', 'Vaste index: reken de offset zelf uit. Index in een register: <code>slli</code>, <code>add</code>, en dan <code>lw</code>.']);
-    return stop;
+      <p>Elk word is 4 bytes groot, dus element 2 begint 2 · 4 = 8 bytes na het begin. Voor elke array geldt dezelfde formule.</p>
+      <p class="formule">adres van a[i] = beginadres + i · grootte van een element</p>
+      <p>Begint de array op 0x2000, dan staat a[2] op 0x2008. Bij doublewords van 8 bytes zou a[2] op 0x2010 staan, bij bytes op 0x2002. Je ziet ook waarom men vanaf 0 telt: a[0] staat precies op het beginadres. Wie dat ene adres kent, kan aan elk element, en daarom stelt men een array voor door haar beginadres.</p>
+      <p>De klassieke fout is 1 optellen om bij het volgende word te komen. Python en C houden rekening met de grootte van een element, maar in assembly doe je dat zelf.</p>
+      <h2>Als je de index kent</h2>
+      <p>Weet je bij het schrijven al welk element je nodig hebt, dan reken je de offset vooraf uit. Neem <code>a[5] = h + a[3]</code>, met het beginadres in a0 en h in a1. Element 3 staat 12 bytes ver en element 5 staat 20 bytes ver.</p>
+      ${code('lw  t0, 12(a0)    # a[3]\nadd t0, a1, t0    # h + a[3]\nsw  t0, 20(a0)    # a[5]')}
+      <h2>Als de index in een register staat</h2>
+      <p>Vaak ken je de index niet vooraf, bijvoorbeeld omdat hij in een lus verandert. Een offset moet een constante zijn, dus <code>lw t1, a1(a0)</code> bestaat niet. Je berekent het adres dan zelf. Vermenigvuldigen met 4 doe je door twee plaatsen naar links te schuiven.</p>
+      ${code(P)}
+      ${verloop(P, ['a0', 'a1', 't0', 't1'])}
+      <p>Met <code>.word 10, 20, 30, 40</code> zet je vier words na elkaar klaar. Wil je enkel plaats reserveren, dan schrijf je <code>.zero 16</code>: 16 bytes met waarde 0, genoeg voor vier words.</p>
+      <p>De formule werkt voor elementen van elke grootte. Is een element zelf een array, dan heb je een tabel. Bij een matrix met rijen van 10 words is elke rij 40 bytes groot, en m[i][j] staat dus 40 · i + 4 · j bytes na het begin.</p>
+      <p>Sommige computers eisen dat een word op een veelvoud van 4 begint, een <b>alignment restriction</b>. RISC-V eist dat niet, al is uitgelijnde data meestal wel sneller.</p>
+      <p>Om alle elementen te doorlopen, wil je dezelfde instructies telkens opnieuw uitvoeren. Daarvoor moet het programma kunnen springen.</p>`);
+    kern(root, ['De elementen van een array staan vlak na elkaar. Het beginadres stelt de array voor.', 'Adres van a[i] = beginadres + i · <b>grootte van een element</b>.', 'Vaste index: zet de offset in de instructie. Index in een register: <code>slli</code>, <code>add</code>, dan <code>lw</code>.']);
   },
 });

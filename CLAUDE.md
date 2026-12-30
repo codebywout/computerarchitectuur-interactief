@@ -5,8 +5,9 @@
 - Schrijf in het Nederlands voor een beginner. Technische termen blijven Engels, zoals in de slides. Gebruik één vaste term per begrip.
 - Leg elk begrip, elke instructie en elke schrijfwijze uit vóór je ze gebruikt, ook in code, demo’s en controlevragen. De student kent enkel Python.
 - Begin met een concreet voorbeeld. Schrijf een doorlopend verhaal: alinea’s met verbindingswoorden langs één lijn, weinig tussenkopjes, vet en kaders. Een interactief deel is een rustige figuur zonder kaart.
+- Module 2 is het voorbeeld voor de stijl die nu gevraagd is (december 2026): géén interactieve delen of quizzen in de hoofdstukken. Leg uit met uitgewerkte voorbeelden, statische figuren en tabellen die de code berekent (`verloop` en `rondes` in `src/m2/00-hulp.js`). Bondig, één verhaallijn, en elke alinea sluit aan op de vorige. Controlevragen staan uitklapbaar in ‘Begrip toetsen’. De andere modules volgen.
 - Module 1 tot 6 staan zo (klasse `doorlopend`, gezet in src/les.js). Gebruik ze als voorbeeld.
-- Gebruik enkel leerstof uit de slides en de boeksecties die erbij horen. Vermeld de bron in `bron`.
+- Gebruik enkel leerstof uit de slides en de boeksecties die erbij horen. Vermeld de bron in `bron`, als ‘Opname 02 Les 1, 3:05–7:00 · slides 2, p. 6–9 · boek §2.4’. De lesnummers zijn die van de opnames en beginnen per module opnieuw. Controleer elk tijdstip, elke slide en elke paragraaf in de bron zelf.
 - De verplichte paragrafen van het boek staan in `src/examen/10-voorbeelden.js`. Verwijs nooit naar andere paragrafen. Onderwerpen die enkel in het boek staan, krijgen als bron “Aanvulling uit het boek §…” (bestanden `*-boek.js`).
 - Uit de SystemVerilog-gids horen hoofdstuk 8 en 9 (FPGA-borden, Vivado) niet bij de cursus. Zeg het als iets buiten de selectie van de slides valt.
 - De slides geven geen modeloplossingen voor de voorbeeldvragen van het examen. Zeg erbij dat een oplossing een eigen uitwerking is.
@@ -17,7 +18,7 @@
 - De repository is openbaar: zet er geen slides, pdf’s, video’s, sleutels of persoonlijke gegevens in.
 - Afdrukken moet blijven werken: `src/print.css` geldt enkel op papier, en `build.js` beperkt regels voor kleine schermen tot het scherm.
 - De leerstof is wat in het boek (leeslijst) én in de les staat. Transcripties van de lessen staan naast deze map in `../Lesopnames/*.txt`. Ze zijn automatisch gemaakt: controleer namen en cijfers met slides en boek, en zet ze niet in de repository.
-- Een deel is opgebouwd als een handboek: een vraag, een herkenbaar voorbeeld, uitleg met een figuur of demo, een voorbeeld in gewone, doorlopende tekst (niet interactief, geen ‘Toon stap’-knop), een controlevraag en `kern`.
+- Een deel is opgebouwd als een handboek: een vraag, een herkenbaar voorbeeld, uitleg met een figuur of demo, een voorbeeld in gewone, doorlopende tekst (niet interactief, geen ‘Toon stap’-knop), een controlevraag (niet meer in module 2) en `kern`.
 - Elke module met huiswerk heeft daarvoor een deel (`src/m*/80-huiswerk.js`, helper `huiswerk` in `src/les.js`). Zeg wat de student maakt en nodig heeft; neem geen opgavetekst of oplossingen over uit de oefeningenrepository.
 - `huiswerk/` is een kopie van de opgaven uit de oefeningenrepository van het vak, om lokaal in de container te maken. Zet er geen modeloplossingen, slides of cheat sheets bij.
 - Alle pagina’s lezen als een boek (klasse `boek`, onderaan src/vak.css): schreefletter voor de tekst, gewone letter voor figuren en bediening, genummerde paragrafen.
