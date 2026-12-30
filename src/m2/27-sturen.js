@@ -1,44 +1,105 @@
 /* Module 2 · keuzes, lussen, functies en tekst */
 
-/* Stroomschema van if-then-else: welke weg wordt genomen? */
-const stroomIf = weg => {
-  const p = (k, d) => `<path class="pijl ${weg === k || k === 'b' ? 'aan' : ''}" d="${d}"/>`, v = (k, x, y, w, t, o) => `<g class="${weg === k || k === 'b' ? 'aan' : ''}"><rect x="${x}" y="${y}" width="${w}" height="46" rx="5"/><text x="${x + w / 2}" y="${y + 16}">${t}</text><text class="as" x="${x + w / 2}" y="${y + 34}">${o}</text></g>`;
-  return `<svg class="beeld stroom" style="max-width:460px" viewBox="0 0 440 262" role="img" aria-label="Stroomschema van if-then-else, de weg ${weg === 't' ? 'then' : 'else'} licht op">${p('b', 'M220 4V20')}${p('t', 'M130 56H95V100')}${p('e', 'M310 56H345V100')}${p('t', 'M95 150V212H130')}${p('e', 'M345 150V212H310')}<g class="aan"><path class="ruit" d="M220 20L310 56L220 92L130 56Z"/><text x="220" y="56">i == j ?</text></g><text class="as" x="110" y="44">ja</text><text class="as" x="330" y="44">nee</text>${v('t', 20, 102, 150, 'f = g + h', 'daarna: j einde')}${v('e', 270, 102, 150, 'f = g − h', 'label anders')}${v('b', 132, 190, 176, 'verder', 'label einde')}</svg>`;
+/* Stroomschema van if-then-else. weg = 't' of 'e' zodra de keuze gevallen is, klaar = de twee wegen zijn weer samen */
+const stroomIf = (weg, klaar) => {
+  const aan = k => k === 'b' || k === weg && weg || k === 'k' && klaar ? 'aan' : '', p = (k, d) => `<path class="pijl ${aan(k)}" d="${d}"/>`, v = (k, x, y, w, t, o) => `<g class="${aan(k)}"><rect x="${x}" y="${y}" width="${w}" height="46" rx="5"/><text x="${x + w / 2}" y="${y + 16}">${t}</text><text class="as" x="${x + w / 2}" y="${y + 34}">${o}</text></g>`, na = k => klaar && weg === k ? k : 'n';
+  return `<svg class="beeld stroom" style="max-width:400px" viewBox="0 0 440 240" role="img" aria-label="Stroomschema van if-then-else${weg ? `, de weg ${weg === 't' ? 'then' : 'else'} licht op` : ''}">${p('b', 'M220 4V20')}${p('t', 'M130 56H95V100')}${p('e', 'M310 56H345V100')}${p(na('t'), 'M95 150V212H130')}${p(na('e'), 'M345 150V212H310')}<g class="aan"><path class="ruit" d="M220 20L310 56L220 92L130 56Z"/><text x="220" y="56">i == j ?</text></g><text class="as" x="110" y="44">ja</text><text class="as" x="330" y="44">nee</text>${v('t', 20, 102, 150, 'f = g + h', 'daarna: j einde')}${v('e', 270, 102, 150, 'f = g − h', 'label anders')}${v('k', 132, 190, 176, 'verder', 'label einde')}</svg>`;
 };
 
+/* Schuiven voor de beginwaarden van registers. velden: [[register, label, min, max, begin]]. Roept toon(v) op bij elke wijziging. */
+function beginwaarden(root, velden, toon) {
+  const v = Object.fromEntries(velden.map(f => [f[0], f[4]])), nr = document.querySelectorAll('[data-begin]').length;
+  const el = add(root, `<div class="regelaars ruim" data-begin>${velden.map(([r, l, a, b, w]) => `<label for="b${nr}-${r}">${l}</label><input id="b${nr}-${r}" data-r="${r}" type="range" min="${a}" max="${b}" value="${w}"><output>${Riscv.getal(w)}</output>`).join('')}</div>`);
+  el.addEventListener('input', e => { v[e.target.dataset.r] = +e.target.value; e.target.nextElementSibling.textContent = Riscv.getal(e.target.value); toon(v); });
+  return v;
+}
+
+/* Volg de PC door een kort programma. De student kiest de beginwaarden, en elke wijziging begint opnieuw.
+   Links van de code staan alle mogelijke wegen, en de gevolgde weg licht op. o = { bron, velden, start, regs, figuur(rijen, klaar) } */
+function volgPC(root, titel, intro, o) {
+  const el = demo(root, titel, `<p>${intro}</p>`), H = 24, X = 32, stop = { nu: null };
+  const p = Riscv.assembleer(o.bron, 64), tekstregels = o.bron.split('\n'), eind = Riscv.TEKST + 4 * p.instr.length;
+  const rijVan = a => a === eind ? tekstregels.length - 1 : p.instr[(a - Riscv.TEKST) / 4].regel, adresVan = Object.fromEntries([...p.instr.map(i => [i.regel, i.adres]), [rijVan(eind), eind]]);
+  const y = r => r * H + H / 2, weg = (a, b, recht) => recht ? `M${X} ${y(a)}V${y(b)}` : `M${X} ${y(a)}C${X - 36} ${y(a)} ${X - 36} ${y(b)} ${X - 6} ${y(b)}`, punt = b => `M${X - 11} ${y(b) - 4}L${X - 5} ${y(b)}L${X - 11} ${y(b) + 4}`;
+  const lijn = (a, b, cls) => { const recht = b === a + 4, ra = rijVan(a), rb = rijVan(b); return `<path class="${cls}" d="${weg(ra, rb, recht)}${recht ? '' : punt(rb)}"/>`; };
+  const mogelijk = p.instr.flatMap(i => [...(i.naam === 'jal' ? [] : [[i.adres, i.adres + 4]]), ...(i.doel ? [[i.adres, i.adres + i.imm]] : [])]);
+  const spoor = pad => `<svg class="spoorlijn" width="${X + 8}" height="${H * tekstregels.length}" aria-hidden="true">${mogelijk.map(([a, b]) => lijn(a, b, '')).join('')}${pad.slice(1).map((b, i) => lijn(pad[i], b, 'aan')).join('')}${Object.entries(adresVan).map(([r, a]) => `<circle class="${pad.includes(a) ? 'aan' : ''}" cx="${X}" cy="${y(+r)}" r="4"/>`).join('')}</svg>`;
+  const hex = a => Riscv.hex(a, 5);
+  let st;
+  const reken = v => {
+    const m = Riscv.machine(p, { ...o.start, ...v }), regs = regNamen(o.regs), pad = [m.pc]; st = [];
+    const beeld = (r, tekst) => st.push({ tekst, regel: r?.i.regel, pad: [...pad], regs: regTabel(m.x, regs, { nieuw: r?.rd || 0 }).replace('<tr', `<tr class="${r ? 'nieuw' : ''}"><th scope="row">PC</th><td>${hex(m.pc)}</td></tr><tr`) });
+    beeld(null, `De PC is ${hex(m.pc)}. De instructie op dat adres is aan de beurt.`);
+    while (!m.klaar) { const voor = [...m.x], pc = m.pc, r = m.stap(); pad.push(m.pc); beeld(r, `${Riscv.vertel(r, voor, m, 64)} ${m.pc === pc + 4 ? `De PC gaat 4 verder, naar ${hex(m.pc)}.` : `De PC wordt ${hex(m.pc)}.`}`); }
+  };
+  let balk, v;
+  const toon = i => {
+    const s = st[i], pc = s.pad.at(-1);
+    $('[data-code]', v).innerHTML = `<pre class="code volgcode" tabindex="0">${spoor(s.pad)}${tekstregels.map((t, r) => `<span class="${r === s.regel ? 'nu' : ''}"><em>${r in adresVan ? hex(adresVan[r]) : ''}</em>${kleurCode(t)}${adresVan[r] === pc ? '<strong> ← PC</strong>' : ''}</span>`).join('')}</pre>`;
+    $('.bericht', v).innerHTML = `<div>${s.tekst}</div>`;
+    $('[data-regs]', v).innerHTML = s.regs;
+    if (o.figuur) $('[data-figuur]', v).innerHTML = o.figuur(s.pad.map(rijVan), pc === eind);
+  };
+  const begin = w => { stop.nu?.(); reken(w); balk.innerHTML = ''; stop.nu = speler(balk, st.length, toon); };
+  const w = beginwaarden(el, o.velden, begin);
+  balk = add(el, '<div></div>');
+  v = add(el, `<div class="draai volg"><div data-code></div><div class="toestand"><div class="bericht" aria-live="polite"></div><div data-regs></div></div>${o.figuur ? '<div data-figuur></div>' : ''}</div>`);
+  begin(w);
+  return () => stop.nu?.();
+}
+
 deel(2, 'branches', 'Keuzes maken', {
-  lead: 'Een rekenmachine doet altijd hetzelfde. Een computer kan <b>kiezen</b>. Dat verschil zit in één soort instructie.',
-  bron: 'Les 2 · slides 2 · boek §2.7',
+  lead: 'Een rekenmachine doet altijd hetzelfde, een computer kan <b>kiezen</b>. Hoe beslist de processor welke instructie hij uitvoert?',
+  bron: 'Les 2 en 3 · slides 2 · boek §2.7',
   bouw(root) {
     const stop = [];
-    tekst(root, `<p>Gewoonlijk voert de processor de instructies uit in de volgorde waarin ze staan. Elke instructie is 4 bytes groot, dus de PC gaat telkens 4 vooruit. Een <b>branch</b> kan daarvan afwijken door een ander adres in de PC te zetten. Zo sla je een stuk code over, of ga je terug. De eenvoudigste branch springt als twee registers gelijk zijn.</p>
+    tekst(root, `<p>Eigenlijk beslist hij dat niet zelf. Hij voert altijd de instructie uit waarvan het adres in de <b>program counter</b> (PC) staat. Elke instructie is 4 bytes groot. Na een gewone instructie zoals <code>add</code> gaat de PC dus 4 vooruit, en komt de volgende regel aan de beurt. Zo loopt een programma van boven naar beneden.</p>
+      <p>Wil je daarvan afwijken, dan moet er een ander adres in de PC komen. Dat doet een <b>branch</b>. Daarmee kan je een stuk code overslaan, of teruggaan naar een vroeger stuk. De eenvoudigste springt als twee registers gelijk zijn.</p>
       ${code('beq a0, a1, klaar    # als a0 == a1, ga naar het label klaar')}
-      <p>Klopt de voorwaarde, dan gaat het programma verder bij het label. Anders komt gewoon de volgende instructie aan de beurt. Dat is een <b>conditional branch</b>. Als doel schrijf je een label, en de assembler rekent zelf uit hoe ver dat ligt. Bij loads en stores was een label de naam van een plaats in de data. Hier is het de naam van een instructie. Je maakt zo’n label door de naam met een dubbele punt vóór die instructie te zetten, zoals <code>klaar:</code>. Er bestaan zes conditional branches.</p>
-      ${tabel(['Instructie', 'Springt als', 'Afkorting van'], [['<code>beq a, b, L</code>', 'a = b', 'branch if equal'], ['<code>bne a, b, L</code>', 'a ≠ b', 'branch if not equal'], ['<code>blt a, b, L</code>', 'a &lt; b', 'branch if less than'], ['<code>bge a, b, L</code>', 'a ≥ b', 'branch if greater or equal'], ['<code>bltu</code>, <code>bgeu</code>', 'a &lt; b, a ≥ b', 'hetzelfde, maar <b>unsigned</b>']])}
-      <p>Een branch vergelijkt altijd <b>twee registers</b>, nooit een register met een getal. Wil je met 10 vergelijken, dan zet je die 10 dus eerst in een register. Vergelijken met 0 kan wel meteen, dankzij <code>zero</code>. Een branch voor ‘groter dan’ bestaat niet, maar a &gt; b is hetzelfde als <code>blt b, a, L</code>. Daarnaast is er een <b>unconditional branch</b>, <code>j L</code>, die altijd springt.</p>
-      <p>Hoe maak je hiermee een if-then-else? Assembly heeft geen accolades, je hebt enkel sprongen. De truc is de voorwaarde <b>om te keren</b>. Je springt weg als ze <b>niet</b> klopt, zodat het then-deel er gewoon onder kan staan.</p>
-      <p>Links staat het voorbeeld in C, een taal die je in module 3 leert. Voor nu volstaat dit: de voorwaarde staat tussen haakjes en elke opdracht eindigt op <code>;</code>.</p>
-      ${naast('if (i == j)\n    f = g + h;\nelse\n    f = g - h;', '  bne a3, a4, anders   # i != j?\n  add a0, a1, a2       # f = g + h\n  j   einde\nanders:\n  sub a0, a1, a2       # f = g - h\neinde:')}`);
-    const d = demo(root, 'Welke weg wordt genomen?', '<p>i is 5. Kies j.</p>');
-    wissel(d, 'j', [['5', 'j = 5'], ['8', 'j = 8']], '5', (u, j) => { const t = j === '5'; u.innerHTML = `<div class="naast"><div>${stroomIf(t ? 't' : 'e')}</div><div>${code('  bne a3, a4, anders\n  add a0, a1, a2\n  j   einde\nanders:\n  sub a0, a1, a2\neinde:', { merk: t ? [0, 1, 2, 5] : [0, 3, 4, 5] })}<p>${t ? 'i en j zijn gelijk, dus <code>bne</code> springt niet. De <code>add</code> wordt uitgevoerd. Daarna springt <code>j einde</code> over het else-deel.' : 'i en j verschillen, dus <code>bne</code> springt naar <code>anders</code>. Het then-deel wordt overgeslagen.'}</p></div></div>`; });
-    tekst(root, `<p>Vergeet de <code>j einde</code> niet. Zonder die sprong loopt de processor na het then-deel gewoon door in het else-deel. Een label houdt niets tegen, want het is enkel een naam voor een plaats. Heb je geen else, dan volstaat één branch die over de code springt.</p>`);
-    tekst(root, `<p>Stel dat a0 en a1 signed getallen bevatten en dat het grootste in a0 moet komen. In Python schrijf je <code>if a0 &lt; a1: a0 = a1</code>. In assembly keer je de voorwaarde om, en spring je weg als a0 ≥ a1.</p>
+      <p>Is a0 gelijk aan a1, dan komt het adres van <code>klaar</code> in de PC. Zijn ze verschillend, dan gaat de PC gewoon 4 vooruit. Omdat de sprong van een voorwaarde afhangt, heet dit een <b>conditional branch</b>.</p>
+      <p><code>klaar</code> is een <b>label</b>. Bij loads en stores gaf een label een plaats in de data een naam, hier geeft het een instructie een naam. Je schrijft het vóór die instructie, met een dubbele punt. De assembler rekent zelf uit hoe ver het ligt.</p>`);
+    stop.push(volgPC(root, 'Volg de PC', 'Kies a0 en a1, en voorspel welke instructies overgeslagen worden.', { bron: '  beq  a0, a1, klaar\n  addi a2, a2, 1\n  addi a2, a2, 1\nklaar:\n  addi a2, a2, 10\neinde:', velden: [['a0', 'a0', 0, 9, 4], ['a1', 'a1', 0, 9, 4]], regs: ['a0', 'a1', 'a2'] }));
+    tekst(root, `<h2>Welke vergelijkingen zijn er?</h2>
+      <p>Gelijk zijn is maar één van de zes voorwaarden waarop je kan springen. De naam zegt telkens wat er getest wordt.</p>
+      ${tabel(['Instructie', 'Springt als', 'Afkorting van'], [['<code>beq a, b, L</code>', 'a = b', 'branch if equal'], ['<code>bne a, b, L</code>', 'a ≠ b', 'branch if not equal'], ['<code>blt a, b, L</code>', 'a &lt; b', 'branch if less than'], ['<code>bge a, b, L</code>', 'a ≥ b', 'branch if greater or equal'], ['<code>bltu a, b, L</code>', 'a &lt; b', 'branch if less than, <b>unsigned</b>'], ['<code>bgeu a, b, L</code>', 'a ≥ b', 'branch if greater or equal, <b>unsigned</b>']])}
+      <p>‘Groter dan’ ontbreekt, omdat je het niet nodig hebt: a &gt; b betekent hetzelfde als b &lt; a. Je wisselt dus de registers om en schrijft <code>blt b, a, L</code>.</p>
+      <p>Een branch vergelijkt altijd <b>twee registers</b>, nooit een register met een getal. Wil je met 10 vergelijken, dan zet je die 10 eerst in een register, bijvoorbeeld met <code>li t0, 10</code>. Enkel voor 0 hoeft dat niet, want die staat altijd klaar in <code>zero</code>.</p>
+      <p>Soms wil je altijd springen, zonder voorwaarde. Daarvoor dient de <b>unconditional branch</b> <code>j L</code> (jump). Die heb je meteen nodig voor een if met een else.</p>
+      <h2>Hoe maak je een if-then-else?</h2>
+      <p>Assembly kent geen blokken zoals in Python. Alle instructies staan onder elkaar, en je kan enkel stukken overslaan. Neem dit voorbeeld in C, een taal die je in module 3 leert. De voorwaarde staat daar tussen haakjes en elke opdracht eindigt op <code>;</code>. We zetten f, g en h in a0, a1 en a2, en i en j in a3 en a4.</p>
+      ${naast('if (i == j)\n    f = g + h;\nelse\n    f = g - h;', '  bne a3, a4, anders   # i != j?\n  add a0, a1, a2       # f = g + h\n  j   einde\nanders:\n  sub a0, a1, a2       # f = g - h\neinde:')}
+      <p>In C staat er ‘gelijk’, in assembly <code>bne</code>, dus ‘niet gelijk’. Dat is geen vergissing. Een branch zegt wanneer je code <b>overslaat</b>, en het then-deel sla je over als de voorwaarde <b>niet</b> klopt. Door de voorwaarde <b>om te keren</b> kan het then-deel gewoon onder de branch staan.</p>
+      <p>Na het then-deel moet je nog voorbij het else-deel, en dat doet <code>j einde</code>. Zonder die sprong loopt de processor gewoon door in het else-deel. Een label houdt hem niet tegen, want het is enkel een naam voor een plaats.</p>`);
+    stop.push(volgPC(root, 'Welke weg wordt genomen?', 'Hier is g = 7 en h = 3. Kies i en j, en voorspel wat er in a0 komt.', { bron: '  bne a3, a4, anders\n  add a0, a1, a2\n  j   einde\nanders:\n  sub a0, a1, a2\neinde:', velden: [['a3', 'i (a3)', 0, 9, 5], ['a4', 'j (a4)', 0, 9, 5]], start: { a1: 7, a2: 3 }, regs: ['a0', 'a1', 'a2', 'a3', 'a4'], figuur: (r, klaar) => stroomIf(r.length < 2 ? '' : r[1] === 1 ? 't' : 'e', klaar) }));
+    tekst(root, `<p>Is er geen else, dan volstaat één branch die over de code springt. Stel dat a0 en a1 signed getallen bevatten en dat het grootste in a0 moet komen. In Python schrijf je <code>if a0 &lt; a1: a0 = a1</code>. Het omgekeerde van a0 &lt; a1 is a0 ≥ a1, dus daarmee spring je weg.</p>
       ${code('  bge a0, a1, einde\n  mv  a0, a1\neinde:')}
-      <p>Met a0 = 3 en a1 = 9 is 3 ≥ 9 niet waar. De processor voert dus <code>mv</code> uit, en a0 wordt 9.</p>`);
-    tekst(root, `<p>Optellen is voor signed en unsigned getallen hetzelfde, maar <b>vergelijken niet</b>. Een register vol enen is signed −1, dus kleiner dan 1. Unsigned is het juist het grootste getal dat bestaat. Daarom hebben <code>blt</code> en <code>bge</code> elk een tweede, unsigned versie.</p>
-      <p>Die versie is ook handig om een index te controleren. Voor je a[i] leest, wil je zeker zijn dat 0 ≤ i &lt; n. Dat lijken twee tests, maar één volstaat.</p>
+      <p>Met a0 = 3 en a1 = 9 is 3 ≥ 9 niet waar. De processor voert dus <code>mv</code> uit, en a0 wordt 9. Met a0 = 9 en a1 = 3 springt hij over <code>mv</code>, en a0 blijft 9.</p>
+      <h2>Waarom telt signed of unsigned hier wel?</h2>
+      <p>Voor optellen bestaat er maar één <code>add</code>, omdat de bits van de som voor signed en unsigned dezelfde zijn. Bij vergelijken hangt het <b>antwoord</b> wel af van hoe je de bits leest. Een register vol enen is signed −1, dus kleiner dan 1. Unsigned is het juist het grootste getal dat bestaat. De processor ziet aan de bits niet wat je bedoelt, en daarom zeg jij het met de instructie: <code>blt</code> en <code>bge</code> lezen signed, <code>bltu</code> en <code>bgeu</code> unsigned.</p>`);
+    const d = demo(root, 'Dezelfde bits, twee antwoorden', '<p>Maak een van de twee getallen negatief en kijk wanneer de antwoorden verschillen.</p>');
+    let uit; const vergelijk = v => {
+      const U = x => BigInt.asUintN(64, BigInt(x)), rij = (naam, a, b, k) => [naam, `${Riscv.getal(a)}`, `${Riscv.getal(b)}`, a < b ? 'ja' : 'nee', `<code>${a < b ? `blt${k}` : `bge${k}`}</code>`];
+      uit.innerHTML = tabel(['Lezing', 'a0', 'a1', 'a0 &lt; a1?', 'Deze springt'], [rij('Signed', BigInt(v.a0), BigInt(v.a1), ''), rij('Unsigned', U(v.a0), U(v.a1), 'u')], { cls: 'lezingen' });
+    };
+    const begin = beginwaarden(d, [['a0', 'a0', -10, 10, -1], ['a1', 'a1', -10, 10, 1]], v => vergelijk(v)); uit = add(d, '<div style="margin-top:12px"></div>'); vergelijk(begin);
+    tekst(root, `<p>Met dat verschil kan je een index controleren. Voor je a[i] leest in een array van n elementen, wil je zeker zijn dat 0 ≤ i &lt; n. Dat lijken twee tests, maar met i in a0 en n in a1 volstaat er één.</p>
       ${code('bgeu a0, a1, fout    # springt als i >= n, en ook als i < 0')}
-      <p>Is i negatief, dan is de hoogste bit 1. Unsigned gelezen is dat een enorm getal, dat zeker groter is dan n.</p>
-      <p>Soms wil je niet springen, maar het antwoord van een vergelijking bewaren. Daarvoor is er <code>slt rd, rs1, rs2</code> (set less than). Die zet 1 in rd als rs1 &lt; rs2, en anders 0. <code>slti</code> vergelijkt met een immediate, en <code>sltu</code> en <code>sltiu</code> doen hetzelfde unsigned.</p>
-      <p>Zijn er veel gevallen, zoals bij een switch, dan kan je een rij if-tests schrijven. Sneller is een <b>branch address table</b>, een array met voor elk geval het adres van zijn code. Je laadt het juiste adres in een register en springt ernaartoe met <code>jr t0</code> (jump register: spring naar het adres in t0).</p>
-      <p>Compilers verdelen een programma, onder meer daarvoor, in <b>basic blocks</b>. Zo’n blok is een rij instructies zonder branch, behalve eventueel op het einde. Er staat ook geen label in, behalve eventueel aan het begin. Begin je aan een blok, dan voer je het dus helemaal uit. Met dezelfde sprongen kan je ook iets herhalen.</p>`);
+      <p>Is i te groot, dan springt de branch zoals je verwacht. Is i negatief, dan is de hoogste bit 1. Unsigned gelezen is dat een enorm getal, zeker groter dan n, en dus springt ze ook.</p>
+      <h2>Kan je een antwoord ook bewaren?</h2>
+      <p>Een branch gebruikt het antwoord van een vergelijking meteen om te springen. Soms wil je het bijhouden, bijvoorbeeld om er later mee te rekenen. Daarvoor is er <code>slt rd, rs1, rs2</code> (set less than). Die zet 1 in rd als rs1 &lt; rs2, en anders 0. De PC gaat daarna gewoon 4 vooruit.</p>
+      ${code('slt t0, a0, a1    # t0 = 1 als a0 < a1, anders 0\nadd t1, t1, t0    # tel mee hoe vaak dat zo is')}
+      <p>Met a0 = 3 en a1 = 9 wordt t0 dus 1, en gaat de teller in t1 omhoog, zonder één sprong. Anders dan bij een branch mag je hier ook met een getal vergelijken: <code>slti t0, a0, 10</code> gebruikt een immediate. <code>sltu</code> en <code>sltiu</code> doen hetzelfde, maar lezen unsigned.</p>
+      <h2>En als er veel gevallen zijn?</h2>
+      <p>Moet je kiezen uit veel gevallen, zoals bij een <code>switch</code> in C, dan kan je een rij if-tests schrijven. Voor het laatste van honderd gevallen doe je dan wel honderd tests. Sneller is een <b>branch address table</b>, een array met voor elk geval het adres van zijn code. Je laadt element k in een register en springt ernaartoe met <code>jr t0</code> (jump register). Die zet het adres uit t0 in de PC, zodat elk geval even snel gevonden is.</p>
+      <p>Met al die sprongen wordt een programma een netwerk van stukken code. Een compiler verdeelt het daarom in <b>basic blocks</b>: rijen instructies die je altijd in hun geheel uitvoert. Dat kan enkel als er onderweg niemand weg of binnen kan. In een basic block staat dus geen branch, behalve eventueel op het einde. Er staat ook geen label in, behalve eventueel aan het begin.</p>
+      <p>De if-then-else van daarnet heeft er zo drie. De <code>bne</code> is een blok op zichzelf, <code>add</code> en <code>j</code> vormen het tweede, en <code>sub</code> met zijn label het derde. Het zijn precies de ruit en de twee vakken erna in het stroomschema. Tot nu sprongen we altijd vooruit. Spring je terug, dan kan je een blok ook herhalen.</p>`);
     quiz(root, 'Even controleren', [
       { v: 't0 = −1 en t1 = 1. Springt bltu t0, t1, L?', juist: 1, uitleg: 'Unsigned is −1 het grootste getal dat er is, dus niet kleiner dan 1.', opties: [['Ja', 'Dat geldt voor blt.'], ['Nee']] },
       { v: 'Je wil code uitvoeren enkel als a0 > 0. Welke branch springt over die code?', juist: 1, uitleg: 'Het omgekeerde van a0 > 0 is a0 ≤ 0, dus 0 ≥ a0.', opties: [['blt zero, a0, einde', 'Die springt net als a0 > 0.'], ['bge zero, a0, einde'], ['beq a0, zero, einde', 'Dan voer je de code ook uit voor negatieve getallen.']] },
       { v: 'i = −1 en n = 10. Springt bgeu i, n, fout?', juist: 0, uitleg: '−1 is unsigned een reusachtig getal, dus groter dan 10.', opties: [['Ja'], ['Nee']] },
-      { v: 'Hoeveel basic blocks heeft de vertaling van if-then-else hierboven, zonder wat na einde komt?', juist: 1, uitleg: 'Eerst de bne op zichzelf, dan add en j, en ten slotte sub.', opties: [['1'], ['3'], ['5', 'Een blok kan meer dan één instructie hebben.']] },
+      { v: 'Hoeveel basic blocks heeft de code voor het grootste getal (bge en mv), zonder wat na einde komt?', juist: 1, uitleg: 'De bge sluit het eerste blok af. De mv is het tweede.', opties: [['1', 'Een branch mag enkel op het einde van een blok staan.'], ['2'], ['3', 'Een label op zich is geen instructie.']] },
     ]);
-    kern(root, ['Een <b>branch</b> verandert de PC. Een conditional branch doet dat enkel als de voorwaarde klopt.', 'Een branch vergelijkt altijd <b>twee registers</b>.', 'Bij if: <b>keer de voorwaarde om</b> en spring over de code. Bij else: spring na het then-deel over het else-deel.', '<code>blt</code> en <code>bge</code> zijn signed, <code>bltu</code> en <code>bgeu</code> unsigned.']);
+    kern(root, ['De processor voert uit wat op het adres in de <b>PC</b> staat. Een <b>branch</b> verandert de PC, een conditional branch enkel als de voorwaarde klopt.', 'Een branch vergelijkt altijd <b>twee registers</b>.', 'Bij if: <b>keer de voorwaarde om</b> en spring over de code. Bij else: spring na het then-deel over het else-deel.', '<code>blt</code>, <code>bge</code> en <code>slt</code> zijn signed, <code>bltu</code>, <code>bgeu</code> en <code>sltu</code> unsigned.', '<code>slt</code> bewaart het antwoord van een vergelijking als 1 of 0.', 'Een <b>basic block</b> voer je altijd in zijn geheel uit.']);
     return stop;
   },
 });
