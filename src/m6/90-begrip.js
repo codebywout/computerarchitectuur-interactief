@@ -25,10 +25,10 @@ deel(6, 'begrip', 'Begrip toetsen', {
       ['Een cache mist vaak, maar een even grote fully associative cache bijna nooit. Wat raad je aan?', '<p>Meer ways. De misses zijn vooral conflict misses, want de cache is groot genoeg.</p>'],
     ]);
     vragen(root, 'Reken zelf', [
-      ['Een direct-mapped cache bevat 8 KiB data, met blocks van 8 words. Adressen tellen 32 bits. Hoeveel bits heeft de cache in totaal?', `<p>Een block telt 32 bytes, dus er zijn 8192 / 32 = 256 blocks. De offset telt 5 bits, de index 8 en de tag 32 − 8 − 5 = ${b.tag}.</p><p>Per block zijn dat 256 + ${b.tag} + 1 = ${b.perBlok} bits. Samen is dat 256 × ${b.perBlok} = ${getal(b.tot)} bits.</p>`],
+      ['Een direct-mapped cache bevat 8 KiB data, met blocks van 8 words. Adressen tellen 32 bits. Hoeveel bits heeft de cache in totaal?', `<p>Een block telt 32 bytes, dus er zijn 8192 / 32 = 256 blocks. De offset telt 5 bits, de index 8 en de tag 32 − 8 − 5 = ${b.tag}.</p><p>De data van een block telt 32 × 8 = 256 bits. Dat dat evenveel is als het aantal blocks, is toeval. Met de tag en de valid bit erbij krijg je per block 256 + ${b.tag} + 1 = ${b.perBlok} bits. Voor de hele cache is dat 256 × ${b.perBlok} = ${getal(b.tot)} bits.</p>`],
       [`In welke set hoort adres ${W} bij een 2-way cache met 16 blocks van 16 bytes?`, `<p>Block: ${W} / 16 = ${Math.floor(W / 16)}, naar beneden afgerond. Er zijn 16 / 2 = 8 sets. ${Math.floor(W / 16)} mod 8 = ${Math.floor(W / 16) % 8}, dus set ${Math.floor(W / 16) % 8}. De tag is ${Math.floor(W / 128)}.</p>`],
-      [`Een direct-mapped cache heeft 4 plaatsen, met blocks van 16 bytes. Ze is eerst leeg. De processor leest de adressen ${A.join(', ')}. Welke zijn een hit, en van welke soort is elke miss?`, `${spoor(r)}<p>${miss(r)} misses.</p>`],
-      ['Dezelfde adressen, maar nu is de cache 2-way met LRU en nog altijd even groot. Wat verandert er?', `${spoor(t)}<p>Er zijn 2 sets, en nu ${miss(t)} misses.</p>`],
+      [`Een direct-mapped cache heeft 4 plaatsen, met blocks van 16 bytes. Ze is eerst leeg. De processor leest de adressen ${A.join(', ')}. Welke zijn een hit, en van welke soort is elke miss?`, `${spoor(r)}<p>Er zijn ${miss(r)} misses. Blocks 0, 4 en 8 horen allemaal op plaats 0 en verdringen elkaar, terwijl plaats 2 en 3 leeg blijven.</p>`],
+      ['Dezelfde adressen, maar nu is de cache 2-way met LRU en nog altijd even groot. Wat verandert er?', `${spoor(t)}<p>Er zijn 2 sets, en nu ${miss(t)} misses. Blocks 0 en 4 passen samen in set 0, dus is adres 4 een hit. Block 8 gooit daarna block 4 eruit, en daarom blijft adres 68 een miss.</p>`],
     ], 'Meer oefenen kan met de <a href="#sim-cache">cache-simulator</a>.');
   },
 });

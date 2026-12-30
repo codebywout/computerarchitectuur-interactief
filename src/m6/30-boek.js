@@ -9,7 +9,7 @@ deel(6, 'amat', 'Gemiddelde toegangstijd en geheugenchips', {
       <p class="formule">AMAT = hit time + miss rate × miss penalty</p>
       <p>Vergelijk een kleine en een grote cache. De kleine antwoordt in 1 cyclus en mist 5%. De grote heeft 2 cycli nodig en mist 3%.</p>
       ${tabel(['Miss penalty', 'Klein', 'Groot'], [rij(20), rij(100)])}
-      <p>Bij een lage miss penalty wint de kleine cache, bij een hoge de grote. Het antwoord hangt dus af van wat erachter zit. Met een L2 daalt de miss penalty van L1. Daarom mag L1 klein blijven.</p>
+      <p>Bij de hit time tel je dus altijd de hele toegang, en bij een miss komt de miss penalty erbovenop. Bij een lage miss penalty wint de kleine cache, bij een hoge de grote. Het antwoord hangt dus af van wat erachter zit. Met een L2 daalt de miss penalty van L1. Daarom mag L1 klein blijven.</p>
       <h2>Aparte caches voor instructies en data</h2>
       <p>Op L1 heeft bijna elke processor twee caches, een voor instructies en een voor data. Dat heet een <b>split cache</b>. Eén gedeelde cache mist iets minder, omdat beide de plaats vrij kunnen verdelen. In het voorbeeld van het boek is dat 3,18% tegenover 3,24%.</p>
       <p>Toch wint de split cache. De processor kan in dezelfde cyclus een instructie ophalen én data lezen. Zonder dat krijg je de structural hazard uit module 5.</p>
@@ -20,10 +20,10 @@ deel(6, 'amat', 'Gemiddelde toegangstijd en geheugenchips', {
       <h2>Vroeger verder werken</h2>
       <p>Een groot block komt word per word binnen. Met <b>early restart</b> werkt de processor verder zodra het gevraagde word er is. Hij wacht dan niet op de rest van het block.</p>
       <h2>Hoe de geheugens werken</h2>
-      <p><b>SRAM</b> heeft 6 tot 8 transistoren per bit. Zolang er stroom is, blijft de waarde staan. <b>DRAM</b> heeft er maar één, en bewaart de bit als lading op een condensator. Daardoor passen er veel meer bits op een chip. De lading lekt weg, dus moet elke rij geregeld opnieuw geschreven worden. Dat heet <b>refresh</b>.</p>
+      <p><b>SRAM</b> heeft 6 tot 8 transistoren per bit. Zolang er stroom is, blijft de waarde staan. <b>DRAM</b> heeft er maar één, en bewaart de bit als lading op een condensator, een onderdeel dat even elektrische lading kan vasthouden. Daardoor passen er veel meer bits op een chip. De lading lekt weg, dus moet elke rij geregeld opnieuw geschreven worden. Dat heet <b>refresh</b>.</p>
       <p>DRAM leest een hele rij tegelijk in een buffer. De volgende words uit die rij komen dan snel. Dat past goed bij grote blocks. <b>DDR</b>, double data rate, stuurt bovendien data op beide flanken van de klok.</p>
       <p><b>Flash</b> slijt door te schrijven. Een controller verdeelt de writes daarom over het hele geheugen, en dat heet <b>wear leveling</b>.</p>
-      <p>Een <b>magnetische schijf</b> moet bewegen. Eerst gaat de leeskop naar het juiste spoor (<b>seek</b>). Dan wacht hij tot de juiste plek voorbij draait (<b>rotational latency</b>), en pas dan leest hij. Bij 5400 toeren per minuut duurt een toer ${komma(60 / 5400 * 1000, 1)} ms. Gemiddeld wacht je een halve toer, dus ${komma(30 / 5400 * 1000, 1)} ms. In die tijd voert een processor miljoenen instructies uit.</p>`);
+      <p>Een <b>magnetische schijf</b> moet bewegen. Eerst gaat de leeskop naar het juiste spoor (<b>seek</b>). Dan wacht hij tot de juiste plek voorbij draait (<b>rotational latency</b>), en pas dan leest hij. Bij 5400 toeren per minuut duurt een toer 60 / 5400 seconden, of ${komma(60 / 5400 * 1000, 1)} ms. Gemiddeld wacht je een halve toer, dus ${komma(30 / 5400 * 1000, 1)} ms. In die tijd voert een processor miljoenen instructies uit.</p>`);
     kern(root, ['<b>AMAT</b> = hit time + miss rate × miss penalty.', 'Een <b>split cache</b> kan een instructie en data in dezelfde cyclus leveren.', 'De <b>local miss rate</b> telt enkel de toegangen die L2 bereiken, de <b>global miss rate</b> alle toegangen.', '<b>Write allocate</b> haalt een block bij een write miss eerst op. <b>No write allocate</b> doet dat niet.', 'DRAM heeft <b>refresh</b> nodig, SRAM niet.']);
   },
 });

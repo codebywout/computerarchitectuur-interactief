@@ -5,6 +5,7 @@ deel(6, 'locality', 'Een geheugen dat groot én snel lijkt', {
   bouw(root) {
     tekst(root, `<p>Er bestaan verschillende manieren om een bit te bewaren, en de snelle zijn de dure. Dit zijn de vier belangrijkste, met prijzen van 2020.</p>
       ${tabel(['Technologie', 'Eén toegang', 'Prijs per GiB'], [['<b>SRAM</b>', '0,5–2,5 ns', '$500–1000'], ['<b>DRAM</b>', '50–70 ns', '$3–6'], ['<b>Flash</b>', '5–50 µs', '$0,06–0,12'], ['<b>Magnetische schijf</b>', '5–20 ms', '$0,01–0,02']])}
+      <p>Een GiB is ongeveer een miljard bytes. Een microseconde (µs) is duizend nanoseconden, en een milliseconde (ms) een miljoen. Een schijf is dus miljoenen keren trager dan SRAM.</p>
       <p>SRAM (static RAM) bewaart elke bit in een klein circuit, zoals de flip-flops uit module 4. DRAM (dynamic RAM) bewaart een bit als een kleine elektrische lading. Het hoofdgeheugen van je computer is DRAM. Flash zit in een SSD, en een magnetische schijf is een klassieke harde schijf.</p>
       <p>Die afweging verdwijnt niet. Was één techniek zowel sneller als goedkoper dan een andere, dan zou niemand die andere nog gebruiken. Wat overblijft, is dus altijd ofwel snel en duur, ofwel traag en goedkoop.</p>
       <h2>De processor wacht</h2>
@@ -48,13 +49,13 @@ deel(6, 'directmapped', 'Direct-mapped cache', {
   bouw(root) {
     const r = Cache.loop({ sets: 8, ways: 1, woorden: 1, perWoord: true }, [22, 26, 22, 26, 16, 3, 16, 18, 16]), w = s => `${bin6(s.tag, 2)} ${bin6(s.index, 3)}`;
     tekst(root, `<p>De cache moet dan enkel op die plaats kijken. Overal zoeken zou te lang duren, en dan is de winst weg.</p>
-      <p>We nemen een kleine cache met 8 plaatsen, en in elke plaats past één word. Het geheugen telt 32 words, met nummers 0 tot 31. Schrijf die nummers in rijen van 8, en de kolom is de plaats in de cache.</p>
+      <p>We nemen een kleine cache met 8 plaatsen, en in elke plaats past één word. Een block is hier dus gewoon één word. Het geheugen telt 32 words, met nummers 0 tot 31. Schrijf die nummers in rijen van 8, en de kolom is de plaats in de cache.</p>
       ${plaatsfiguur()}
       <p>Word 22 staat in kolom 6 en hoort dus op plaats 6. Je vindt die plaats met de rest van een deling, want 22 = 2 × 8 + 6. In Python is dat <code>22 % 8</code>, en in de cursus schrijft men 22 mod 8. Een cache die zo werkt, heet <b>direct-mapped</b>.</p>
       <p class="formule">plaats = nummer mod aantal plaatsen</p>
       <p>De hardware hoeft niet te delen. In het binair is 22 gelijk aan 10110. De laatste drie bits, 110, zijn 6. Die bits heten de <b>index</b>.</p>
       <h2>Welk word staat er?</h2>
-      <p>Op plaats 6 kan ook word 6, 14 of 30 staan. Vindt de processor daar een waarde, dan weet hij niet van welk word ze is. De cache onthoudt daarom ook de rij. Dat zijn de overige bits van het nummer, bij 22 de bits 10. Ze heten de <b>tag</b>. De index zelf moet ze niet bewaren, want die volgt uit de plaats.</p>
+      <p>Op plaats 6 kan ook word 6, 14 of 30 staan. Vindt de processor daar een waarde, dan weet hij niet van welk word ze is. De cache onthoudt daarom ook de rij. Dat zijn de overige bits van het nummer. Bij 22 zijn dat de bits 10, dus rij 2 als je vanaf 0 telt. Die bits heten de <b>tag</b>. De index zelf moet ze niet bewaren, want die volgt uit de plaats.</p>
       <p>Er is nog een probleem. Na het opstarten staan er willekeurige bits in de cache. Elke plaats heeft daarom een <b>valid bit</b>, die zegt of de inhoud iets betekent. Eerst zijn die allemaal 0.</p>
       <p>Een toegang is dus een hit als de valid bit 1 is én de tag klopt.</p>
       <h2>Negen toegangen</h2>
@@ -84,7 +85,7 @@ deel(6, 'adres', 'Een adres opsplitsen', {
       <p>De index kiest één rij. Het vakje met = vergelijkt de tag uit die rij met de tag van het adres. De AND-poort geeft 1 als ze gelijk zijn en de valid bit ook 1 is. Dat is het signaal <code>hit</code>.</p>
       <p>De data komt altijd naar buiten, ook als ze niet klopt. De processor gebruikt ze enkel als <code>hit</code> 1 is. In SystemVerilog zijn dat drie toekenningen:</p>
       ${code('assign data = d[a[11:2]];\nassign tag  = t[a[11:2]];\nassign hit  = v[a[11:2]]\n              && (tag == a[31:12]);')}
-      <p>Hier zijn <code>v</code>, <code>t</code> en <code>d</code> de drie kolommen van de tabel, en <code>a</code> is het adres. Wat er bij een miss gebeurt, zit er niet in. De cursus werkt die hardware niet uit.</p>
+      <p>Hier zijn <code>v</code>, <code>t</code> en <code>d</code> de drie kolommen van de tabel, en <code>a</code> is het adres. Bits 11 tot 2 zijn de index, en bits 31 tot 12 de tag. Wat er bij een miss gebeurt, zit er niet in. De cursus werkt die hardware niet uit.</p>
       <h2>Hoe groot is de cache echt?</h2>
       <p>Men noemt dit een cache van 4 KiB, want er past 1024 × 4 bytes data in. De tags en valid bits telt men niet mee, maar ze nemen wel plaats in. Per rij zijn dat 32 + ${b.tag} + 1 = ${b.perBlok} bits.</p>
       <p class="formule">1024 × ${b.perBlok} = ${getal(b.tot)} bits</p>
@@ -113,9 +114,11 @@ deel(6, 'blokken', 'Grotere blocks', {
       <h2>Te groot is ook niet goed</h2>
       <p>De cache blijft even groot, dus met grotere blocks zijn er minder plaatsen. Stel dat een programma twee arrays optelt. Het leest om de beurt een element uit de ene en uit de andere. Beide arrays tellen 16 words, en de tweede begint bij word 68. De cache is weer 16 words groot.</p>
       ${tabel(['Words per block', ...maten], [['Plaatsen', ...maten.map(w => 16 / w)], ['Misses op 32', ...twee]], { cls: 'waarheid smal' })}
-      <p>Eerst daalt het aantal misses. Bij 8 words zijn er nog maar twee plaatsen, en dan beginnen de twee arrays elkaar te verdringen. Bij 16 is de hele cache één block. Elke toegang gooit dan het block van de andere array eruit.</p>
+      <p>Eerst daalt het aantal misses. Bij blocks van 4 words mist enkel de eerste toegang tot elk block, en de 32 words vullen samen 8 blocks.</p>
+      <p>Bij 8 words zijn er nog maar twee plaatsen, 0 en 1. Words 0 tot 7 van de eerste array vormen block 0, en dat hoort op plaats 0. De tweede array begint bij word 68, en dat zit in block 68 / 8 = 8, naar beneden afgerond. Ook dat hoort op plaats 0, want 8 mod 2 = 0. Het programma leest om de beurt uit beide blocks, en ze gooien elkaar er telkens uit. Dat stopt als de tweede array aan haar volgende block begint, maar verderop gebeurt het opnieuw.</p>
+      <p>Bij 16 is de hele cache één block. Elke toegang gooit dan het block van de andere array eruit.</p>
       <p>Er is nog een nadeel. Een groter block ophalen duurt langer, dus stijgt de miss penalty. De beste grootte hangt af van de cache. Hoe groter ze is, hoe groter haar blocks mogen zijn.</p>`);
-    kern(root, ['Met blocks van meerdere words gebruikt een cache <b>spatial locality</b>.', 'Blocknummer = adres / bytes per block. Index = blocknummer mod aantal plaatsen.', 'De offset telt log<sub>2</sub>(bytes per block) bits.', 'Te grote blocks verdringen elkaar en maken de <b>miss penalty</b> groter.']);
+    kern(root, ['Met blocks van meerdere words gebruikt een cache <b>spatial locality</b>.', 'Blocknummer = adres / bytes per block. Index = blocknummer mod aantal plaatsen.', 'De offset telt log<sub>2</sub>(bytes per block) bits. Bij 16 bytes zijn dat er 4, want 2<sup>4</sup> = 16.', 'Te grote blocks verdringen elkaar en maken de <b>miss penalty</b> groter.']);
   },
 });
 

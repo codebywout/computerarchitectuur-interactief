@@ -11,6 +11,7 @@ deel(6, 'performance', 'Wat kost een miss?', {
       <p>De processor heeft twee caches, een voor instructies en een voor data. Zonder misses is zijn CPI 2. De instruction cache mist 2% van de keren en de data cache 4%. Een miss kost 100 cycli, en 36% van de instructies is een load of store.</p>
       <p>Elke instructie moet opgehaald worden, dus dat zijn ${getal(N)} toegangen. Daarnaast zijn er ${getal(N * .36)} toegangen tot data.</p>
       ${tabel(['', 'Toegangen', 'Misses', 'Cycli'], [['Uitvoeren', '', '', getal(N * cpi)], ['Instructies ophalen', getal(N), getal(haal), getal(haal * 100)], ['Data', getal(N * .36), getal(dat), getal(dat * 100)], ['<b>Samen</b>', '', getal(haal + dat), `<b>${getal(tot)}</b>`]])}
+      <p>Bij het ophalen zijn er ${getal(N)} × 0,02 = ${getal(haal)} misses, en die kosten elk 100 cycli. Bij de data zijn het er ${getal(N * .36)} × 0,04 = ${getal(dat)}. De eerste rij is het werk zelf, met 2 cycli per instructie.</p>
       <p>De echte CPI is dus ${getal(tot)} / ${getal(N)} = ${komma(tot / N)}. Met een cache die nooit mist, zou hetzelfde programma ${komma(tot / N / cpi)} keer sneller zijn. Van alle tijd gaat ${Math.round(stall / tot * 100)}% naar wachten.</p>
       <p>Maak je enkel de processor sneller, dan wordt dat aandeel nog groter. Met een CPI van 1 blijven de ${getal(stall)} wachtcycli bestaan, en is wachten ${Math.round(stall / (N + stall) * 100)}% van de tijd. Dat is de wet van Amdahl uit module 1.</p>
       <h2>Wat de vuistregel niet ziet</h2>
@@ -35,7 +36,7 @@ deel(6, 'associativity', 'Meer dan één plaats per block', {
       <h2>Wie moet weg?</h2>
       <p>Is een set vol, dan moet je bij een miss kiezen welk block plaatsmaakt. Een gebruikelijke regel is <b>least recently used</b>, kortweg <b>LRU</b>. Je gooit het block weg dat het langst niet gebruikt is. Door temporal locality is dat waarschijnlijk het minst nodig.</p>
       <h2>Zes toegangen vergeleken</h2>
-      <p>We lezen blocks ${V.join(', ')}. Bij 2 ways horen ze alle drie in set 2. De derde kolom toont wat daar na elke toegang in staat.</p>
+      <p>We lezen blocks ${V.join(', ')}. Bij 2 ways horen ze alle drie in set 2, want 26, 18 en 10 geven bij deling door 4 telkens rest 2. Met 1 way zijn er 8 sets, en ook dan horen ze op dezelfde plaats. De derde kolom toont wat daar na elke toegang in staat.</p>
       ${tabel(['Block', '1 way', 'Set 2 bij 2 ways', '2 ways', '8 ways'], V.map((v, i) => [v, uitkomst(r1[i]), set(r2[i]), uitkomst(r2[i]), uitkomst(r8[i])]).concat([['misses', M(r1), '', M(r2), M(r8)]]), { cls: 'waarheid smal' })}
       <p>Met één way is alles een miss. Met 2 ways passen 26 en 18 naast elkaar. Bij block 10 is de set vol. Block 26 is net nog gebruikt, dus moet 18 weg. Daardoor is de laatste toegang weer een miss. Met 8 ways is er plaats voor alle drie, en mist enkel de eerste keer.</p>
       <h2>De prijs</h2>
@@ -44,7 +45,7 @@ deel(6, 'associativity', 'Meer dan één plaats per block', {
       <p>Elk vakje ‘klopt?’ vergelijkt de tag met die van het adres en kijkt naar de valid bit. Met 4 ways heb je er vier nodig, en een mux met vier ingangen. Dat kost hardware, en het maakt de hit time iets langer.</p>
       <p>Ook de tags worden langer. Er zijn minder sets, dus minder indexbits, en wat niet in de index zit, hoort in de tag. Dit is de cache van 1024 words:</p>
       ${tabel(['Ways', 1, 2, 4, 1024], [['Sets', ...[1, 2, 4, 1024].map(w => B(w).sets)], ['Index', ...[1, 2, 4, 1024].map(w => `${B(w).n} bits`)], ['Tag', ...[1, 2, 4, 1024].map(w => `${B(w).tag} bits`)]], { cls: 'waarheid smal' })}
-      <p>Ten slotte moet LRU onthouden wanneer elk block gebruikt werd. Bij 2 ways volstaat één bit per set. Bij meer ways wordt dat zo ingewikkeld dat men het benadert, of gewoon een willekeurig block kiest.</p>
+      <p>Ten slotte moet LRU onthouden wanneer elk block gebruikt werd. Bij 2 ways volstaat één bit per set, die zegt welke van de twee het laatst gebruikt is. De andere moet dan weg. Bij meer ways wordt dat zo ingewikkeld dat men het benadert, of gewoon een willekeurig block kiest.</p>
       <h2>Hoeveel ways zijn genoeg?</h2>
       <p>Het boek geeft metingen voor een data cache van 64 KiB met blocks van 16 words.</p>
       ${tabel(['Ways', 1, 2, 4, 8], [['Miss rate', '10,3%', '8,6%', '8,3%', '8,1%']], { cls: 'waarheid smal' })}
@@ -79,13 +80,14 @@ deel(6, 'software', 'Code die de cache helpt', {
     const n = 16, [t1, m1] = vermenigvuldig(n, n), [t2, m2] = vermenigvuldig(n, 4), pct = (a, b) => `${Math.round(a / b * 100)}%`;
     tekst(root, `<p>Locality hangt af van de volgorde waarin je programma zijn data gebruikt, en die kies je zelf. Een matrix toont dat het best.</p>
       <h2>Rij per rij of kolom per kolom</h2>
-      <p>C bewaart een matrix <code>a[8][8]</code> rij per rij. Na <code>a[0][7]</code> komt in het geheugen dus <code>a[1][0]</code>. Deze twee programma’s maken dezelfde som. Enkel de twee lussen zijn van plaats gewisseld.</p>
+      <p>Een matrix is een tabel van getallen. In C schrijf je <code>int a[8][8]</code> voor 8 rijen van 8 getallen, en <code>a[i][j]</code> is het getal op rij i en kolom j. C bewaart zo’n matrix rij per rij. Na <code>a[0][7]</code> komt in het geheugen dus <code>a[1][0]</code>. Deze twee programma’s maken dezelfde som. Enkel de twee lussen zijn van plaats gewisseld.</p>
       ${naast('for (i = 0; i < 8; i++)\n  for (j = 0; j < 8; j++)\n    som += a[i][j];', 'for (j = 0; j < 8; j++)\n  for (i = 0; i < 8; i++)\n    som += a[i][j];', 'Rij per rij', 'Kolom per kolom')}
       <p>We volgen beide op een fully associative cache. Ze heeft plaats voor 4 blocks van 4 elementen. Blauw is een hit, en × is een miss.</p>
       ${matrixfiguur()}
       <p>Rij per rij gebruik je elk block helemaal, met telkens één miss en dan drie hits. Kolom per kolom spring je telkens naar een ander block. Eén kolom raakt er 8, en er passen er maar 4. Begin je aan de volgende kolom, dan is het block dat je nodig hebt al weg.</p>
       <h2>Matrices vermenigvuldigen</h2>
-      <p>Bij C = A × B is elk element van C een rij van A maal een kolom van B. Een van de twee ligt dus altijd slecht in het geheugen. In deze code staan de matrices kolom per kolom in één lange array. Het element op rij <code>i</code> en kolom <code>j</code> is dan <code>C[i+j*n]</code>.</p>
+      <p>Bij C = A × B komt elk element van C uit een rij van A en een kolom van B. Je vermenigvuldigt het eerste getal van de rij met het eerste van de kolom, het tweede met het tweede, enzovoort. De som van die producten is het element van C.</p>
+      <p>Je loopt dus tegelijk door een rij en door een kolom, en een van de twee ligt altijd slecht in het geheugen. In deze code staan de matrices kolom per kolom in één lange array. Het element op rij <code>i</code> en kolom <code>j</code> is dan <code>C[i+j*n]</code>.</p>
       ${code('for (i = 0; i < n; i++)\n  for (j = 0; j < n; j++) {\n    cij = C[i+j*n];\n    for (k = 0; k < n; k++)\n      cij += A[i+k*n] * B[k+j*n];\n    C[i+j*n] = cij;\n  }')}
       <p>Voor elke rij <code>i</code> van A loopt de code door heel B. Past B niet in de cache, dan is elk element alweer weg voor je het opnieuw nodig hebt.</p>
       <h2>In stukken werken</h2>
@@ -96,7 +98,7 @@ deel(6, 'software', 'Code die de cache helpt', {
       <p>De functie <code>do_block</code> bevat dezelfde drie lussen als daarnet. Ze lopen nu enkel van <code>si</code> tot <code>si + S</code>, van <code>sj</code> tot <code>sj + S</code> en van <code>sk</code> tot <code>sk + S</code>.</p>
       <p>Voor matrices van ${n} × ${n} rekenden we de misses na. De cache is fully associative, met 16 blocks van 4 getallen.</p>
       ${tabel(['Versie', 'Toegangen', 'Misses', ''], [['Gewoon', getal(t1), getal(m1), pct(m1, t1)], ['Stukken van 4 × 4', getal(t2), getal(m2), pct(m2, t2)]])}
-      <p>Het aantal vermenigvuldigingen is gelijk. De tweede versie leest en schrijft C wel vaker, maar mist veel minder. Volgens het boek levert dit op echte computers een factor 2 tot meer dan 10 op.</p>
+      <p>Het aantal vermenigvuldigingen is gelijk. In beide versies leest de binnenste lus 16 × 16 × 16 keer een getal uit A en een uit B, samen 8192 toegangen. De rest zijn toegangen tot C. De tweede versie leest en schrijft C vaker, want ze komt in totaal vier keer bij elk element langs. Toch mist ze veel minder. Volgens het boek levert dit op echte computers een factor 2 tot meer dan 10 op.</p>
       <h2>Minder instructies is niet altijd sneller</h2>
       <p>Quicksort en radix sort zijn twee manieren om te sorteren. Voor grote arrays voert radix sort minder instructies uit. Toch is het op een echte processor trager, want het heeft veel meer cache misses. Instructies tellen volstaat dus niet om algoritmes te vergelijken.</p>`);
     kern(root, ['Doorloop data in de volgorde waarin ze in het geheugen staat. In C is dat <b>rij per rij</b>.', 'Een <b>blocked algorithm</b> werkt in stukken die samen in de cache passen.', 'Het aantal bewerkingen blijft gelijk. Enkel de volgorde verandert, en dus de locality.', 'Een algoritme met minder instructies kan door cache misses toch trager zijn.']);
@@ -117,7 +119,7 @@ deel(6, 'framework', 'Vier vragen over elke cache', {
       <h2>3. Welk block moet weg?</h2>
       <p>Het block dat het langst niet gebruikt is (LRU), of een willekeurig (<b>random</b>). Random is eenvoudiger om te bouwen en doet het soms even goed. Bij direct-mapped is er geen keuze.</p>
       <h2>4. Wat gebeurt er bij een write?</h2>
-      <p>Write-through of write-back. Write-through is eenvoudiger, en een miss kost er minder. Bij write-back schrijft de processor zo snel als de cache kan, en spaar je writes naar het hoofdgeheugen uit.</p>
+      <p>Write-through of write-back. Write-through is eenvoudiger, en een miss kost er minder, want het oude block moet nooit eerst teruggeschreven worden. Bij write-back schrijft de processor zo snel als de cache kan, en spaar je writes naar het hoofdgeheugen uit.</p>
       <h2>Caches zijn overal</h2>
       <p>Het idee is breder dan de hardware tussen processor en geheugen. Je kan de registers zien als een cache voor het geheugen. Daar beslist de compiler wat erin zit. Je browser bewaart onderdelen van websites op je schijf, zodat je ze niet telkens moet downloaden.</p>
       <p>Bij <b>virtual memory</b> is het hoofdgeheugen zelf een cache voor de schijf. De blocks heten daar <b>pages</b>, en men zoekt met zo’n aparte tabel. Dat leer je in het vak Besturingssystemen.</p>`);
@@ -134,9 +136,9 @@ deel(6, 'drie', 'Drie soorten misses', {
       <ul><li>Een <b>compulsory miss</b> of <b>cold-start miss</b> is de allereerste toegang tot een block. Het kan nog niet in de cache zitten.</li><li>Een <b>capacity miss</b> komt doordat de cache te klein is. Het programma gebruikt meer blocks dan erin passen.</li><li>Een <b>conflict miss</b> komt doordat te veel blocks in dezelfde set horen, terwijl er elders nog plaats is.</li></ul>
       <h2>Zo herken je ze</h2>
       <p>Is het de eerste toegang tot het block, dan is de miss compulsory. Zo niet, vergelijk dan met een fully associative cache die even groot is en LRU gebruikt. Mist die ook, dan is het een capacity miss. Is het daar een hit, dan is het een conflict miss.</p>
-      <p>Hier leest een direct-mapped cache met 4 plaatsen zeven blocks. De derde kolom is die fully associative cache.</p>
+      <p>Hier leest een direct-mapped cache met 4 plaatsen zeven blocks. In de direct-mapped cache hoort elk block op plaats nummer mod 4. De derde kolom is die fully associative cache.</p>
       ${tabel(['Block', 'Direct', 'Fully', 'Soort'], r.map(s => [s.blok, uitkomst(s), uitkomst({ raak: s.vol }), s.soort]), { cls: 'waarheid smal' })}
-      <p>Bij de derde toegang is block 0 net verdrongen door block 4, want ze horen allebei op plaats 0. De drie andere plaatsen waren nog leeg. Dat is een conflict. Bij de laatste toegang zijn er al vijf verschillende blocks gebruikt. Die passen nooit samen in vier plaatsen, dus is het capacity.</p>
+      <p>Bij de derde toegang is block 0 net verdrongen door block 4, want ze horen allebei op plaats 0. De drie andere plaatsen waren nog leeg. Dat is een conflict. Bij de laatste toegang zijn er al vijf verschillende blocks gebruikt. Die passen nooit samen in vier plaatsen. In de fully associative cache moest block 4 net weg voor block 3, want het was het langst niet gebruikt. Ook daar is het dus een miss, en daarom noem je hem capacity.</p>
       <h2>Wat helpt?</h2>
       ${tabel(['Verandering', 'Minder', 'Nadeel'], [['Grotere cache', 'capacity misses', 'langere hit time'], ['Meer ways', 'conflict misses', 'langere hit time'], ['Grotere blocks', 'compulsory misses', 'grotere miss penalty']])}
       <p>Elke verbetering heeft dus een nadeel. Ook software kan helpen. Een blocked algorithm heeft minder blocks tegelijk nodig, en dus minder capacity misses.</p>
