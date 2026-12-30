@@ -18,7 +18,7 @@ deel(5, 'aanvulling', 'Wachttijden, namen en energie', {
       <p>Toch is er een grens. Echte afhankelijkheden blijven bestaan, hoeveel hardware je ook toevoegt. Weinig programma’s halen lang meer dan twee instructies per cyclus.</p>
       <h2>Energie</h2>
       <p>Diepe pipelines, multiple issue en speculation vragen veel vermogen. Fout gespeculeerd werk is bovendien verspild. Sinds de power wall uit module 1 kiest men daarom vaker voor meerdere eenvoudige cores. Samen doen die meer werk per joule.</p>
-      <p>Eén ding namen we de hele tijd aan, namelijk dat het geheugen binnen één cyclus antwoordt. Dat klopt niet, en daarover gaat module 6.</p>`);
+      <p>Eén ding namen we de hele tijd aan, namelijk dat het geheugen binnen één cyclus antwoordt. In werkelijkheid duurt dat veel langer. In module 6 zie je hoe caches dat opvangen.</p>`);
     kern(root, ['<b>Latency</b> is hoe lang iets onderweg is. De <b>use latency</b> van een load is hier één cyclus.', 'Een <b>branch target buffer</b> onthoudt waar een branch naartoe springt.', '<b>Name dependences</b> verdwijnen als je andere registers kiest, <b>true dependences</b> niet.']);
   },
 });

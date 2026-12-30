@@ -98,7 +98,7 @@ deel(5, 'hazards', 'Als instructies van elkaar afhangen', {
       <h2>Drie soorten problemen</h2>
       <p>Kan de volgende instructie niet zomaar in de volgende cyclus verder, dan spreekt men van een <b>hazard</b>. Er zijn er drie.</p>
       <p>Bij een <b>structural hazard</b> hebben twee instructies in dezelfde cyclus hetzelfde onderdeel nodig. Met één geheugen voor instructies en data zou dat gebeuren, want IF haalt een instructie op terwijl MEM data leest. Daarom hebben wij er twee.</p>
-      <p>Bij een <b>data hazard</b> is een waarde nog niet klaar, zoals hierboven. Bij een <b>control hazard</b> weet de processor nog niet welke instructie volgt, na een branch. Daarover gaat het verderop.</p>
+      <p>Bij een <b>data hazard</b> is een waarde nog niet klaar, zoals hierboven. Bij een <b>control hazard</b> weet de processor na een branch nog niet welke instructie volgt. Hoe hij dat oplost, lees je in ‘<a href="#m5-branches">Wat komt er na een branch?</a>’. Hier bekijken we eerst de data hazards.</p>
       <h2>Hoe ver reikt een data hazard?</h2>
       <p>We zetten er nog drie instructies bij die allemaal x2 lezen. In elke rij telt enkel de cyclus van ID.</p>
       ${pijpfiguur(KETEN, true, 'Vijf instructies zonder maatregelen. De eerste schrijft x2 in cyclus 5, de andere lezen x2 in cyclus 3, 4, 5 en 6.', { pijlen: false })}
