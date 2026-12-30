@@ -19,6 +19,7 @@ deel(5, 'begrip', 'Begrip toetsen', {
       ['De stages duren 200, 100, 200, 200 en 100 ps. Je maakt ID dubbel zo snel. Wat verandert er aan de klok?', '<p>Niets. De traagste stage bepaalt de cyclus, en die duurt nog altijd 200 ps.</p>'],
       ['Hoeveel cycli kosten 20 instructies als er niemand moet wachten?', '<p>5 + 19 = 24.</p>'],
       ['Waarom staat rd ook in MEM/WB?', '<p>In WB moet de register file weten waar de waarde naartoe moet. In IF/ID staat dan al een veel jongere instructie.</p>'],
+      ['Een instructie leest in ID een register dat een andere in dezelfde cyclus in WB schrijft. Welke waarde krijgt ze?', '<p>De nieuwe. In de pipeline schrijft de register file in de eerste helft van de cyclus en leest ze in de tweede helft.</p>'],
       [`Hoeveel cycli duurt deze code met forwarding? Teken het diagram. ${code(A)}`, `${pijpfiguur(A, true, 'De add wacht één cyclus op de load.')}<p>${u(A, true)}</p>`],
       ['En dezelfde code zonder forwarding?', `${tabel(['Instructie', 'Wacht', 'WB in cyclus'], Pijp.plan(instr5(A), false).map(o => [`<code>${o.i.tekst.replace(/\s+/g, ' ')}</code>`, o.stalls, o.WB]))}<p>${pijpcycli(A, false)} cycli. Elke instructie leest haar registers pas in de cyclus waarin de vorige in WB zit.</p>`],
       [`Waar haalt de derde <code>add</code> zijn x1? ${code(C)}`, '<p>Uit EX/MEM. Beide vorige instructies schrijven x1, en de tweede is de jongste.</p>'],
