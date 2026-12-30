@@ -118,7 +118,7 @@ deel(4, 'testbench', 'Een circuit testen', {
   bron: 'Opname 04 Les 2, 9:35–15:24, 19:32–25:41 en 42:48–50:16 · slides 4, p. 43–44, 48–49 en 58 · tests van het huiswerk',
   bouw(root) {
     const rst = [1, 0, 0, 0, 0, 0], din = [0, 1, 0, 1, 1, 0], c = ['X']; din.forEach((x, i) => c.push(rst[i] ? 0 : c[i] + x));
-    tekst(root, `<p>Een beschrijving doet uit zichzelf niets, dus iemand moet waarden op de ingangen zetten en de uitgangen nakijken. Dat doet een <b>testbench</b>, een gewoon programma. In deze cursus is het in Python geschreven, met de bibliotheek cocotb. Je krijgt de testbenches, maar je moet ze kunnen lezen.</p>
+    tekst(root, `<p>Een beschrijving doet uit zichzelf niets, dus iemand moet waarden op de ingangen zetten en de uitgangen nakijken. Dat doet een <b>testbench</b>, een gewoon programma. In deze cursus is het in Python geschreven, met de bibliotheek cocotb. Een testbench kan je ook in SystemVerilog zelf schrijven, maar dat doen we hier niet. Je krijgt de testbenches, maar je moet ze kunnen lezen.</p>
       <p>We testen een AND die uit een NAND en een NOT bestaat.</p>
       ${code('module myand(\n  input  logic x, y,\n  output logic out\n);\n  logic w;\n  nand n1(w, x, y);\n  not  n2(out, w);\nendmodule')}
       ${code('@cocotb.test()\nasync def test_myand(dut):\n  for x in (0, 1):\n    for y in (0, 1):\n      dut.x.value = x\n      dut.y.value = y\n      await Timer(1, "ns")\n      assert dut.out.value == (x & y)', { titel: 'De testbench in Python' })}
@@ -168,7 +168,10 @@ deel(4, 'vermenigvuldiger', 'Vermenigvuldigen in stappen', {
       <h2>Afspreken met de gebruiker</h2>
       <p>De figuur zegt niet hoe de getallen binnenkomen, en ook niet hoe een ander circuit weet dat het product klaar is. Zodra je het circuit in SystemVerilog schrijft, moet je dat wel vastleggen. In het huiswerk gelden deze ports.</p>
       ${code('module basic_multiplication(\n  input  logic clk, load,\n  input  logic [31:0] a, b,\n  output logic [63:0] y,\n  output logic valid\n);')}
-      <p>De gebruiker zet de twee getallen op <code>a</code> en <code>b</code>, en maakt <code>load</code> minstens één cyclus 1. Zolang <code>load</code> 1 is, worden de registers klaargezet. Wordt <code>load</code> weer 0, dan begint het rekenen. Is het product klaar, dan wordt <code>valid</code> 1 en staat het resultaat op <code>y</code>. Zo hoeft de gebruiker niet te weten hoeveel cycli het duurt.</p>`);
+      <p>De gebruiker zet de twee getallen op <code>a</code> en <code>b</code>, en maakt <code>load</code> minstens één cyclus 1. Zolang <code>load</code> 1 is, worden de registers klaargezet. Wordt <code>load</code> weer 0, dan begint het rekenen. Is het product klaar, dan wordt <code>valid</code> 1 en staat het resultaat op <code>y</code>. Zo hoeft de gebruiker niet te weten hoeveel cycli het duurt.</p>
+      <p>Binnenin plaatst basic_multiplication enkel vijf kleinere modules, en verbindt ze met draden. Dat zijn de blokken uit de figuur.</p>
+      ${tabel(['Module', 'Wat doet ze?'], [['multiplicand', 'bewaart a en schuift naar links'], ['multiplier', 'bewaart b, schuift naar rechts, en geeft test en valid'], ['product', 'bewaart de som als write 1 is'], ['adder', 'telt de multiplicand bij het product'], ['control', 'maakt write, shiftleft en shiftright']])}
+      <p>De uitgang van product is meteen ook <code>y</code>.</p>`);
     kern(root, ['Vermenigvuldigen is schuiven en optellen, één bit van de multiplier per ronde.', 'Het <b>datapath</b> rekent, <b>control</b> zegt wat er wanneer gebeurt.', 'Met <b>load</b> start je de berekening, met <b>valid</b> meldt het circuit dat het klaar is.']);
   },
 });

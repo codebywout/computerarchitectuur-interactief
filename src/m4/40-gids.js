@@ -13,15 +13,14 @@ const drieluik = () => tekening(430, 112, 'De next-state logic berekent uit de i
 
 deel(4, 'svcombi', 'Valkuilen in combinational code', {
   lead: 'Code in SystemVerilog kan er juist uitzien en toch een ander circuit opleveren dan je bedoelde. Enkele fouten komen telkens terug, en die leer je hier herkennen.',
-  bron: 'Aanvulling uit de gids over SystemVerilog, hoofdstuk 3 en 4',
-  nietles: 'Dit onderdeel komt uit de gids over SystemVerilog. Enkel <code>casez</code> kwam kort in de les (04 Les 2, 36:50).',
+  bron: 'Opname 04 Les 2, 31:02–32:14 en 35:35–37:20 · slides 4, p. 45–47 · gids over SystemVerilog, hoofdstuk 3 en 4',
   bouw(root) {
     const a = 6, b = 1;
     tekst(root, `<p>De meeste fouten komen uit drie hoeken: de verkeerde operator, een verkeerde breedte, of een geval dat je vergat.</p>
       <h2>Bit per bit, of waar en onwaar</h2>
       <p><code>&amp;</code> en <code>&amp;&amp;</code> lijken op elkaar. De eerste is <b>bitwise</b>. Ze werkt bit per bit en geeft een vector. De tweede is <b>logical</b>. Die ziet een hele vector als waar als hij niet 0 is, en geeft één bit. Neem a = ${bin(a, 4)} en b = ${bin(b, 4)}.</p>
       ${tabel(['Code', 'Soort', 'Resultaat'], [['<code>a &amp; b</code>', 'bitwise', bin(a & b, 4)], ['<code>a &amp;&amp; b</code>', 'logical', +!!(a && b)], ['<code>~a</code>', 'bitwise', bin(~a & 15, 4)], ['<code>!a</code>', 'logical', +!a]])}
-      <p>Er is geen enkele plaats waar a en b allebei een 1 hebben, dus de eerste geeft enkel nullen. Toch zijn ze allebei verschillend van 0, en is de tweede waar. De gids raadt aan om de logical operatoren enkel met signalen van 1 bit te gebruiken.</p>
+      <p>Er is geen enkele plaats waar a en b allebei een 1 hebben, dus de eerste geeft enkel nullen. Toch zijn ze allebei verschillend van 0, en is de tweede waar. Op signalen van 1 bit geven <code>&amp;</code> en <code>&amp;&amp;</code> altijd hetzelfde. De gids raadt aan om de logical operatoren enkel met signalen van 1 bit te gebruiken.</p>
       <h2>Breder maken</h2>
       <p>Ken je een signaal van 16 bits toe aan een van 32, dan komen er links nullen bij. Een <code>logic</code> is immers unsigned. Bedoel je een negatief getal in two’s complement, dan klopt het resultaat niet meer. Zo heeft −2 in 16 bits de bits fffe. Met nullen ervoor staat er 0000fffe, en dat is ${duizend(`${0xfffe}`)}. Je moet de tekenbit dus zelf herhalen, zestien keer. Hieronder is <code>a[15]</code> de tekenbit, <code>{16{a[15]}}</code> herhaalt hem, en de buitenste accolades plakken a erachter.</p>
       ${code("assign y = {{16{a[15]}}, a};")}
@@ -30,13 +29,13 @@ deel(4, 'svcombi', 'Valkuilen in combinational code', {
       <p>Een <code>if</code> met een <code>else</code> wordt een mux. Maar wat wordt een <code>if</code> zonder <code>else</code>?</p>
       ${naast('always_comb\n  if (add) z = x + y;', 'always_comb begin\n  z = x - y;\n  if (add) z = x + y;\nend', 'Fout', 'Juist')}
       <p>Links staat niet wat z is als add 0 is. Het circuit moet dan de vorige waarde van z onthouden, en zo krijg je ongewild een latch. Rechts krijgt z eerst een standaardwaarde. Omdat <code>=</code> regel per regel werkt, kan de <code>if</code> die daarna nog vervangen. Begin elk <code>always_comb</code>-blok met zulke standaardwaarden, en je vergeet nooit een geval.</p>
-      <p>Bij een reeks <code>else if</code> wint de eerste voorwaarde die waar is. Dat worden muxen na elkaar, en een lang pad. Weet je dat er altijd precies één geval past, schrijf dan <code>unique case</code>. De tool mag dan één grote mux maken, en de simulator waarschuwt als het toch niet klopt.</p>
+      <p>Bij een reeks <code>else if</code> wint de eerste voorwaarde die waar is. Dat worden muxen na elkaar, en een lang pad.</p>
+      ${extra(`<p>Weet je dat er altijd precies één geval past, schrijf dan <code>unique case</code>. De tool mag dan één grote mux maken, en de simulator waarschuwt als het toch niet klopt. De gids raadt ook <code>casez</code> af, en gebruikt <code>case (x) inside</code> voor hetzelfde.</p>`, 'uit de gids over SystemVerilog')}
       <h2>Eén module voor elke breedte</h2>
-      <p>Soms wil je dezelfde module met 8 en met 32 bits. Geef ze dan een <b>parameter</b>, een getal dat je pas kiest als je de module plaatst.</p>
+      ${extra(`<p>Soms wil je dezelfde module met 8 en met 32 bits. Geef ze dan een <b>parameter</b>, een getal dat je pas kiest als je de module plaatst.</p>
       ${code('module adder #(parameter N = 32) (\n  input  logic [N-1:0] a, b,\n  output logic [N-1:0] y\n);\n  assign y = a + b;\nendmodule')}
-      ${code('adder           a32(p, q, r);   // 32 bits\nadder #(.N(8))  a8(s, t, u);    // 8 bits')}
-      <p>Een <code>localparam</code> is een constante binnen de module, die je van buitenaf niet kan veranderen. De gids raadt ook <code>casez</code> af, en gebruikt <code>case (x) inside</code> voor hetzelfde.</p>
-      ${GIDS('Parameters, <code>unique case</code> en <code>case inside</code> staan')}`);
+      ${code('adder          a32(p, q, r); // 32\nadder #(.N(8)) a8(s, t, u);  // 8')}
+      <p>Een <code>localparam</code> is een constante binnen de module, die je van buitenaf niet kan veranderen.</p>`, 'uit de gids over SystemVerilog')}`);
     kern(root, ['<code>&amp;</code> werkt bit per bit, <code>&amp;&amp;</code> geeft waar of onwaar.', 'Een breder signaal wordt aangevuld met nullen. Sign extension schrijf je zelf.', 'Begin <code>always_comb</code> met standaardwaarden, dan krijg je geen ongewilde latch.']);
   },
 });

@@ -5,7 +5,7 @@ deel(4, 'sv', 'Een circuit als tekst', {
   lead: 'Een tekening van vier poorten lees je vlot, maar een processor met miljoenen poorten kan je niet meer tekenen. Daarom beschrijf je grote circuits met tekst.',
   bron: 'Opnames 04 Les 1, 36:00–49:55 en 04 Les 2, 6:44–19:32 · slides 4, p. 14–15, 20, 43–44 en 52',
   bouw(root) {
-    tekst(root, `<p>Dat doe je in een <b>hardware description language</b> (HDL). Tekst kan je bewaren, vergelijken en door een programma laten verwerken. Het boek blijft bij tekeningen. De les gebruikt ook <b>SystemVerilog</b>, een van de bekendste HDL’s. Je leert er maar een klein stuk van.</p>
+    tekst(root, `<p>Dat doe je in een <b>hardware description language</b> (HDL). Tekst kan je bewaren, vergelijken en door een programma laten verwerken. Het boek blijft bij tekeningen. De les gebruikt ook <b>SystemVerilog</b>, een van de bekendste HDL’s. Andere zijn VHDL en Verilog, de voorloper van SystemVerilog. Je leert er maar een klein stuk van.</p>
       <p>Een circuit heet in SystemVerilog een <b>module</b>. Dit is de mux van daarnet, met dezelfde vier poorten.</p>
       ${code(MUX)}
       <p>Tussen de haakjes na <code>module mux</code> staat de buitenkant, met drie ingangen (<code>input</code>) en één uitgang (<code>output</code>). Die heten <b>ports</b>. Het woord <code>logic</code> betekent gewoon ‘een draad’. Daarna volgt de binnenkant, tot aan <code>endmodule</code>. Eerst krijgen de drie draden binnenin een naam. Dan plaatst elke regel één poort.</p>
@@ -16,6 +16,7 @@ deel(4, 'sv', 'Een circuit als tekst', {
       <p>De mux hierboven is <b>structural</b> beschreven, want je zegt uit welke onderdelen hij bestaat. Je kan ook enkel het gedrag beschrijven. Dat heet <b>behavioral</b>.</p>
       ${code('module mux(\n  input  logic i0, i1, sel,\n  output logic o\n);\n  assign o = sel ? i1 : i0;\nendmodule')}
       <p><code>assign</code> geeft een draad een waarde, en niet één keer maar voortdurend. Verandert er rechts iets, dan verandert o mee. Het stuk <code>sel ? i1 : i0</code> lees je als ‘i1 als sel 1 is, en anders i0’. Zo bestaat het ook in C.</p>
+      <p>Je mag beide stijlen mengen. In één module kan je dus een poort plaatsen en een andere draad met <code>assign</code> beschrijven.</p>
       <h2>Modules in modules</h2>
       <p>Eens je een module hebt, kan je ze als onderdeel gebruiken in een grotere. Dat heet <b>instantiation</b>. Met drie kleine muxen maak je een mux met vier ingangen.</p>
       ${mux4figuur()}
@@ -39,8 +40,9 @@ deel(4, 'signalen', 'Signalen van meer dan één bit', {
   bouw(root) {
     const d = '10100110', b = i => +d[7 - i];
     tekst(root, `<p>Je bundelt de draden tot een <b>vector</b>. Tussen de vierkante haken staan het hoogste en het laagste bitnummer.</p>
-      ${code('logic        x;           // 1 draad\nlogic [31:0] data;        // 32 draden\nlogic [31:0] M [0:255];   // 256 vectoren')}
-      <p>Bit 0 staat rechts, zoals bij binaire getallen. De laatste regel maakt een <b>array</b>, een rij van 256 vectoren van 32 bits. Zo beschrijf je een geheugen.</p>
+      ${code('logic        x;           // 1 draad\nlogic [31:0] data;        // 32 draden\nlogic [31:0] M [0:255];   // 256 vectoren\nlogic        c [8:0];     // 9 losse bits')}
+      <p>Bit 0 staat rechts, zoals bij binaire getallen. De derde regel maakt een <b>array</b>, een rij van 256 vectoren van 32 bits. Zo beschrijf je een geheugen.</p>
+      <p>De haken voor de naam zeggen dus hoe breed één element is, die erachter hoeveel elementen er zijn. In de laatste regel staat er niets voor de naam, en is elk element één bit. Met <code>c[2]</code> kies je er dan een van.</p>
       <h2>Getallen met een breedte</h2>
       <p>In hardware heeft elk getal een breedte. Je schrijft eerst het aantal bits, dan een accent, dan <code>b</code> voor binair, <code>h</code> voor hexadecimaal of <code>d</code> voor decimaal, en dan het getal zelf.</p>
       ${tabel(['Schrijfwijze', 'Bits', 'Waarde'], [["<code>2'b10</code>", '10', '2'], ["<code>8'h0F</code>", '00001111', '15'], ["<code>4'd9</code>", '1001', '9']])}
@@ -48,12 +50,13 @@ deel(4, 'signalen', 'Signalen van meer dan één bit', {
       <h2>Stukken nemen en plakken</h2>
       <p>Je kan bits uit een vector nemen, en vectoren aan elkaar plakken met accolades. Dat plakken heet <b>concatenation</b>. Neem een vector d van 8 bits met de waarde ${d}.</p>
       ${tabel(['Schrijfwijze', 'Doet', 'Geeft'], [['<code>d[7]</code>', 'één bit', b(7)], ['<code>d[3:0]</code>', 'bit 3 tot 0', d.slice(4)], ["<code>{2'b11, d[7:6]}</code>", 'plakken', '11' + d.slice(0, 2)], ['<code>{4{d[1]}}</code>', 'vier keer herhalen', String(b(1)).repeat(4)]])}
+      <p>Tel bij het plakken de breedtes op. Samen moeten ze evenveel bits geven als de draad waaraan je het resultaat toekent.</p>
       <p>Met <code>{d[3:0], d[7:4]}</code> wissel je de twee helften van plaats. In de figuur zie je dat dat geen enkele poort kost. Je legt gewoon de draden anders.</p>
       ${wisselfiguur(d)}
       <h2>Rekenen met vectoren</h2>
       <p>De meeste bewerkingen schrijf je zoals in Python.</p>
       ${tabel(['Bewerking', 'Schrijfwijze'], [['bit per bit', '<code>a &amp; b</code>, <code>a | b</code>, <code>a ^ b</code> (XOR), <code>~a</code> (NOT)'], ['rekenen', '<code>a + b</code>, <code>a - b</code>, <code>a * b</code>'], ['schuiven', '<code>a &lt;&lt; b</code>, <code>a &gt;&gt; b</code>'], ['vergelijken', '<code>a == b</code>, <code>a != b</code>, <code>a &lt; b</code>'], ['waar of onwaar', '<code>a &amp;&amp; b</code> (en), <code>a || b</code> (of), <code>!a</code> (niet)']])}
-      <p>Nieuw zijn de <b>reduction operators</b>. Die staan voor één vector en combineren al zijn bits tot één bit. Met d = ${d} is <code>&amp;d</code> gelijk aan 0, want niet alle bits zijn 1. <code>|d</code> is 1, want er is minstens één 1. En <code>~|d</code> is enkel 1 als alle bits 0 zijn. Zo test je of een getal nul is.</p>
+      <p>Nieuw zijn de <b>reduction operators</b>. Die staan voor één vector en combineren al zijn bits tot één bit. Met d = ${d} is <code>&amp;d</code> gelijk aan 0, want niet alle bits zijn 1. <code>|d</code> is 1, want er is minstens één 1. En <code>~|d</code> is enkel 1 als alle bits 0 zijn. Zo test je of een getal nul is. Ook een XOR kan, en <code>^d</code> is 1 bij een oneven aantal enen. Hier zijn het er vier, dus is <code>^d</code> gelijk aan 0.</p>
       <p>Staan er meerdere bewerkingen in één regel, dan gaat <code>~</code> voor op <code>&amp;</code>, en <code>&amp;</code> voor op <code>|</code>. De keuze met <code>? :</code> komt het laatst. Zet haakjes als je twijfelt.</p>
       <p>Schuiven over een vast aantal plaatsen kost geen poorten, maar optellen en vermenigvuldigen wel. Een korte regel kan dus een groot circuit zijn. Ook een decoder past op één regel. Die schuift een 1 evenveel plaatsen op als het nummer i zegt. Is i gelijk aan 5, dan wordt 00000001 zo 00100000, en is enkel uitgang 5 gelijk aan 1.</p>
       ${code("module decoder(\n  input  logic [2:0] i,\n  output logic [7:0] o\n);\n  assign o = 8'b1 << i;\nendmodule")}
@@ -88,6 +91,8 @@ deel(4, 'keuzes', 'Keuzes en lussen in hardware', {
       <p>Wil je buiten een always-blok veel gelijke onderdelen plaatsen, dan gebruik je <code>generate</code>. Dit circuit test of twee vectoren van 8 bits gelijk zijn. Een XNOR is een omgekeerde XOR, en geeft 1 als zijn twee ingangen gelijk zijn.</p>
       ${code('module eq8(\n  input  logic [7:0] a, b,\n  output logic eq\n);\n  logic [7:0] same;\n\n  generate\n    genvar i;\n    for (i = 0; i < 8; i = i + 1)\n      xnor g(same[i], a[i], b[i]);\n  endgenerate\n\n  assign eq = &same;     // alle acht 1?\nendmodule')}
       <p>De variabele i (een <code>genvar</code>) bestaat enkel bij het maken van het circuit. Je krijgt acht XNOR-poorten die tegelijk werken, en de reduction <code>&amp;</code> voegt hun uitkomsten samen.</p>
+      <p>In plaats van een poort kan je in zo’n lus ook een eigen module plaatsen. Met de mux van daarnet kies je zo tussen twee getallen van 8 bits. Elke mux kiest één bit, en ze krijgen allemaal dezelfde sel.</p>
+      ${code('generate\n  genvar i;\n  for (i = 0; i < 8; i = i + 1)\n    mux m(a[i], b[i], sel, y[i]);\nendgenerate')}
       <p>Een optelling, een keuze en een vergelijking kan je nu allemaal beschrijven. Wat nog ontbreekt, is een circuit dat iets onthoudt.</p>`);
     kern(root, ['In <code>always_comb</code> ken je toe met <code>=</code>.', 'Elke uitgang krijgt in <b>elk</b> geval een waarde. Een <code>default</code> helpt daarbij.', 'Een lus wordt uitgerold tot aparte hardware per ronde.']);
   },
