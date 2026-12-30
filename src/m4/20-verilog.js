@@ -21,9 +21,15 @@ deel(4, 'sv', 'Een circuit als tekst', {
       ${mux4figuur()}
       ${code('module mux4(\n  input  logic i0, i1, i2, i3,\n  input  logic s1, s0,\n  output logic o\n);\n  logic w0, w1;\n\n  mux m0(i0, i1, s0, w0);\n  mux m1(i2, i3, s0, w1);\n  mux m2(.i0(w0), .i1(w1),\n         .sel(s1), .o(o));\nendmodule')}
       <p>Bij m0 en m1 staan de draden in de volgorde van de ports: i0, i1, sel, o. Bij m2 staat de naam van elke port erbij, met een punt ervoor. Zo betekent <code>.i0(w0)</code> dat de port i0 van deze kleine mux aan onze draad w0 hangt. Buiten de haakjes staat dus de naam in de kleine module, en erbinnen die in de grote. Dat is langer maar veiliger, want je kan de volgorde niet meer verwisselen. Bij een poort zoals <code>and</code> kan het enkel op volgorde.</p>
+      <p>Een module die je zelf schreef, moet bij elk gebruik een naam krijgen, zoals m0. Bij de ingebouwde poorten mag je die naam weglaten.</p>
+      ${code('and (f1, i0, not_sel);      // juist\nmux (i0, i1, s0, w0);       // fout\nmux m0(i0, i1, s0, w0);     // juist')}
+      <h2>Drie soorten regels</h2>
+      <p>Na de ports en de interne draden kan een module drie soorten regels bevatten. Ze heten <b>concurrent statements</b>, omdat ze allemaal tegelijk werken.</p>
+      ${tabel(['Soort', 'Wat doet ze?', 'Voorbeeld'], [['instantiation', 'plaatst een poort of een module', '<code>mux m0(…)</code>'], ['continuous <wbr>assignment', 'geeft een draad voortdurend een waarde', '<code>assign</code>'], ['always-blok', 'beschrijft gedrag in meerdere regels', '<code>always_comb</code>']], { cls: 'smal' })}
+      <p>De eerste twee ken je nu. Het always-blok komt verderop, eerst voor <a href="#m4-keuzes">keuzes</a> en daarna voor <a href="#m4-registers">registers</a>. Je mag de drie soorten in één module door elkaar gebruiken, in om het even welke volgorde.</p>
       <h2>Wat doe je ermee?</h2>
       <p>Met zo’n beschrijving kan je twee dingen. Bij <b>simulation</b> rekent je computer uit hoe het circuit zich zou gedragen. Zo vind je fouten voor je iets bouwt. Bij <b>synthesis</b> zoekt een programma een echt circuit dat aan de beschrijving voldoet. Dat lijkt op wat een compiler met C doet. We noemen dat programma verder kortweg de tool. In deze cursus simuleren we enkel.</p>`);
-    kern(root, ['Een <b>module</b> beschrijft een circuit, met ports aan de buitenkant.', '<b>Structural</b>: uit welke onderdelen. <b>Behavioral</b>: welk gedrag.', 'De volgorde van de regels maakt niet uit, want alle onderdelen werken tegelijk.', 'Bij een poort staat de uitgang eerst.']);
+    kern(root, ['Een <b>module</b> beschrijft een circuit, met ports aan de buitenkant.', '<b>Structural</b>: uit welke onderdelen. <b>Behavioral</b>: welk gedrag.', 'Een module bevat instantiations, <code>assign</code>-regels en always-blokken, en die werken allemaal tegelijk.', 'De volgorde van die regels maakt niet uit.', 'Bij een poort staat de uitgang eerst. Enkel een ingebouwde poort mag zonder naam.']);
   },
 });
 
