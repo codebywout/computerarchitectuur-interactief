@@ -1,6 +1,6 @@
 /* Examen · opbouw, voorbeeldvragen uit de slides en begrippen */
 deel(7, 'opbouw', 'Hoe ziet het examen eruit?', {
-  lead: 'Een schriftelijk examen, gesloten boek, met <b>4 vragen</b>.',
+  lead: 'Het examen is schriftelijk en met gesloten boek. Je krijgt <b>4 vragen</b>, en hier lees je wat je kan verwachten.',
   bron: 'Slides 7 · les 6.1',
   bouw(root) {
     tekst(root, `<p>Er is geen apart examen op de computer. De vier vragen hebben soms deelvragen, en ze zijn over verschillende delen van de cursus gespreid.</p>
@@ -31,7 +31,7 @@ deel(7, 'opbouw', 'Hoe ziet het examen eruit?', {
 });
 
 deel(7, 'conventies', 'Voorbeeld: calling conventions', {
-  lead: 'Vier versies van <code>g(a, b) = a + f(b)</code> op RV32I. Welke zijn juist en volgen de conventies?',
+  lead: 'Je krijgt vier versies van de functie <code>g(a, b) = a + f(b)</code> op RV32I. Voor elke versie ga je na of ze juist is, en of ze de conventies volgt.',
   bron: 'Slides 7 · eigen uitwerking',
   bouw(root) {
     const S = ['g:\n  addi sp, sp, -16\n  sw   ra, 12(sp)\n  sw   s0, 8(sp)\n  mv   s0, a0\n  mv   a0, a1\n  call f\n  add  a0, a0, s0\n  lw   ra, 12(sp)\n  lw   s0, 8(sp)\n  addi sp, sp, 16\n  ret', 'g:\n  addi sp, sp, -32\n  sw   ra, 28(sp)\n  sw   s0, 24(sp)\n  addi s0, sp, 32\n  sw   a0, -20(s0)\n  sw   a1, -24(s0)\n  lw   a0, -24(s0)\n  call f\n  mv   a4, a0\n  lw   a5, -20(s0)\n  add  a5, a4, a5\n  mv   a0, a5\n  lw   ra, 28(sp)\n  lw   s0, 24(sp)\n  addi sp, sp, 32\n  ret', 'g:\n  addi sp, sp, -16\n  sw   ra, 12(sp)\n  sw   s0, 8(sp)\n  mv   t0, a0\n  mv   a0, a1\n  call f\n  add  a0, a0, t0\n  lw   ra, 12(sp)\n  lw   s0, 8(sp)\n  addi sp, sp, 16\n  ret', 'g:\n  addi sp, sp, -16\n  sw   s0, 8(sp)\n  mv   s0, a0\n  mv   a0, a1\n  call f\n  add  a0, a0, s0\n  lw   s0, 8(sp)\n  addi sp, sp, 16\n  ret'];
@@ -44,7 +44,7 @@ deel(7, 'conventies', 'Voorbeeld: calling conventions', {
 });
 
 deel(7, 'golfvorm', 'Voorbeeld: golfvorm aanvullen', {
-  lead: 'Lees de module, en bepaal <b>per stijgende flank</b> wat er in het register komt.',
+  lead: 'Je krijgt een module in SystemVerilog en het verloop van haar ingangen. Daaruit leid je af wat er op elke <b>stijgende flank</b> in het register komt.',
   bron: 'Slides 7 · eigen uitwerking',
   bouw(root) {
     tekst(root, `${code("module M(input  logic clk, load,\n         input  logic [3:0] b,\n         output logic test);\n  logic [3:0] y;\n  assign test = y[0];\n\n  always_ff @(posedge clk)\n    if (load) y <= b;\n    else      y <= {1'h0, y[3:1]};\nendmodule")}
@@ -61,7 +61,7 @@ deel(7, 'golfvorm', 'Voorbeeld: golfvorm aanvullen', {
 });
 
 deel(7, 'cache', 'Voorbeeld: set-associative cache', {
-  lead: 'Bereken de grootte van een cache en volg <b>elf toegangen</b>.',
+  lead: 'Deze oefening heeft twee delen. Eerst bereken je de grootte van een cache, en daarna volg je <b>elf toegangen</b> een voor een.',
   bron: 'Slides 7 · eigen uitwerking',
   bouw(root) {
     const b = Cache.bits({ blokken: 8, ways: 2, woorden: 4 }), A = [52, 2, 95, 54, 5, 6, 55, 87, 94, 15, 68], r = Cache.loop({ sets: 4, ways: 2, woorden: 4 }, A);
@@ -80,7 +80,7 @@ deel(7, 'cache', 'Voorbeeld: set-associative cache', {
 });
 
 deel(7, 'hazards', 'Voorbeeld: theorievraag over hazards', {
-  lead: 'Definieer hazards, geef de soorten, en geef voor elke soort een <b>voorbeeld</b> en een <b>oplossing</b>.',
+  lead: 'Bij deze theorievraag leg je uit wat een hazard is en welke soorten er zijn. Bij elke soort geef je een <b>voorbeeld</b> en een <b>oplossing</b>.',
   bron: 'Slides 7 · eigen uitwerking',
   bouw(root) {
     tekst(root, `<h2>Structuur van een goed antwoord</h2>

@@ -1,6 +1,6 @@
 /* Module 5 · herhaling */
 deel(5, 'begrip', 'Begrip toetsen', {
-  lead: 'Kan je module 5 uitleggen zonder te kijken? Beantwoord elke vraag eerst zelf en klik ze dan open.',
+  lead: 'Met deze vragen ga je na of je module 5 zonder hulp kan uitleggen. Beantwoord elke vraag eerst zelf, en klik ze pas daarna open.',
   bron: 'Herhaling van module 5',
   bouw(root) {
     const A = 'lw x5, 0(x10)\nadd x6, x5, x7\nsub x8, x6, x5\nsw x8, 4(x10)', B = 'lw x5, 0(x1)\nsw x6, 0(x5)', C = 'add x1, x1, x2\nadd x1, x1, x3\nadd x1, x1, x4', u = (t, f) => Pijp.uitlegVan(Pijp.plan(instr5(t), f)).join(' ');

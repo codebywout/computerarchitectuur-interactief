@@ -6,7 +6,7 @@ const VB_ASM = {
   leeg: ['Leeg', '.data\n\n.text\nmain:\n  '],
 };
 deel(8, 'riscv', 'RISC-V-simulator', {
-  lead: 'Schrijf je eigen assembly en voer ze <b>stap voor stap</b> uit.',
+  lead: 'Hier schrijf je zelf een programma in assembly en voer je het <b>stap voor stap</b> uit, zodat je ziet wat elke instructie verandert.',
   bouw(root) {
     const d = demo(root, 'Programma', `<div class="velder"><label>Voorbeeld<select data-vb>${Object.entries(VB_ASM).map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join('')}</select></label><label>Architectuur<select data-x><option value="64">RV64IM</option><option value="32">RV32IM</option></select></label></div><textarea spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Assemblycode"></textarea>
       <div class="rij" style="margin:12px 0"><button type="button" class="p" data-s>Stap</button><button type="button" data-l>Voer alles uit</button><button type="button" data-o>Begin opnieuw</button></div><div class="bericht" aria-live="polite"></div>`);
@@ -35,7 +35,7 @@ deel(8, 'riscv', 'RISC-V-simulator', {
 });
 
 deel(8, 'pipeline', 'Pipeline-simulator', {
-  lead: 'Typ een rij instructies en bekijk het <b>pipeline-diagram</b>, met en zonder forwarding.',
+  lead: 'Typ enkele instructies, en het <b>pipeline-diagram</b> toont in welke stage elke instructie per cyclus zit. Vergelijk het resultaat met en zonder forwarding.',
   bouw(root) {
     const d = demo(root, 'Instructies', '<p>Gebruik rekeninstructies, loads en stores. Een branch wordt behandeld als niet genomen, en vergelijkt zijn registers in ID.</p><textarea style="min-height:150px" spellcheck="false" autocapitalize="off" aria-label="Instructies"></textarea><div class="rij" style="margin:12px 0"></div><div data-u></div>'), veld = $('textarea', d); let fw = 'ja';
     veld.value = 'lw  x5, 0(x10)\nadd x6, x5, x7\nsub x8, x6, x5\nsw  x8, 4(x10)\nor  x9, x8, x6';
@@ -51,7 +51,7 @@ deel(8, 'pipeline', 'Pipeline-simulator', {
 });
 
 deel(8, 'cache', 'Cache-simulator', {
-  lead: 'Kies een cache en een rij adressen, en volg <b>elke toegang</b>.',
+  lead: 'Kies een cache en een rij adressen, en volg bij <b>elke toegang</b> of het een hit of een miss is.',
   bouw(root) {
     const keus = (k, l, o, w) => `<label>${l}<select data-k="${k}">${o.map(v => `<option${v === w ? ' selected' : ''}>${v}</option>`).join('')}</select></label>`;
     const d = demo(root, 'Instellingen', `<div class="velder">${keus('blokken', 'Aantal blocks', [2, 4, 8, 16], 8)}${keus('ways', 'Ways', [1, 2, 4, 8, 16], 2)}${keus('woorden', 'Words per block', [1, 2, 4, 8], 4)}<label class="lang">Byteadressen<input type="text" data-a value="52, 2, 95, 54, 5, 6, 55, 87, 94, 15, 68" inputmode="text" autocomplete="off"></label></div><div class="rij" style="margin-bottom:12px"><button type="button" data-w>Willekeurige oefening</button></div><div data-u></div>`), u = $('[data-u]', d); let stop;

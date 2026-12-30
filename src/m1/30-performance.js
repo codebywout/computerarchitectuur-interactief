@@ -16,7 +16,7 @@ const amdahlfiguur = () => { const X = 92, U = 3.2; return tekening(420, 178, 'D
   + doos(X, 160, 12, 12, '', 'geel') + label(X + 18, 166, 'de rest', 'links as') + doos(X + 90, 160, 12, 12, '', 'blauw') + label(X + 108, 166, 'vermenigvuldigen', 'links as')); };
 
 deel(1, 'performance', 'Wat is snel?', {
-  lead: 'Welk vliegtuig is het snelst, de Concorde of de Airbus A380? Het hangt ervan af wat je wil.',
+  lead: 'Het ene vliegtuig haalt de hoogste snelheid, het andere vervoert de meeste mensen per uur. Welk van de twee het snelst is, hangt dus af van wat je bedoelt, en bij computers is dat net zo.',
   bron: 'Opname 01 Les 1, 55:14–1:00:20 · slides 1, p. 25 en 26 · boek §1.6',
   bouw(root) {
     const AFSTAND = 3650, vlucht = (naam, p, v) => { const n = Math.ceil(10000 / p); return [naam, `${n}`, `${2 * n - 1} × ${komma(AFSTAND / v, 1)} uur`, `<b>${komma((2 * n - 1) * AFSTAND / v, 0)} uur</b>`]; };
@@ -49,7 +49,7 @@ deel(1, 'performance', 'Wat is snel?', {
 });
 
 deel(1, 'cputime', 'Waar komt CPU time vandaan?', {
-  lead: 'Een processor van 4 GHz kan trager zijn dan een van 2 GHz. Hoe kan dat?',
+  lead: 'Een processor van 4 GHz kan een programma trager uitvoeren dan een van 2 GHz, want de kloksnelheid is maar één van de drie dingen die tellen. Hier leer je hoe je uit die drie de uitvoeringstijd berekent.',
   bron: 'Opname 01 Les 1, 59:26–1:02:26 · slides 1, p. 27 en 28 · boek §1.6',
   bouw(root) {
     tekst(root, `<p>De clock rate zegt hoe snel de klok tikt, maar niet hoeveel tikken je programma nodig heeft. De tijd tussen twee tikken heet een <b>clock cycle</b>. Een programma in machine language is een lijst instructies, en elke instructie kost een of meer cycli. Om de CPU time te kennen stel je dus drie vragen: hoeveel instructies zijn er, hoeveel cycli kost er gemiddeld één, en hoelang duurt een cyclus?</p>
@@ -59,7 +59,7 @@ deel(1, 'cputime', 'Waar komt CPU time vandaan?', {
       <h2>De formule gebruiken</h2>
       <p>Neem een programma van 1 miljard instructies en twee computers met dezelfde ISA. Computer A tikt op 4 GHz en heeft gemiddeld 2 cycli per instructie nodig. Computer B tikt op 2 GHz, maar heeft genoeg aan 0,8.</p>
       ${tabel(['', 'Cycli', 'Clock rate', 'CPU time'], [['A', 2, 4], ['B', .8, 2]].map(([n, c, f]) => [n, `1 miljard × ${komma(c)} = ${komma(c)} miljard`, `${f} GHz`, `<b>${komma(c / f, 2)} s</b>`]))}
-      <p>B wint, hoewel zijn klok half zo snel tikt. Dat is het antwoord op de vraag bovenaan. Een CPI onder 1 lijkt vreemd, maar kan als een processor meerdere instructies tegelijk uitvoert. Men gebruikt dan vaak het omgekeerde, <b>IPC</b> (instructions per clock cycle). ${NIET}</p>
+      <p>B wint, hoewel zijn klok half zo snel tikt. Een hogere kloksnelheid volstaat dus niet. Een CPI onder 1 lijkt vreemd, maar kan als een processor meerdere instructies tegelijk uitvoert. Men gebruikt dan vaak het omgekeerde, <b>IPC</b> (instructions per clock cycle). ${NIET}</p>
       <p>Een ontwerper gebruikt de formule andersom. Stel dat een programma 10 s duurt op een computer van 2 GHz. Een nieuwe computer moet het in 6 s doen, maar heeft door zijn ontwerp 1,2 keer zoveel cycli nodig. Nu kost het programma 10 × 2 · 10⁹ = 20 · 10⁹ cycli, straks 24 · 10⁹. De clock rate moet dan 24 · 10⁹ / 6 = 4 · 10⁹ worden, of 4 GHz. De klok moet dus dubbel zo snel tikken, voor een programma dat maar ${komma(10 / 6, 2)} keer zo snel wordt.</p>
       ${extra(`<p>De clock rate ligt trouwens niet altijd vast. Een moderne processor kan tijdelijk sneller tikken, tot hij te warm wordt. Intel noemt dat <b>Turbo mode</b>, en dan reken je met de gemiddelde clock rate.</p>`)}
       <h2>CPI is een gemiddelde</h2>
@@ -84,7 +84,7 @@ deel(1, 'cputime', 'Waar komt CPU time vandaan?', {
 });
 
 deel(1, 'amdahl', 'De wet van Amdahl en valkuilen', {
-  lead: 'Je maakt één deel van een programma 100 keer sneller. Waarom wordt het geheel dan misschien niet eens dubbel zo snel?',
+  lead: 'Als je één deel van een programma 100 keer sneller maakt, wordt het hele programma soms niet eens dubbel zo snel. De wet van Amdahl zegt hoeveel je wel wint.',
   bron: 'Aanvulling uit het boek §1.11',
   nietles: 'Dit onderdeel staat enkel in het boek.',
   bouw(root) {
@@ -111,7 +111,7 @@ deel(1, 'amdahl', 'De wet van Amdahl en valkuilen', {
 });
 
 deel(1, 'ideeen', 'Grote ideeën en wat er volgt', {
-  lead: 'Welke trucs maken een computer snel en betrouwbaar, en waar in de cursus kom je ze tegen?',
+  lead: 'Deze module eindigt met een vooruitblik. Je ziet met welke ideeën men een computer snel en betrouwbaar maakt, en waar in de cursus je ze terugvindt.',
   bron: 'Opname 01 Les 1, 1:02:26–1:03:55 · slides 1, p. 30 en 31 · boek §1.2 en §1.12',
   bouw(root) {
     tekst(root, `${extra(`<p>Computerontwerpers gebruiken al zestig jaar dezelfde handvol ideeën. Het boek noemt er zeven. Drie ervan ken je al: <i>abstraction</i> uit de lagen, <i>make the common case fast</i> van de wet van Amdahl, en <i>parallelism</i> van multi-core. Bij elk idee hoort een voorbeeld uit het dagelijkse leven.</p>

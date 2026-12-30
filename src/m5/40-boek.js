@@ -1,10 +1,10 @@
 /* Module 5 · aanvullingen uit het boek */
 deel(5, 'aanvulling', 'Wachttijden, namen en energie', {
-  lead: 'Waarom starten processors niet gewoon tien instructies per cyclus?',
+  lead: 'Je zou een processor kunnen bouwen die tien instructies per cyclus start, maar in de praktijk levert dat weinig op.',
   bron: 'Aanvulling uit het boek §4.6, §4.9 en §4.11',
   nietles: 'Dit onderdeel staat enkel in het boek.',
   bouw(root) {
-    tekst(root, `<p>Omdat instructies op elkaar moeten wachten, en omdat al die hardware energie kost. Het boek geeft daar enkele begrippen bij die in de les niet aan bod kwamen.</p>
+    tekst(root, `<p>Dat komt doordat instructies op elkaar moeten wachten. Bovendien kost al die hardware energie. Het boek geeft daar enkele begrippen bij die in de les niet aan bod kwamen.</p>
       <h2>Hoe lang duurt wachten?</h2>
       <p>Met <b>latency</b> bedoelt men hoe lang iets onderweg is, in cycli. Een instructie heeft in onze pipeline een latency van vijf stages. De <b>use latency</b> van een load is het aantal cycli dat ertussen moet zitten voor een instructie de waarde zonder stall kan gebruiken. In onze pipeline is dat er één.</p>
       <p>Ook een juist voorspelde branch kost nog tijd. De voorspeller zegt óf hij springt, maar niet waarheen, en het doel uitrekenen duurt een cyclus. Een <b>branch target buffer</b> onthoudt daarom de doeladressen van vroegere branches. IF kan dan meteen op de juiste plaats verder.</p>

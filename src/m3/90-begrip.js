@@ -1,6 +1,6 @@
 /* Module 3 · herhaling */
 deel(3, 'begrip', 'Begrip toetsen', {
-  lead: 'Kan je module 3 uitleggen zonder te kijken? Beantwoord elke vraag eerst zelf en klik ze dan open.',
+  lead: 'Met deze vragen ga je na of je module 3 zonder hulp kan uitleggen. Beantwoord elke vraag eerst zelf, en klik ze pas daarna open.',
   bron: 'Herhaling van module 3',
   bouw(root) {
     vragen(root, 'De toolchain', [

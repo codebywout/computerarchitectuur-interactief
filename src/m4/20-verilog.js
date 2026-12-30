@@ -2,10 +2,10 @@
 const MUX = 'module mux(\n  input  logic i0, i1, sel,\n  output logic o\n);\n  logic not_sel, f1, f2;\n\n  not g4(not_sel, sel);\n  and g1(f1, i0, not_sel);\n  and g2(f2, i1, sel);\n  or  g3(o, f1, f2);\nendmodule';
 
 deel(4, 'sv', 'Een circuit als tekst', {
-  lead: 'Een tekening van vier poorten lees je vlot. Hoe beschrijf je een processor met miljoenen poorten?',
+  lead: 'Een tekening van vier poorten lees je vlot, maar een processor met miljoenen poorten kan je niet meer tekenen. Daarom beschrijf je grote circuits met tekst.',
   bron: 'Opnames 04 Les 1, 36:00–49:55 en 04 Les 2, 6:44–19:32 · slides 4, p. 14–15, 20, 43–44 en 52',
   bouw(root) {
-    tekst(root, `<p>Met tekst, in een <b>hardware description language</b> (HDL). Tekst kan je bewaren, vergelijken en door een programma laten verwerken. Het boek blijft bij tekeningen. De les gebruikt ook <b>SystemVerilog</b>, een van de bekendste HDL’s. Je leert er maar een klein stuk van.</p>
+    tekst(root, `<p>Dat doe je in een <b>hardware description language</b> (HDL). Tekst kan je bewaren, vergelijken en door een programma laten verwerken. Het boek blijft bij tekeningen. De les gebruikt ook <b>SystemVerilog</b>, een van de bekendste HDL’s. Je leert er maar een klein stuk van.</p>
       <p>Een circuit heet in SystemVerilog een <b>module</b>. Dit is de mux van daarnet, met dezelfde vier poorten.</p>
       ${code(MUX)}
       <p>Tussen de haakjes na <code>module mux</code> staat de buitenkant: drie ingangen (<code>input</code>) en één uitgang (<code>output</code>). Die heten <b>ports</b>. Het woord <code>logic</code> betekent gewoon ‘een draad’. Daarna volgt de binnenkant, tot aan <code>endmodule</code>. Eerst krijgen de drie draden binnenin een naam. Dan plaatst elke regel één poort.</p>
@@ -28,11 +28,11 @@ deel(4, 'sv', 'Een circuit als tekst', {
 });
 
 deel(4, 'signalen', 'Signalen van meer dan één bit', {
-  lead: 'Een getal in een register is 32 draden breed. Moet je die een voor een opschrijven?',
+  lead: 'Een getal in een register is 32 bits breed, en loopt dus over 32 draden. In SystemVerilog hoef je die gelukkig niet een voor een op te schrijven.',
   bron: 'Opnames 04 Les 1, 1:04:08–1:11:32 en 04 Les 2, 26:15–34:29 · slides 4, p. 45–46',
   bouw(root) {
     const d = '10100110', b = i => +d[7 - i];
-    tekst(root, `<p>Nee. Je bundelt ze tot een <b>vector</b>. Tussen de vierkante haken staan het hoogste en het laagste bitnummer.</p>
+    tekst(root, `<p>Je bundelt de draden tot een <b>vector</b>. Tussen de vierkante haken staan het hoogste en het laagste bitnummer.</p>
       ${code('logic        x;           // 1 draad\nlogic [31:0] data;        // 32 draden\nlogic [31:0] M [0:255];   // 256 vectoren')}
       <p>Bit 0 staat rechts, zoals bij binaire getallen. De laatste regel maakt een <b>array</b>: een rij van 256 vectoren van 32 bits. Zo beschrijf je een geheugen.</p>
       <h2>Getallen met een breedte</h2>
@@ -57,7 +57,7 @@ deel(4, 'signalen', 'Signalen van meer dan één bit', {
 });
 
 deel(4, 'keuzes', 'Keuzes en lussen in hardware', {
-  lead: 'In Python schrijf je een if of een for. Wat wordt dat op een chip?',
+  lead: 'In SystemVerilog kan je ook <code>if</code>, <code>case</code> en <code>for</code> schrijven, net als in een programmeertaal. Ze worden niet stap voor stap uitgevoerd, maar beschrijven poorten en draden.',
   bron: 'Opnames 04 Les 1, 1:04:08–1:06:20 en 04 Les 2, 33:47–45:32 en 53:00–55:36 · slides 4, p. 21, 26, 47–48 en 51',
   bouw(root) {
     tekst(root, `<p>Met <code>assign</code> beschrijf je een circuit in één formule. Is er veel te kiezen, dan wordt die formule onleesbaar. Dan gebruik je een blok <code>always_comb</code>. Daarin mag je <code>if</code>, <code>case</code> en <code>for</code> schrijven. Zo ziet een mux met vier ingangen eruit.</p>

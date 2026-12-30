@@ -1,6 +1,6 @@
 /* Module 3 · assembler, linker, loader en echte toolchains */
 deel(3, 'assembler', 'De assembler', {
-  lead: 'De assembler leest van boven naar onder. Een branch springt naar een label dat pas verderop staat. Hoe kan hij die al coderen?',
+  lead: 'De assembler zet de assembly van de compiler om in bits. Dat lijkt eenvoudig, maar een branch kan springen naar een label dat pas verderop in het bestand staat.',
   bron: 'Opname 03 Les 2, 1:24:44–1:31:57 · slides 3, p. 40–43 en 62 · boek §2.12',
   bouw(root) {
     const ex = Riscv.assembleer('f:\nli a0, 4\nli a1, 5\nadd a0, a0, a1\nret', 32).instr;
@@ -33,7 +33,7 @@ deel(3, 'assembler', 'De assembler', {
 });
 
 deel(3, 'linker', 'De linker', {
-  lead: 'Je hebt enkele object modules, en in elk ervan ontbreken er adressen. Wie past ze in elkaar?',
+  lead: 'Na de assembler heb je voor elk bestand een object module, waarin nog adressen ontbreken. De volgende stap voegt die modules samen tot één programma en vult de adressen in.',
   bron: 'Opname 03 Les 2, 1:31:57–1:34:18 · slides 3, p. 45–46 en 64 · boek §2.12',
   bouw(root) {
     const M = Riscv.assembleer('main:\naddi sp, sp, -16\nsw ra, 12(sp)\ncall f\nlw ra, 12(sp)\naddi sp, sp, 16\nret\nf:\nli a0, 42\nret', 32), w = M.instr.map(i => Riscv.hex(i.woord)), open = Riscv.hex(Riscv.codeer({ naam: 'jal', rd: 1, imm: 0 }));
@@ -62,7 +62,7 @@ deel(3, 'linker', 'De linker', {
 });
 
 deel(3, 'loader', 'De loader', {
-  lead: 'Je dubbelklikt op een programma. Wat gebeurt er voor de eerste instructie loopt?',
+  lead: 'Als je op een programma dubbelklikt, begint de processor er niet meteen aan. Eerst moeten er nog enkele dingen klaargezet worden.',
   bron: 'Opname 03 Les 2, 1:34:18–1:45:06 · slides 3, p. 48–49 · boek §2.12',
   bouw(root) {
     tekst(root, `<p>De executable staat op de schijf, en de processor kan enkel uitvoeren wat in het geheugen staat. De <b>loader</b> brengt het programma daarheen. Hij is meestal een deel van het besturingssysteem. Hoe hij precies werkt, leer je daarom in een ander vak. In grote lijnen doet hij zes dingen.</p>
@@ -85,7 +85,7 @@ deel(3, 'loader', 'De loader', {
 });
 
 deel(3, 'didactisch', 'Binnenin een compiler', {
-  lead: 'Een compiler is zelf ook een programma. Hoe laat je een programma een ander programma lezen?',
+  lead: 'Een compiler is zelf ook een programma: hij leest tekst en schrijft andere tekst. Hoe hij dat doet, bekijken we met de kleine compiler die bij de cursus hoort.',
   bron: 'Opname 03 Les 3, 0:09–6:29, 34:45–49:47 en 1:08:13–1:28:53 · slides 3, p. 51 en 53–57',
   bouw(root) {
     const K = { m: [150, 30, '*'], d: [70, 100, '3'], p: [230, 100, '+'], v: [170, 170, '4'], f: [290, 170, '5'] };
@@ -120,7 +120,7 @@ deel(3, 'didactisch', 'Binnenin een compiler', {
 });
 
 deel(3, 'codegen', 'Code genereren', {
-  lead: 'Een uitdrukking kan honderd tussenresultaten hebben, en er zijn maar 32 registers. Toch volstaan er twee. Hoe?',
+  lead: 'Een lange berekening kan honderd tussenresultaten hebben, terwijl er maar 32 registers zijn. De compiler van de cursus lost dat op met een vaste werkwijze die genoeg heeft aan twee registers.',
   bron: 'Opname 03 Les 3, 6:29–12:20, 49:47–56:52 en 1:28:53–1:39:27 · slides 3, p. 53 en 58–59',
   bouw(root) {
     const T = Riscv.STAPEL, E = 'main:\n  li   t0, 3         # links van *\n  addi sp, sp, -4\n  sw   t0, 0(sp)     # push 3\n  li   t0, 4         # links van +\n  addi sp, sp, -4\n  sw   t0, 0(sp)     # push 4\n  li   t0, 5         # rechts van +\n  lw   t1, 0(sp)     # pop 4\n  addi sp, sp, 4\n  add  t0, t1, t0    # 4 + 5\n  lw   t1, 0(sp)     # pop 3\n  addi sp, sp, 4\n  mul  t0, t1, t0    # 3 * 9\n  mv   a0, t0        # het resultaat';
@@ -146,7 +146,7 @@ deel(3, 'codegen', 'Code genereren', {
 });
 
 deel(3, 'uitvoeren', 'Van main tot executable', {
-  lead: 'De functie main eindigt met ret. Maar wie had main opgeroepen, en wat stopt het programma?',
+  lead: 'De functie main eindigt met <code>ret</code>, en keert dus terug naar code die haar opgeroepen heeft. Om te zien welke code dat is, volgen we een klein programma van begin tot einde.',
   bron: 'Opname 03 Les 3, 6:29–34:08 en 1:40:29–1:47:21 · slides 3, p. 61–65',
   bouw(root) {
     const j = n => Riscv.hex(Riscv.codeer({ naam: 'jal', rd: 1, imm: n }));
@@ -178,10 +178,10 @@ deel(3, 'uitvoeren', 'Van main tot executable', {
 });
 
 deel(3, 'echt', 'Echte toolchains', {
-  lead: 'Onze compiler had voor n * n ruim vijftien instructies nodig. Waarom doet gcc het met twee?',
+  lead: 'Voor <code>n * n</code> maakt onze compiler ruim vijftien instructies, en gcc maar twee. Toch werkt een echte toolchain volgens dezelfde stappen, en ze doet vooral meer moeite om goede code te maken.',
   bron: 'Opname 03 Les 3, 1:48:24–1:51:35 · slides 3, p. 68–70 · boek §2.12',
   bouw(root) {
-    tekst(root, `<p>De grote toolchains werken met dezelfde stappen en dezelfde ideeën: secties, symbol tables, relocations en calling conventions. Enkel de namen en de omvang verschillen.</p>
+    tekst(root, `<p>Ook de ideeën erachter zijn dezelfde: secties, symbol tables, relocations en calling conventions. Enkel de namen en de omvang verschillen.</p>
       ${tabel(['Stap', 'In de cursus', 'In de praktijk'], [['Compiler', '<code>compiler.py</code>', 'gcc, clang'], ['Assembler', '<code>assembler.py</code>', 'GNU as'], ['Linker', '<code>linker.py</code>', 'GNU ld, lld'], ['Loader', 'besturings\u00adsysteem', 'idem, met ld.so']])}
       <p>In plaats van JSON gebruiken ze op Linux het formaat <b>ELF</b> voor object modules en executables. ${NIET}</p>
       <p>Op twee punten gaan de echte toolchains veel verder.</p>

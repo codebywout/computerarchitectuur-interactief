@@ -1,6 +1,6 @@
 /* Module 4 · poorten en combinational logic */
 deel(4, 'poorten', 'Schakelaars en poorten', {
-  lead: 'Een processor is gemaakt van schakelaars. Hoe kan een schakelaar rekenen?',
+  lead: 'Een processor bestaat uit miljarden schakelaars die enkel aan of uit kunnen staan. Verbind je er enkele op de juiste manier, dan krijg je een schakeling die kan rekenen.',
   bron: 'Opname 04 Les 1, 0:00–20:24 · slides 4, p. 3–10 · boek §A.1–A.2',
   bouw(root) {
     const P = ['AND', 'OR', 'XOR', 'NAND', 'NOR'];
@@ -26,7 +26,7 @@ deel(4, 'poorten', 'Schakelaars en poorten', {
 });
 
 deel(4, 'circuits', 'Van poorten naar circuits', {
-  lead: 'Eén poort kan niet veel. Wat krijg je als je er enkele verbindt?',
+  lead: 'Eén poort doet maar een heel eenvoudige bewerking. Een circuit van enkele poorten kan al iets wat geen van die poorten apart kan.',
   bron: 'Opname 04 Les 1, 25:47–36:00 · slides 4, p. 11–13 · boek §A.2',
   bouw(root) {
     const n = POORT.NAND;
@@ -45,7 +45,7 @@ deel(4, 'circuits', 'Van poorten naar circuits', {
 });
 
 deel(4, 'combinational', 'Van truth table naar circuit', {
-  lead: 'Van een circuit kan je de truth table opschrijven. Kan het ook omgekeerd?',
+  lead: 'Van een circuit kan je de truth table opschrijven door alle ingangen te proberen. Een ontwerper doet meestal het omgekeerde: eerst staat vast wat het circuit moet doen, en daarna zoek je de poorten.',
   bron: 'Opname 04 Les 1, 49:55–1:00:01 · slides 4, p. 17–18 en 27 · boek §A.2–A.3',
   bouw(root) {
     const f = (a, b, c) => a & (b | c), T = rijen(3), term = r => ['A', 'B', 'C'].map((n, i) => r[i] ? n : `${n}′`).join(' · '), M = T.filter(r => f(...r)).map(term);
@@ -73,7 +73,7 @@ deel(4, 'combinational', 'Van truth table naar circuit', {
 });
 
 deel(4, 'bouwstenen', 'Kiezen met een mux en een decoder', {
-  lead: 'Een processor moet voortdurend kiezen: dit register of dat, dit getal of een ander. Hoe kiest een schakeling?',
+  lead: 'Een processor moet voortdurend kiezen, bijvoorbeeld welk register hij leest of welk getal hij optelt. In hardware doe je dat met twee kleine bouwstenen, de mux en de decoder.',
   bron: 'Opname 04 Les 1, 1:00:01–1:11:32 · slides 4, p. 19 en 22 · boek §A.3',
   bouw(root) {
     tekst(root, `<p>In Python kies je tussen twee waarden met <code>i1 if sel else i0</code>. In hardware doet een <b>multiplexer</b> dat, kort mux. Hij heeft twee ingangen, i0 en i1, en een stuuringang sel. Is sel 0, dan komt i0 op de uitgang. Is sel 1, dan komt i1 erop.</p>
@@ -90,10 +90,10 @@ deel(4, 'bouwstenen', 'Kiezen met een mux en een decoder', {
 });
 
 deel(4, 'alu', 'Optellen en de ALU', {
-  lead: 'De truth table van een optelling is veel te groot. Hoe tel je dan wel op met poorten?',
+  lead: 'Voor een optelling van twee getallen van 32 bits is een truth table veel te groot. Daarom splits je het werk op in kolommen, zoals wanneer je op papier optelt.',
   bron: 'Opname 04 Les 1, 1:12:08–1:23:31 · slides 4, p. 23–25 · boek §3.2 en §A.5',
   bouw(root) {
-    tekst(root, `<p>Zoals op de lagere school: kolom per kolom, van rechts naar links, met een overdracht naar de volgende kolom. Per kolom tel je drie bits op, namelijk a, b en de overdracht die binnenkomt. Die laatste heet <b>CarryIn</b>.</p>
+    tekst(root, `<p>Je werkt van rechts naar links, met een overdracht naar de volgende kolom. Per kolom tel je drie bits op, namelijk a, b en de overdracht die binnenkomt. Die laatste heet <b>CarryIn</b>.</p>
       <p>De uitkomst is 0, 1, 2 of 3, en past dus in twee bits. De rechtse bit is de som van deze kolom (<b>Sum</b>). De linkse gaat naar de volgende kolom (<b>CarryOut</b>). Een circuit dat dit doet, heet een <b>1-bit adder</b>. Zijn tabel heeft maar acht rijen.</p>
       ${waarheid(['a', 'b', 'CarryIn', 'CarryOut', 'Sum'], rijen(3).map(r => { const s = r[0] + r[1] + r[2]; return [...r, s >> 1, s & 1]; }))}
       <p>Sum is 1 bij een oneven aantal enen, en CarryOut bij minstens twee enen. In formules:</p>

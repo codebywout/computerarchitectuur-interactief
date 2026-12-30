@@ -1,6 +1,6 @@
 /* Module 2 · aanvullingen uit het boek */
 deel(2, 'technieken', 'Misverstanden en ontwerpprincipes', {
-  lead: 'Is een programma in assembly altijd sneller dan in C? Meestal niet.',
+  lead: 'Over snelle programma’s bestaan veel misverstanden, bijvoorbeeld dat assembly altijd sneller is dan C. Dit deel zet recht wat niet klopt.',
   bron: 'Aanvulling uit het boek §2.22 en §2.23',
   nietles: 'Dit onderdeel komt uit het boek. Enkel drie van de ontwerpprincipes kwamen ook in de les (02 Les 4, 59:36–1:00:30).',
   bouw(root) {

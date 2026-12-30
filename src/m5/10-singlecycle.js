@@ -1,10 +1,10 @@
 /* Module 5 · single-cycle processor */
 deel(5, 'onderdelen', 'Van instructie naar circuit', {
-  lead: 'Hoe voert een circuit een instructie uit?',
+  lead: 'Een processor voert een programma instructie per instructie uit. We bekijken eerst wat er bij één instructie moet gebeuren, en welke onderdelen daarvoor nodig zijn.',
   bron: 'Opname 05 Les 1, 0:04–28:41 en 32:19–33:43 · slides 5, p. 3–8 · boek §4.1–4.2',
   bouw(root) {
     const { add, lw } = VOLG;
-    tekst(root, `<p>Het leest de toestand van nu, rekent daarmee, en schrijft op de volgende klokflank de nieuwe toestand weg. Dat is de vorm van elk synchronous circuit uit module 4. Hier is de toestand die van een RISC-V-programma, en het rekenwerk is één instructie.</p>
+    tekst(root, `<p>De processor leest de toestand van nu, rekent daarmee, en schrijft op de volgende klokflank de nieuwe toestand weg. Dat is de vorm van elk synchronous circuit uit module 4. Hier is de toestand die van een RISC-V-programma, en het rekenwerk is één instructie.</p>
       <p>Neem <code>${add.t}</code>. Iets moet die 32 bits uit het geheugen halen en de registers x7 en x11 lezen. Een ALU telt de twee waarden op, en de som moet naar x3. De bouwstenen heb je al. We moeten ze enkel nog verbinden. Daarmee sluit de toren van lagen uit module 1: van C naar machine code, en van machine code naar transistoren.</p>
       <h2>Wat deze processor kan</h2>
       <p>We houden het klein. Onze processor kent zeven instructies: <code>lw</code>, <code>sw</code>, <code>add</code>, <code>sub</code>, <code>and</code>, <code>or</code> en <code>beq</code>. Van elke soort is er dus een voorbeeld, en de andere instructies zijn varianten daarop.</p>
@@ -31,10 +31,10 @@ deel(5, 'onderdelen', 'Van instructie naar circuit', {
 });
 
 deel(5, 'bouwstenen', 'De onderdelen in SystemVerilog', {
-  lead: 'Hoe beschrijf je elk blok uit de figuur in code?',
+  lead: 'Elk blok uit de vorige figuur kan je beschrijven in SystemVerilog, met wat je in module 4 leerde. Geen enkel blok heeft meer dan twintig regels nodig.',
   bron: 'Opname 05 Les 1, 33:43–47:42 · slides 5, p. 9–14 · boek §4.2–4.3',
   bouw(root) {
-    tekst(root, `<p>Met wat je in module 4 zag, en telkens in hoogstens twintig regels. Het is de bedoeling dat je elke regel begrijpt, dus we overlopen ze allemaal.</p>
+    tekst(root, `<p>Het is de bedoeling dat je elke regel begrijpt, dus we overlopen ze allemaal.</p>
       <h2>De PC</h2>
       <p>De PC is een register van 32 bits met een reset. <code>outPC</code> is het adres van de instructie van nu, <code>inPC</code> dat van de volgende. Bij een reset begint het programma op adres 0.</p>
       ${code('module PC(\n  input  logic clk, rst,\n  input  logic [31:0] inPC,\n  output logic [31:0] outPC\n);\n  always_ff @(posedge clk)\n    if (rst) outPC <= 0;\n    else     outPC <= inPC;\nendmodule')}
@@ -60,11 +60,11 @@ deel(5, 'bouwstenen', 'De onderdelen in SystemVerilog', {
 });
 
 deel(5, 'immgen', 'Getallen uit de instructie halen', {
-  lead: 'Waar vindt de processor de 16 van <code>lw x6, 16(x3)</code>?',
+  lead: 'In <code>lw x6, 16(x3)</code> zit het getal 16 in de instructie zelf. De processor moet het daar uithalen, en er een getal van 32 bits van maken voor hij ermee kan rekenen.',
   bron: 'Opname 05 Les 1, 47:42–55:18 en 1:18:34–1:21:01 · slides 5, p. 15–16 en 26 · boek §4.3–4.4',
   bouw(root) {
     const w = t => bit5(instr5(t)[0].woord >>> 0, 32), lwN = instr5('lw x6, -4(x3)')[0].woord >>> 0, sw = w(VOLG.sw.t), R = w(VOLG.add.t), q = (b, ...n) => { let i = 0; return n.map(k => `<code>${b.slice(i, i += k)}</code>`); };
-    tekst(root, `<p>In de instructie zelf. In module 2 zag je dat elke instructie 32 bits telt, verdeeld in velden. De nummers van de registers staan daar altijd op dezelfde plaats: rs1 in bits 19 tot 15, rs2 in bits 24 tot 20 en rd in bits 11 tot 7. Om ze te lezen, leid je gewoon die vijf draden af naar de register file.</p>
+    tekst(root, `<p>In module 2 zag je dat elke instructie 32 bits telt, verdeeld in velden. De nummers van de registers staan daar altijd op dezelfde plaats: rs1 in bits 19 tot 15, rs2 in bits 24 tot 20 en rd in bits 11 tot 7. Om ze te lezen, leid je gewoon die vijf draden af naar de register file.</p>
       <p>Vergelijk de bits van <code>${VOLG.add.t}</code> en <code>${VOLG.sw.t}</code>, van links (boven) naar rechts (onder).</p>
       ${tabel(['Bits', '<code>add</code>', '<code>sw</code>', 'Bevat'], ['31 tot 25', '24 tot 20', '19 tot 15', '14 tot 12', '11 tot 7', '6 tot 0'].map((n, i) => [n, q(R, 7, 5, 5, 3, 5, 7)[i], q(sw, 7, 5, 5, 3, 5, 7)[i], ['funct7 of getal', 'rs2', 'rs1', 'funct3', 'rd of getal', 'opcode'][i]]), { cls: 'smal' })}
       <p>In bits 19 tot 15 staat rs1, dus 7 bij de <code>add</code> en 3 bij de <code>sw</code>. In bits 24 tot 20 staat rs2, dus 11 en 6. De <code>add</code> heeft in bits 11 tot 7 zijn rd, namelijk 3. De <code>sw</code> heeft geen rd, en gebruikt die plaats voor een stuk van zijn getal 20.</p>
@@ -82,11 +82,11 @@ deel(5, 'immgen', 'Getallen uit de instructie halen', {
 });
 
 deel(5, 'datapath', 'Vier soorten instructies', {
-  lead: 'Kan hetzelfde circuit ook een store en een branch uitvoeren?',
+  lead: 'Een load leest het geheugen, een store schrijft erin en een branch past de PC aan. Toch heb je niet voor elke soort instructie een apart circuit nodig.',
   bron: 'Opname 05 Les 1, 18:07–20:34 en 26:42–31:53 · slides 5, p. 6–7 en 16 · boek §4.3–4.4',
   bouw(root) {
     const { add, lw, sw, beq } = VOLG;
-    tekst(root, `<p>Ja, met drie muxen. Een mux staat overal waar een waarde van twee kanten kan komen. We volgen een klein programma met één instructie van elke soort.</p>
+    tekst(root, `<p>Met drie muxen kan hetzelfde circuit ze allemaal uitvoeren. Een mux staat overal waar een waarde van twee kanten kan komen. We volgen een klein programma met één instructie van elke soort.</p>
       ${code(`16  lus: add x3, x7, x11\n20       lw  x6, 16(x3)\n24       sw  x6, 20(x3)\n28       beq x11, x12, lus`)}
       <p>Links staan de adressen. x7 is ${VOORAF.x7}, en x11 en x12 zijn allebei ${VOORAF.x11}. De eerste twee instructies volgde je al. Daarna is x3 gelijk aan ${add.wb} en x6 gelijk aan ${lw.wb}.</p>
       <h2>Een store</h2>
@@ -107,11 +107,11 @@ deel(5, 'datapath', 'Vier soorten instructies', {
 });
 
 deel(5, 'control', 'Control', {
-  lead: 'Hoe weet het datapath welke kant elke mux moet kiezen?',
+  lead: 'In het datapath staan muxen die telkens de juiste kant moeten kiezen. Welke kant dat is, hangt af van de instructie die uitgevoerd wordt.',
   bron: 'Opname 05 Les 1, 28:41–32:19 en 1:14:00–1:16:02 · slides 5, p. 18 en 22–23 · boek §4.4',
   bouw(root) {
     const C = Datapath.CTL, S = ['ALUSrc', 'memToReg', 'RegWrite', 'MemWrite', 'Branch', 'ALUOp'];
-    tekst(root, `<p>Dat leest het af uit de instructie. Naast het datapath staat een tweede circuit, de <b>control</b>. Het krijgt de opcode binnen en geeft voor elke keuze een bit terug. Het heeft geen geheugen, en is dus gewoon een grote truth table.</p>
+    tekst(root, `<p>Naast het datapath staat een tweede circuit, de <b>control</b>. Het krijgt de opcode binnen en geeft voor elke keuze een bit terug. Het heeft geen geheugen, en is dus gewoon een grote truth table.</p>
       <p>Hier is <code>${VOLG.lw.t}</code> nog eens, nu met de namen van die signalen.</p>
       ${padfiguur(VOLG.lw, { namen: true })}
       <p><code>ALUSrc</code> is 1, dus de ALU krijgt de immediate. <code>memToReg</code> is 1, dus de waarde uit het geheugen gaat naar rd. <code>RegWrite</code> is 1, want x6 moet geschreven worden. <code>MemWrite</code> is 0, want het geheugen mag niet veranderen. <code>PCSrc</code> is 0, dus de PC wordt PC + 4.</p>
@@ -130,10 +130,10 @@ deel(5, 'control', 'Control', {
 });
 
 deel(5, 'alucontrol', 'De ALU instellen', {
-  lead: '<code>add</code> en <code>sub</code> hebben dezelfde opcode. Hoe weet de ALU dan wat ze moet doen?',
+  lead: 'De instructies <code>add</code> en <code>sub</code> hebben dezelfde opcode, en toch moet de ALU bij de ene optellen en bij de andere aftrekken. Ze heeft dus ook andere bits van de instructie nodig.',
   bron: 'Opname 05 Les 1, 1:06:38–1:14:00 · slides 5, p. 18–21 · boek §4.4',
   bouw(root) {
-    tekst(root, `<p>Uit andere bits van de instructie. In module 2 zag je dat funct3 en funct7 de precieze bewerking kiezen. De control zou dus al die bits kunnen bekijken, maar dan wordt haar truth table groot. Daarom doet men het in twee stappen.</p>
+    tekst(root, `<p>In module 2 zag je dat funct3 en funct7 de precieze bewerking kiezen. De control zou dus al die bits kunnen bekijken, maar dan wordt haar truth table groot. Daarom doet men het in twee stappen.</p>
       <h2>Eerst: waarvoor dient de ALU?</h2>
       <p>De ALU wordt voor drie dingen gebruikt, en welk van de drie het is, zie je al aan de opcode. De control geeft dat door met twee bits, <b>ALUOp</b>.</p>
       ${tabel(['ALUOp', 'Waarvoor?', 'Dus'], [['<code>00</code>', 'een adres berekenen (<code>lw</code>, <code>sw</code>)', 'altijd optellen'], ['<code>01</code>', 'twee registers vergelijken (<code>beq</code>)', 'altijd aftrekken'], ['<code>10</code>', 'een R-type uitvoeren', 'kijk naar funct3 en funct7']])}
@@ -151,10 +151,10 @@ deel(5, 'alucontrol', 'De ALU instellen', {
 });
 
 deel(5, 'cpu', 'De volledige processor', {
-  lead: 'Alle onderdelen zijn er. Hoeveel werk is het om ze te verbinden?',
+  lead: 'Alle onderdelen van de processor zijn nu beschreven. We moeten ze enkel nog met elkaar verbinden, en dat is minder werk dan je zou denken.',
   bron: 'Opname 05 Les 1, 1:16:02–1:18:06 · slides 5, p. 24–25 · boek §4.4',
   bouw(root) {
-    tekst(root, `<p>Een veertigtal regels. De module <code>CPU</code> bevat bijna geen nieuwe logica. Ze geeft elke draad uit de figuur een naam, beschrijft de drie muxen, en plaatst dan elk onderdeel één keer.</p>
+    tekst(root, `<p>Een veertigtal regels volstaat. De module <code>CPU</code> bevat bijna geen nieuwe logica. Ze geeft elke draad uit de figuur een naam, beschrijft de drie muxen, en plaatst dan elk onderdeel één keer.</p>
       ${code("module CPU(\n  input  logic clk, rst,\n  output logic done\n);\n  logic RegWrite, isZero, ALUSrc;\n  logic memToReg, Branch, MemWrite, PCSrc;\n  logic [1:0] ALUOp;\n  logic [3:0] aluCntrl;\n  logic [4:0] ra1, ra2, wa3;\n  logic [31:0] outPC, instruction;\n  logic [31:0] ALUout, memOut, rd1, rd2;\n  logic [31:0] branchPC, normalPC;\n  logic [31:0] newPC, imm, wd3, alu2;\n\n  // stoppen en springen\n  assign done  = instruction == 32'h33;\n  assign PCSrc = Branch & isZero;\n\n  // de drie muxen\n  assign newPC = PCSrc ? branchPC\n                       : normalPC;\n  assign wd3   = memToReg ? memOut\n                          : ALUout;\n  assign alu2  = ALUSrc ? imm : rd2;\n\n  // de velden van de instructie\n  assign ra1 = instruction[19:15];\n  assign ra2 = instruction[24:20];\n  assign wa3 = instruction[11:7];\n\n  PC PC(clk, rst, newPC, outPC);\n  Adder Add4(4, outPC, normalPC);\n  Adder PCAdd(imm, outPC, branchPC);\n  IMemory IMemory(outPC, instruction);\n  RegisterFile Registers(clk, rst,\n    RegWrite, ra1, ra2, wa3, wd3,\n    rd1, rd2);\n  Control Control(instruction[6:0],\n    ALUOp, RegWrite, ALUSrc, memToReg,\n    Branch, MemWrite);\n  AluControl AluControl({instruction[30],\n    instruction[14:12]}, ALUOp, aluCntrl);\n  ImmGen ImmGen(instruction, imm);\n  Alu Alu(aluCntrl, rd1, alu2, ALUout,\n    isZero);\n  DataMemory DataMemory(clk, MemWrite,\n    ALUout, rd2, memOut);\nendmodule")}
       <p>Leg de code naast de figuur van het datapath. De mux voor de PC is de regel met <code>newPC</code>. De lijn van de ALU naar het data memory is de naam <code>ALUout</code>, die bij beide modules staat. Een draad die in twee modules dezelfde naam krijgt, verbindt ze.</p>
       <p>De volgorde van de regels speelt geen rol. Alles werkt tegelijk, en enkel de PC, de register file en het data memory wachten op de klok.</p>
@@ -171,7 +171,7 @@ deel(5, 'cpu', 'De volledige processor', {
 });
 
 deel(5, 'programma', 'Een programma uitvoeren', {
-  lead: 'Kan je met zeven instructies al iets nuttigs doen?',
+  lead: 'Onze processor kent maar zeven instructies. Dat is genoeg voor een nuttig programma, al moet je soms een omweg nemen.',
   bron: 'Opname 05 Les 1, 1:21:01–1:41:52 · slides 5, p. 28–30 · boek §4.4',
   bouw(root) {
     const P = [['lw   x1, 0(x3)', '1'], ['add  x2, x1, x1', '2'], ['add  x4, x2, x2', '4'], ['add  x8, x4, x4', '8'], ['add  x16, x8, x8', '16'], ['add  x31, x16, x16', '32'], ['add  x31, x31, x3', 'eindadres'], ['add  x5, x3, x4', 'plaats: 4'], ['add  x6, x1, x0', '1'], ['add  x7, x1, x0', '1'], ['add  x9, x7, x6', 'loop: som'], ['add  x6, x7, x0', 'schuif op'], ['add  x7, x9, x0', 'schuif op'], ['sw   x9, 0(x5)', 'bewaar'], ['add  x5, x5, x4', 'plaats + 4'], ['beq  x31, x5, exit', 'klaar?'], ['beq  x0, x0, loop', 'nog eens'], ['add  x0, x0, x0', 'exit: stop']];
@@ -185,7 +185,7 @@ deel(5, 'programma', 'Een programma uitvoeren', {
       if (pc === 56) R.at(-1).push(x[6], x[7], x[5]); pc = nieuw;
     }
     const eerste = S.findIndex(s => s[0] === 40), W = S.slice(eerste, eerste + 8);
-    tekst(root, `<p>Ja, al moet je soms een omweg nemen. Dit programma uit de les berekent de rij van Fibonacci. Elk getal daarin is de som van de twee vorige: 1, 1, 2, 3, 5, enzovoort. De getallen vanaf 2 komen in het data memory op de adressen 4 tot 28.</p>
+    tekst(root, `<p>Dit programma uit de les berekent de rij van Fibonacci. Elk getal daarin is de som van de twee vorige: 1, 1, 2, 3, 5, enzovoort. De getallen vanaf 2 komen in het data memory op de adressen 4 tot 28.</p>
       <h2>Eerst de constanten</h2>
       <p>Er is geen <code>addi</code>. Een getal als 4 kan je dus niet rechtstreeks in een register zetten. Met <code>add</code> alleen raak je na een reset ook niet ver, want alle registers zijn 0 en 0 + 0 blijft 0. Daarom staat er vooraf een 1 in het data memory, op adres 0. Het programma laadt die en verdubbelt ze telkens.</p>
       ${code(P.slice(0, 10).map(([t, c], k) => `${String(k * 4).padStart(2)}  ${t.padEnd(19)}# ${c}`).join('\n'), { titel: 'Constanten klaarzetten' })}

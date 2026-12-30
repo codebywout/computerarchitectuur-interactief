@@ -1,6 +1,6 @@
 /* Module 2 · instructies in bits en de stored-program computer */
 deel(2, 'machinecode', 'Instructies als bits', {
-  lead: 'De processor leest geen tekst. Hoe wordt <code>add x9, x20, x21</code> een rij van 32 bits?',
+  lead: 'Een processor kan geen tekst lezen, dus ook niet <code>add x9, x20, x21</code>. Daarom wordt elke instructie eerst omgezet in een rij van 32 bits.',
   bron: 'Opname 02 Les 4, 55:47–1:17:13 · slides 2, p. 64–67 · boek §2.5',
   bouw(root) {
     const w = (n, o) => Riscv.codeer({ naam: n, ...o }), H = v => `<code>${Riscv.hex(v)}</code>`, i120 = tweeB(120, 12);
@@ -31,11 +31,11 @@ deel(2, 'machinecode', 'Instructies als bits', {
 });
 
 deel(2, 'sprongen', 'Grote constanten en verre sprongen', {
-  lead: 'Een instructie is 32 bits lang. Hoe krijg je dan een constante van 32 bits in een register?',
+  lead: 'Elke instructie is 32 bits lang, dus een constante van 32 bits past er nooit volledig in. Hetzelfde probleem krijg je bij een sprong naar een adres dat ver weg ligt.',
   bron: 'Opname 02 Les 4, 1:17:37–1:24:00 en 1:27:00–1:31:00 · slides 2, p. 41 en 68–69 · boek §2.10 en §2.20',
   bouw(root) {
     const P = Riscv.assembleer('lus:\n  bge  t0, t1, klaar\n  addi t0, t0, 1\n  j    lus\nklaar:\n  mv   a0, t0'), laag = 4096 - 0x9A0;
-    tekst(root, `<p>In één instructie lukt dat niet, want er moeten ook nog een opcode en een registernummer in. Dus gebeurt het in twee keer. <code>lui rd, imm</code> (load upper immediate) zet een getal van 20 bits in de bovenste 20 bits van een word en maakt de onderste 12 bits 0. Die vul je daarna in met <code>addi</code>. Voor <code>lui</code> bestaat het <b>U-type</b>, met veel plaats voor de constante.</p>
+    tekst(root, `<p>In een instructie moeten namelijk ook nog een opcode en een registernummer staan. Een grote constante zet je daarom in twee keer in een register. <code>lui rd, imm</code> (load upper immediate) zet een getal van 20 bits in de bovenste 20 bits van een word en maakt de onderste 12 bits 0. Die vul je daarna in met <code>addi</code>. Voor <code>lui</code> bestaat het <b>U-type</b>, met veel plaats voor de constante.</p>
       ${velden('U')}
       <p>Vijf hexadecimale cijfers zijn 20 bits en drie cijfers zijn er 12. Je knipt het getal dus na het vijfde cijfer.</p>
       ${naast('li t0, 0x12345678', 'lui  t0, 0x12345\naddi t0, t0, 0x678', 'Jij schrijft', 'De assembler maakt')}
@@ -68,7 +68,7 @@ deel(2, 'sprongen', 'Grote constanten en verre sprongen', {
 });
 
 deel(2, 'storedprogram', 'De stored-program computer', {
-  lead: 'Waarom kan dezelfde machine nu een tekstverwerker zijn, en een seconde later een schaakcomputer?',
+  lead: 'Een computer is nu een tekstverwerker en een seconde later een schaakspel, zonder dat je iets aan het toestel verandert. Dat kan omdat ook een programma uit bits bestaat.',
   bron: 'Opname 02 Les 4, 50:24–55:47 en 1:24:25–1:26:53 · slides 2, p. 63, 70 en 72 · boek §2.5',
   bouw(root) {
     const P = Riscv.assembleer('li  a1, 4\nli  a2, 5\nadd a0, a1, a2'), m = Riscv.machine(P), doe = P.instr.map(i => { const r = m.stap(); return [`<code>${Riscv.hex(i.adres, 5)}</code>`, `<code>${Riscv.hex(i.woord)}</code>`, `<code>${i.tekst}</code>`, `${Riscv.ABI[r.rd]} = ${m.x[r.rd]}, PC = ${Riscv.hex(m.pc, 5)}`]; });

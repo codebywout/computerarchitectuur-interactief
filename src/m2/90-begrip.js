@@ -1,6 +1,6 @@
 /* Module 2 · herhaling */
 deel(2, 'begrip', 'Begrip toetsen', {
-  lead: 'Kan je module 2 uitleggen zonder te kijken? Beantwoord elke vraag eerst zelf en klik ze dan open.',
+  lead: 'Met deze vragen ga je na of je module 2 zonder hulp kan uitleggen. Beantwoord elke vraag eerst zelf, en klik ze pas daarna open.',
   bron: 'Herhaling van module 2',
   bouw(root) {
     const Z = '  li   t0, 0            # i = 0\nlus:\n  slli t1, t0, 2\n  add  t1, a0, t1\n  lw   t1, 0(t1)        # a[i]\n  bne  t1, a1, klaar\n  addi t0, t0, 1\n  j    lus\nklaar:';

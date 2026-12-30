@@ -5,7 +5,7 @@ const stroomIf = () => {
 };
 
 deel(2, 'branches', 'Keuzes maken', {
-  lead: 'Een rekenmachine doet altijd hetzelfde, een computer kan kiezen. Hoe slaat een programma een stuk code over?',
+  lead: 'Tot nu toe voerde een programma al zijn instructies een voor een uit. Wil je iets enkel in bepaalde gevallen doen, zoals met <code>if</code> in Python, dan moet het programma instructies kunnen overslaan.',
   bron: 'Opnames 02 Les 2, 44:37–48:09 en 1:17:00–1:19:32, en 02 Les 3, 41:16–43:20 · slides 2, p. 16, 29–30 en 41 · boek §2.7 en §2.20',
   bouw(root) {
     tekst(root, `<p>De processor voert altijd de instructie uit waarvan het adres in de program counter staat. Elke instructie is 4 bytes groot, dus na een gewone instructie gaat de PC 4 vooruit. Zo loopt een programma van boven naar beneden.</p>
@@ -54,7 +54,7 @@ deel(2, 'branches', 'Keuzes maken', {
 });
 
 deel(2, 'lussen', 'Lussen', {
-  lead: 'Assembly heeft geen <code>while</code> en geen <code>for</code>. Toch kan je alles herhalen, door terug te springen.',
+  lead: 'Assembly heeft geen <code>while</code> en geen <code>for</code>. Toch kan je code herhalen, door aan het einde terug te springen naar het begin.',
   bron: 'Opname 02 Les 2, 48:09–58:14 · slides 2, p. 30–31 · boek §2.7',
   bouw(root) {
     const T = '  li   t0, 0           # i = 0\n  li   t1, 5           # de grens\nlus:\n  bge  t0, t1, klaar   # stop als i >= 5\n  addi t0, t0, 1       # het werk\n  j    lus             # terug naar de test\nklaar:';
@@ -85,7 +85,7 @@ deel(2, 'lussen', 'Lussen', {
 });
 
 deel(2, 'programmeren', 'Van idee naar programma', {
-  lead: 'Je krijgt een opgave en een leeg bestand. Waar begin je?',
+  lead: 'Je kent nu genoeg instructies voor een volledig programma, maar een opgave meteen in assembly uitschrijven is moeilijk. Met een tussenstap gaat het veel vlotter.',
   bron: 'Opnames 02 Les 1, 24:39–37:33 en 02 Les 3, 2:15–9:33 en 43:20–1:12:09 · slides 2, p. 15 en 47',
   bouw(root) {
     const F = '.data\nresult: .zero 24\n.text\nmain:\n  la   a0, result\n  li   t0, 1           # f0 = 1\n  li   t1, 1           # f1 = 1\n  sw   t0, 0(a0)       # result[0] = f0\n  sw   t1, 4(a0)       # result[1] = f1\n  li   t2, 2           # count = 2\n  li   t3, 6           # de grens\nlus:\n  bge  t2, t3, klaar\n  add  t4, t0, t1      # next = f0 + f1\n  slli t5, t2, 2\n  add  t5, a0, t5      # adres van result[count]\n  sw   t4, 0(t5)       # result[count] = next\n  mv   t0, t1          # f0 = f1\n  mv   t1, t4          # f1 = next\n  addi t2, t2, 1       # count = count + 1\n  j    lus\nklaar:';
@@ -115,7 +115,7 @@ deel(2, 'programmeren', 'Van idee naar programma', {
 });
 
 deel(2, 'functies', 'Functies oproepen', {
-  lead: 'Een functie wordt van op veel plaatsen opgeroepen. Hoe weet ze waar ze naartoe terug moet?',
+  lead: 'Een functie kan je vanop verschillende plaatsen in je programma oproepen. Als ze klaar is, moet ze telkens terug naar de juiste plaats, en dus moet die plaats ergens bewaard worden.',
   bron: 'Opname 02 Les 2, 46:03 en 51:47–55:45 · slides 2, p. 14 en 29 · boek §2.8',
   bouw(root) {
     const T = Riscv.STAPEL;
@@ -162,7 +162,7 @@ deel(2, 'functies', 'Functies oproepen', {
 });
 
 deel(2, 'io', 'Tekst en system calls', {
-  lead: 'In het geheugen staan enkel getallen. Hoe komt er dan ‘Hoi!’ op je scherm?',
+  lead: 'In het geheugen staan enkel getallen, en een programma kan ook niet zelf iets op het scherm zetten. Toch kan het ‘Hoi!’ afdrukken.',
   bron: 'Opname 02 Les 2, 58:14–1:17:00 · slides 2, p. 33–40 · boek §2.9',
   bouw(root) {
     const H = ".data\ntekst: .string \"Hoi!\"\n.text\nmain:\n  la   a0, tekst\n  li   t1, 97          # 'a'\n  li   t2, 122         # 'z'\nlus:\n  lbu  t0, 0(a0)       # het volgende teken\n  beqz t0, klaar       # 0: einde van de string\n  blt  t0, t1, verder  # voor 'a'\n  blt  t2, t0, verder  # na 'z'\n  addi t0, t0, -32\n  sb   t0, 0(a0)\nverder:\n  addi a0, a0, 1\n  j    lus\nklaar:";

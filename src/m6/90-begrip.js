@@ -1,6 +1,6 @@
 /* Module 6 · herhaling */
 deel(6, 'begrip', 'Begrip toetsen', {
-  lead: 'Kan je module 6 uitleggen zonder te kijken? Beantwoord elke vraag eerst zelf en klik ze dan open.',
+  lead: 'Met deze vragen ga je na of je module 6 zonder hulp kan uitleggen. Beantwoord elke vraag eerst zelf, en klik ze pas daarna open.',
   bron: 'Herhaling van module 6',
   bouw(root) {
     const b = Cache.bits({ blokken: 256, woorden: 8 }), W = 0x1A4, A = [0, 20, 64, 4, 136, 68, 16], r = soorten({ sets: 4, ways: 1, woorden: 4 }, A), t = soorten({ sets: 2, ways: 2, woorden: 4 }, A);

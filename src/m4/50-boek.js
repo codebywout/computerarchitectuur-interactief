@@ -5,13 +5,13 @@ const filefiguur = (s, l) => circuit(420, 226, `Vier registers. De decoder kiest
   + mux(318, 6, 176) + draad('M344 94H366', 1) + label(370, 94, 'waarde', 'links as') + draad('M62 194V182M331 194V176') + label(62, 206, 'schrijf in', 'as') + label(62, 220, `${s} = ${bin(s, 2)}`, 'as c') + label(118, 212, 'RegWrite = 1', 'links as') + label(331, 206, 'lees uit', 'as') + label(331, 220, `${l} = ${bin(l, 2)}`, 'as c'));
 
 deel(4, 'delen', 'Delen in stappen', {
-  lead: 'Vermenigvuldigen is schuiven en optellen. Is delen dan schuiven en aftrekken?',
+  lead: 'Vermenigvuldigen doe je door te schuiven en op te tellen. Delen werkt bijna op dezelfde manier, maar dan met aftrekken.',
   bron: 'Aanvulling uit het boek §3.3 en §3.4',
   nietles: 'Dit onderdeel staat enkel in het boek. De zuinigere vermenigvuldiger maak je wel in het <a href="#m4-huiswerk">huiswerk</a>.',
   bouw(root) {
     const A = 7, B = 2, N = 4, R = []; let d = B << N, r = A, q = 0;
     for (let i = 1; i <= N + 1; i++) { const v = r - d; R.push([i, d, `${r} − ${d} = ${komma(v)}`, v < 0 ? 0 : 1]); if (v >= 0) r = v; R.at(-1).push(r); q = q << 1 | (v >= 0); d >>= 1; }
-    tekst(root, `<p>Ja. Je kent het van de staartdeling. Je kijkt telkens of de deler erin past, en als dat zo is, trek je hem af. Het getal dat je deelt heet het <b>dividend</b>, de deler de <b>divisor</b>. Je krijgt een <b>quotient</b> en een rest, de <b>remainder</b>.</p>
+    tekst(root, `<p>Je kent het van de staartdeling. Je kijkt telkens of de deler erin past, en als dat zo is, trek je hem af. Het getal dat je deelt heet het <b>dividend</b>, de deler de <b>divisor</b>. Je krijgt een <b>quotient</b> en een rest, de <b>remainder</b>.</p>
       <p class="formule">dividend = quotient × divisor + remainder</p>
       <p>Een circuit ziet niet in één oogopslag of de divisor past. Het probeert gewoon. Het trekt hem af, en kijkt of het resultaat negatief is. Zo ja, dan paste hij niet, en telt het hem er weer bij op. De volgende bit van het quotient is dan 0. Anders is die bit 1. Daarna schuift de divisor een plaats naar rechts.</p>
       <p>We delen ${A} door ${B} met getallen van 4 bits. De divisor begint 4 plaatsen naar links, dus als ${B} × 16 = ${B << N}. De remainder begint als ${A}.</p>
@@ -33,12 +33,12 @@ deel(4, 'delen', 'Delen in stappen', {
 });
 
 deel(4, 'structuur', 'Vaste structuren en een volledige ALU', {
-  lead: 'Moet je voor elke truth table een nieuw circuit ontwerpen?',
+  lead: 'Voor elke truth table kan je een circuit bouwen, maar telkens een nieuw ontwerp maken is veel werk. Daarom bestaan er vaste structuren die je enkel nog moet invullen.',
   bron: 'Aanvulling uit het boek §A.3 en §A.5',
   nietles: 'Dit onderdeel staat enkel in het boek. Aftrekken en de test op nul maak je wel in het <a href="#m4-huiswerk">huiswerk</a>.',
   bouw(root) {
     const a = 7, b = 6;
-    tekst(root, `<p>Nee. De formule met mintermen heeft altijd dezelfde vorm: een aantal AND-termen, verbonden met OR. Dat heet een <b>sum of products</b>. Er zijn dus maar twee lagen poorten nodig, buiten het omkeren van de ingangen. Zoiets kan je als een vast rooster op een chip zetten.</p>
+    tekst(root, `<p>De formule met mintermen heeft altijd dezelfde vorm: een aantal AND-termen, verbonden met OR. Dat heet een <b>sum of products</b>. Er zijn dus maar twee lagen poorten nodig, buiten het omkeren van de ingangen. Zoiets kan je als een vast rooster op een chip zetten.</p>
       <p>Een <b>PLA</b> (programmable logic array) is zo’n rooster. De eerste laag maakt de termen, de tweede combineert ze per uitgang. Enkel rijen met een 1 kosten iets, en een term die twee uitgangen nodig hebben, maak je maar één keer.</p>
       <p>Een <b>ROM</b> (read-only memory) pakt het anders aan. Ze bewaart gewoon de hele truth table. De ingangen vormen het adres, en op dat adres staan de uitgangen. Met 10 ingangen en 4 uitgangen zijn dat 2¹⁰ × 4 = ${duizend(`${2 ** 10 * 4}`)} bits. Elke ingang erbij verdubbelt dat. Een ROM is dus vaak groter, maar bij een andere functie verander je enkel de inhoud.</p>
       <h2>Als het niet uitmaakt</h2>
@@ -59,7 +59,7 @@ deel(4, 'structuur', 'Vaste structuren en een volledige ALU', {
 });
 
 deel(4, 'timing', 'Setup time en de register file', {
-  lead: 'Een flip-flop neemt d over op de flank. Wat als d net op dat moment verandert?',
+  lead: 'Een flip-flop neemt zijn ingang over op de klokflank. Verandert die ingang net op dat moment, dan kan het misgaan.',
   bron: 'Aanvulling uit het boek §A.7 en §A.8',
   nietles: 'Dit onderdeel staat enkel in het boek.',
   bouw(root) {

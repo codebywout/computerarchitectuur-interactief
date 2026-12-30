@@ -1,6 +1,6 @@
 /* Module 2 · registers en rekeninstructies */
 deel(2, 'toestand', 'Registers en geheugen', {
-  lead: 'Een programma uitvoeren betekent dingen veranderen. Welke dingen zijn er in een RISC-V-computer om te veranderen?',
+  lead: 'Als een programma loopt, verandert er bij elke stap iets in de computer. Bij RISC-V zijn er maar enkele plaatsen waar dat kan, en die leer je hier kennen.',
   bron: 'Opnames 02 Les 1, 16:27–24:39 en 02 Les 3, 10:49–26:00 · slides 2, p. 12–14 en 16 · boek §2.3 en §2.8',
   bouw(root) {
     tekst(root, `<p>Je kan een computer zien als een machine die telkens in een bepaalde <b>toestand</b> is. Elke instructie verandert een klein stukje daarvan, en zo gaat hij stap voor stap van een begintoestand naar een toestand waarin het antwoord klaarstaat. Bij RISC-V bestaat de toestand uit 32 registers, het geheugen en de program counter.</p>
@@ -30,7 +30,7 @@ deel(2, 'toestand', 'Registers en geheugen', {
 });
 
 deel(2, 'rekenen', 'Rekenen met registers', {
-  lead: 'In Python schrijf je <code>f = (g + h) - (i + 3)</code> in één keer. Een processor doet per instructie maar één bewerking.',
+  lead: 'In Python schrijf je <code>f = (g + h) - (i + 3)</code> in één regel, maar een processor doet per instructie maar één bewerking. Je moet zo’n berekening dus opsplitsen in kleine stappen.',
   bron: 'Opname 02 Les 1, 37:33–48:23 · slides 2, p. 16–18 · boek §2.2 en §2.3',
   bouw(root) {
     tekst(root, `<p>De eenvoudigste instructie telt twee registers op en zet de som in een derde.</p>
@@ -59,7 +59,7 @@ deel(2, 'rekenen', 'Rekenen met registers', {
 });
 
 deel(2, 'bitwise', 'Werken met losse bits', {
-  lead: 'Een register kan ook 64 losse schakelaars voorstellen. Hoe zet je er één aan zonder de andere te veranderen?',
+  lead: 'Soms stelt een register geen getal voor, maar een rij losse schakelaars die elk aan of uit staan. Hier leer je hoe je er één omzet zonder de andere te veranderen.',
   bron: 'Opname 02 Les 1, 1:11:23–1:22:52 · slides 2, p. 17 en 22–23 · boek §2.6',
   bouw(root) {
     const D = 0b10101100, M = 0b00001111, rij = (n, v) => [n, bits8(v)];

@@ -1,9 +1,9 @@
 /* Module 2 · uitbreidingen van RISC-V en synchronisatie */
 deel(2, 'extensies', 'Uitbreidingen van RISC-V', {
-  lead: 'Een RISC-V-chip zit in een lamp, maar ook in een supercomputer. Moeten die dezelfde instructies kennen?',
+  lead: 'RISC-V wordt zowel in een lamp als in een supercomputer gebruikt, en die hebben niet dezelfde instructies nodig. Daarom kan een ontwerper kiezen welke er op de chip komen.',
   bron: 'Opname 02 Les 2, 1:19:32–1:22:52 · slides 2, p. 43–45 · boek §2.20',
   bouw(root) {
-    tekst(root, `<p>Dat hoeft niet. Elke extra instructie kost plaats op de chip en energie, en een lamp hoeft niet snel te vermenigvuldigen. Daarom bestaat RISC-V uit een kleine basis die elke processor heeft, en <b>extensions</b> die een ontwerper erbij kiest.</p>
+    tekst(root, `<p>Elke extra instructie kost plaats op de chip en energie, en een lamp hoeft niet snel te vermenigvuldigen. Daarom bestaat RISC-V uit een kleine basis die elke processor heeft, en <b>extensions</b> die een ontwerper erbij kiest.</p>
       <p>De basis legt vast hoe breed de registers zijn en hoeveel er zijn. RV32I en RV64I ken je al. <b>RV128I</b> heeft registers van 128 bits, en <b>RV32E</b> ${NIET} heeft er maar 16, voor heel kleine toestellen. Daarna volgt één letter per uitbreiding.</p>
       ${tabel(['Letter', 'Naam', 'Voegt toe'], [['<b>M</b>', 'multiply', 'vermenigvuldigen en delen van gehele getallen'], ['<b>A</b>', 'atomic', 'samenwerken van processoren die geheugen delen'], ['<b>F</b>', 'float', 'kommagetallen van 32 bits'], ['<b>D</b>', 'double', 'kommagetallen van 64 bits'], ['<b>C</b>', 'compressed', 'korte versies van 16 bits van veelgebruikte instructies, zodat programma’s kleiner worden']])}
       <p>Alles samen vormt de <b>architecture string</b>. Zo betekent <code>RV64IMFD</code>: registers van 64 bits, de basis I, en de uitbreidingen M, F en D. Voor een kleinere processor lees je misschien <code>RV32IMF</code>.</p>
@@ -20,7 +20,7 @@ deel(2, 'extensies', 'Uitbreidingen van RISC-V', {
 });
 
 deel(2, 'locks', 'Synchronisatie', {
-  lead: 'Een teller staat op 5. Twee processoren tellen er elk 1 bij op, en toch staat er daarna 6. Waar is de andere 1 gebleven?',
+  lead: 'Een teller staat op 5, en twee processoren tellen er tegelijk elk 1 bij op. Je verwacht 7, maar soms staat er daarna 6, omdat de ene het resultaat van de andere overschrijft.',
   bron: 'Opname 02 Les 2, 1:19:32–1:22:52 (kort) · slides 2, p. 46 · uitgewerkt met boek §2.11',
   nietles: 'De les noemt enkel het probleem, en zegt dat het vak besturingssystemen de rest behandelt (02 Les 2, 1:21:57–1:22:52). De uitleg hieronder komt uit het boek.',
   bouw(root) {

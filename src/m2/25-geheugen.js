@@ -1,6 +1,6 @@
 /* Module 2 · geheugen */
 deel(2, 'geheugen', 'Laden en bewaren', {
-  lead: 'Je getal staat in het geheugen, maar rekenen kan enkel in registers. Hoe haal je het op?',
+  lead: 'Een processor rekent enkel met getallen die in registers staan, terwijl de meeste gegevens in het geheugen zitten. Je moet ze dus eerst ophalen, en het resultaat daarna terugschrijven.',
   bron: 'Opname 02 Les 2, 8:11–32:08 · slides 2, p. 24 · boek §2.3',
   bouw(root) {
     const P = '.data\ngetal:  .word 43      # een word met waarde 43\nresult: .word 0       # plaats voor het antwoord\n.text\nmain:\n  la   t1, getal      # t1 = adres van getal\n  lw   t2, 0(t1)      # t2 = inhoud op dat adres\n  addi t2, t2, 1\n  la   t3, result     # t3 = adres van result\n  sw   t2, 0(t3)      # bewaar t2 in result';
@@ -30,7 +30,7 @@ deel(2, 'geheugen', 'Laden en bewaren', {
 });
 
 deel(2, 'bytevolgorde', 'Bytes in een word', {
-  lead: 'Je bewaart <code>0x12345678</code> en bekijkt daarna het geheugen byte per byte. Er staat 78 56 34 12. Wat is hier gebeurd?',
+  lead: 'Bewaar je <code>0x12345678</code> in het geheugen en bekijk je het daarna byte per byte, dan lees je 78 56 34 12. De bytes lijken omgekeerd te staan, en daar is een reden voor.',
   bron: 'Opnames 02 Les 2, 32:08–39:25 en 02 Les 3, 27:55–41:16 · slides 2, p. 24–26 · boek §2.3, §2.4 en §2.9',
   bouw(root) {
     tekst(root, `<p>Er is niets misgegaan. Elk adres hoort bij één byte, dus een word vult vier adressen na elkaar. In welke volgorde die vier bytes staan, moet iemand ooit kiezen, en er zijn twee redelijke mogelijkheden.</p>
@@ -59,7 +59,7 @@ deel(2, 'bytevolgorde', 'Bytes in een word', {
 });
 
 deel(2, 'arrays', 'Arrays', {
-  lead: 'In Python schrijf je <code>a[2]</code>. In het geheugen bestaan enkel adressen. Waar staat element 2?',
+  lead: 'In Python vraag je met <code>a[2]</code> het derde element van een lijst. Het geheugen kent enkel adressen, dus in assembly moet je zelf uitrekenen waar dat element staat.',
   bron: 'Opname 02 Les 2, 39:25–44:37 · slides 2, p. 27–28 · boek §2.3',
   bouw(root) {
     const P = '.data\na: .word 10, 20, 30, 40\n.text\nmain:\n  la   a0, a\n  li   a1, 3        # i = 3\n  slli t0, a1, 2    # t0 = i * 4\n  add  t0, a0, t0   # t0 = adres van a[i]\n  lw   t1, 0(t0)    # t1 = a[i]';

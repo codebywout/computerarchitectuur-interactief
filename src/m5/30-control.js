@@ -2,11 +2,11 @@
 const fase = (van, stages, k = '') => stages.map((s, i) => [van + i, s, k]), ALLES = ['IF', 'ID', 'EX', 'MEM', 'WB'], weg = (van, n) => fase(van, Array(n).fill('–'), 'leeg');
 
 deel(5, 'branches', 'Wat komt er na een branch?', {
-  lead: 'IF haalt elke cyclus een instructie op. Welke neem je als je nog niet weet of een branch springt?',
+  lead: 'De processor haalt elke cyclus een nieuwe instructie op. Vlak na een branch weet hij nog niet welke dat moet zijn, want hij weet nog niet of de branch springt.',
   bron: 'Opname 05 Les 2, 45:15–50:36, 1:55:49–2:03:05 en 2:04:51–2:07:34 · slides 5, p. 41–42, 76–78 en 80–81 · boek §4.6 en §4.9',
   bouw(root) {
     const na = ['and x12, x2, x5', 'or x13, x6, x2', 'add x14, x2, x2'], b = ['beq x1, x3, doel', fase(1, ALLES)], doel = v => ['lw x4, 50(x7)', fase(v, ALLES)];
-    tekst(root, `<p>Je gokt, en je ruimt op als je verkeerd gokte. Een <code>beq</code> wordt opgehaald in cyclus 1, en in cyclus 2 moet IF al verder. Maar de registers zijn dan nog niet vergeleken. Dat is een <b>control hazard</b>.</p>
+    tekst(root, `<p>Daarom gokt hij, en ruimt hij op als hij verkeerd gokte. Een <code>beq</code> wordt opgehaald in cyclus 1, en in cyclus 2 moet IF al verder. Maar de registers zijn dan nog niet vergeleken. Dat is een <b>control hazard</b>.</p>
       ${code('      beq x1, x3, doel\n      and x12, x2, x5\n      or  x13, x6, x2\n      add x14, x2, x2\n      ...\ndoel: lw  x4, 50(x7)')}
       <p>Wachten kan ook. Dan stal je na elke branch tot de beslissing er is. Maar branches zitten in elke <code>if</code> en elke lus. Is 1 op 10 instructies een branch, en kost elke branch één cyclus, dan stijgt de CPI van 1 naar 1,1. Dat zijn de klokcycli per instructie uit module 1.</p>
       <h2>Gewoon verder doen</h2>
@@ -27,13 +27,13 @@ deel(5, 'branches', 'Wat komt er na een branch?', {
 });
 
 deel(5, 'voorspellen', 'Beter gokken', {
-  lead: 'Onderaan een lus springt een branch bijna altijd. Kan de processor dat leren?',
+  lead: 'Een branch onderaan een lus springt bijna altijd terug naar het begin. Een processor die dat onthoudt, gokt veel vaker juist.',
   bron: 'Opname 05 Les 2, 2:03:05–2:04:51 · slides 5, p. 79 · boek §4.9',
   bouw(root) {
     /* Een lus van 5 rondes, twee keer na elkaar. De voorspellers starten in de toestand na een vorige uitvoering. */
     const echt = [1, 1, 1, 1, 0, 1, 1, 1, 1, 0], L = v => v ? 'T' : 'N', bits = soort => { let s = soort === 1 ? 0 : 2; return echt.map(e => { const p = soort === 1 ? s : +(s > 1); s = soort === 1 ? e : Math.max(0, Math.min(3, s + (e ? 1 : -1))); return p; }); };
     const rij = (n, p) => [n, ...p.map((v, i) => v === echt[i] ? L(v) : `<b class="nee">${L(v)}</b>`), p.filter((v, i) => v !== echt[i]).length], N = p => p.filter((v, i) => v !== echt[i]).length, een = bits(1), twee = bits(2);
-    tekst(root, `<p>Ja, door te onthouden wat de branch vroeger deed. Dat heet <b>dynamic branch prediction</b>. Altijd ‘springt niet’ zeggen is ook een voorspelling, maar onderaan een lus is ze bijna altijd fout.</p>
+    tekst(root, `<p>De processor kijkt dan naar wat de branch vroeger deed. Dat heet <b>dynamic branch prediction</b>. Altijd ‘springt niet’ zeggen is ook een voorspelling, maar onderaan een lus is ze bijna altijd fout.</p>
       ${extra(`<p>Het geheugen daarvoor heet de <b>branch prediction buffer</b>. Je zoekt erin op met de laatste bits van het adres van de branch. Twee branches kunnen zo op dezelfde plaats uitkomen en elkaar in de war brengen. Dat geeft een slechtere gok, maar nooit een fout resultaat, want na een foute gok volgt een flush.</p>
       <h2>Eén bit</h2>
       <p>Het eenvoudigst is één bit per branch: voorspel wat hij de vorige keer deed. We schrijven T als een branch springt (taken) en N als hij dat niet doet (not taken).</p>
@@ -54,7 +54,7 @@ deel(5, 'voorspellen', 'Beter gokken', {
 });
 
 deel(5, 'exceptions', 'Als er iets misgaat', {
-  lead: 'Wat doet de processor als de 32 bits die hij ophaalt geen instructie zijn?',
+  lead: 'Soms kan een programma niet gewoon verder, bijvoorbeeld omdat de 32 bits die de processor ophaalt geen instructie zijn. Dan moet de processor zelf ingrijpen.',
   bron: 'Opname 05 Les 2, 2:07:34–2:29:06 · slides 5, p. 83–88 · boek §4.10',
   bouw(root) {
     tekst(root, `<p>Hij onderbreekt het programma en springt naar code van het besturingssysteem. Je kent iets gelijkaardigs uit Python: een fout zoals delen door nul geeft een exception, en die springt naar een <code>except</code>-blok als er een is. Hier gebeurt dat in hardware.</p>
@@ -81,12 +81,12 @@ deel(5, 'exceptions', 'Als er iets misgaat', {
 });
 
 deel(5, 'ilp', 'Meer dan één instructie per cyclus', {
-  lead: 'Een pipeline start hoogstens één instructie per cyclus. Waarom niet twee?',
+  lead: 'Een pipeline start hoogstens één instructie per cyclus. Met extra hardware kunnen het er meer zijn, zolang de instructies niet op elkaar moeten wachten.',
   bron: 'Opname 05 Les 2, 2:29:06–2:39:39 · slides 5, p. 90–93 · boek §4.11',
   bouw(root) {
     const S1 = [['–', 'lw t0, 0(a0)'], ['addi a0, a0, -4', '–'], ['add t0, t0, a2', '–'], ['blt a1, a0, lus', 'sw t0, 4(a0)']], S4 = [['addi a0, a0, -16', 'lw t0, 0(a0)'], ['–', 'lw t1, 12(a0)'], ['add t0, t0, a2', 'lw t2, 8(a0)'], ['add t1, t1, a2', 'lw t3, 4(a0)'], ['add t2, t2, a2', 'sw t0, 16(a0)'], ['add t3, t3, a2', 'sw t1, 12(a0)'], ['–', 'sw t2, 8(a0)'], ['blt a1, a0, lus', 'sw t3, 4(a0)']];
     const aantalI = S => S.flat().filter(t => t !== '–').length, schema = S => tabel(['', 'Rekenen of branch', 'Load of store'], S.map((r, i) => [i + 1, ...r.map(t => t === '–' ? '–' : `<code>${t}</code>`)]), { cls: 'smal' }), cpi = S => komma(S.length / aantalI(S), 2);
-    tekst(root, `<p>Dat kan, en vandaag doet bijna elke processor het. Dat instructies van één programma deels tegelijk kunnen, heet <b>instruction-level parallelism</b>, kortweg ILP. Pipelining is er de eerste vorm van. Als programmeur hoef je er niets voor te doen.</p>
+    tekst(root, `<p>Vandaag doet bijna elke processor dat. Dat instructies van één programma deels tegelijk kunnen, heet <b>instruction-level parallelism</b>, kortweg ILP. Pipelining is er de eerste vorm van. Als programmeur hoef je er niets voor te doen.</p>
       <p>Wil je er meer uithalen, dan zijn er twee wegen. De eerste is een <b>diepere pipeline</b>, met meer en kortere stages. Dat heeft een grens. Het wordt steeds moeilijker om het werk in even lange stukken te knippen, en een foute voorspelling kost meer cycli.</p>
       <p>De tweede is <b>multiple issue</b>: start in elke cyclus meerdere instructies. De CPI kan dan onder 1 zakken. Vaak draait men het getal om, en spreekt men van <b>IPC</b>, instructies per cyclus.</p>
       <h2>De compiler maakt paren</h2>
@@ -111,10 +111,10 @@ deel(5, 'ilp', 'Meer dan één instructie per cyclus', {
 });
 
 deel(5, 'dynamisch', 'De processor kiest zelf', {
-  lead: 'Kan de processor de volgorde ook zelf bepalen, terwijl het programma loopt?',
+  lead: 'Niet enkel de compiler kan kiezen welke instructies samen starten. Ook de processor zelf kan dat, terwijl het programma loopt.',
   bron: 'Opname 05 Les 2, 2:39:39–2:48:08 · slides 5, p. 94–96 · boek §4.11',
   bouw(root) {
-    tekst(root, `<p>Ja. Dat heet <b>dynamic multiple issue</b>, en een processor die het doet is <b>superscalar</b>. De processors in je laptop en je telefoon werken zo. In elke cyclus kijkt de hardware hoeveel instructies er samen kunnen starten.</p>
+    tekst(root, `<p>Dat heet <b>dynamic multiple issue</b>, en een processor die het doet is <b>superscalar</b>. De processors in je laptop en je telefoon werken zo. In elke cyclus kijkt de hardware hoeveel instructies er samen kunnen starten.</p>
       <h2>Voorbijsteken</h2>
       <p>Vaak gaat men een stap verder. Neem deze vier instructies.</p>
       ${code('lw   t0, 0(a0)\nadd  t1, t0, t2\nsub  t3, t3, t4\nandi t5, t3, 20')}

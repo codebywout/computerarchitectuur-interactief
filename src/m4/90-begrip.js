@@ -1,6 +1,6 @@
 /* Module 4 · herhaling */
 deel(4, 'begrip', 'Begrip toetsen', {
-  lead: 'Kan je module 4 uitleggen zonder te kijken? Beantwoord elke vraag eerst zelf en klik ze dan open.',
+  lead: 'Met deze vragen ga je na of je module 4 zonder hulp kan uitleggen. Beantwoord elke vraag eerst zelf, en klik ze pas daarna open.',
   bron: 'Herhaling van module 4',
   bouw(root) {
     vragen(root, 'Poorten en combinational logic', [

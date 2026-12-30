@@ -1,6 +1,6 @@
 /* Module 2 · floating point */
 deel(2, 'kommagetallen', 'Kommagetallen', {
-  lead: 'Met 32 bits tel je tot 4 miljard. Maar 0,5 kan je er niet mee schrijven, en de afstand tot de zon in millimeter ook niet.',
+  lead: 'Met 32 bits kan je tot ruim 4 miljard tellen, maar 0,5 kan je er niet mee schrijven. Voor zulke getallen, en ook voor heel grote, heb je een andere voorstelling nodig.',
   bron: 'Opname 02 Les 4, 4:12–13:27 · slides 2, p. 50–52 · boek §3.5',
   bouw(root) {
     tekst(root, `<p>Gehele getallen hebben twee beperkingen: tussen 0 en 1 is er niets, en het bereik houdt ergens op. Je kan dat in software oplossen, bijvoorbeeld door een breuk als teller en noemer te bewaren. Dat is wel traag, en de getallen worden al snel heel lang. Daarom heeft hardware een eigen voorstelling. We bouwen ze op met twee ideeën die je van op school kent.</p>
@@ -34,11 +34,11 @@ function floatlijn(max, t) {
 }
 
 deel(2, 'floats', 'Floating point in bits', {
-  lead: 'De bits <code>0x40490FDB</code> stellen in 32 bits het getal π voor, zo goed als het kan. Hoe lees je dat?',
+  lead: 'Een computer bewaart het getal π als de bits <code>0x40490FDB</code>, die een waarde heel dicht bij π voorstellen. Na dit deel kan je zulke bits zelf lezen.',
   bron: 'Opname 02 Les 4, 13:27–39:21 · slides 2, p. 52–57 · boek §3.5',
   bouw(root) {
     const b = tweeB(0x40490FDB, 32);
-    tekst(root, `<p>Teken, exponent en significand moeten nu in bits. Bijna alle computers doen dat sinds 1980 volgens dezelfde standaard, <b>IEEE 754</b>. Een getal bestaat daarin uit drie velden: <b>s</b>, <b>exp</b> en <b>frac</b>.</p>
+    tekst(root, `<p>Teken, exponent en significand krijgen elk een vaste plaats in die bits. Bijna alle computers doen dat sinds 1980 volgens dezelfde standaard, <b>IEEE 754</b>. Een getal bestaat daarin uit drie velden: <b>s</b>, <b>exp</b> en <b>frac</b>.</p>
       ${tabel(['Formaat', 's', 'exp', 'frac', 'Totaal'], [['<b>single precision</b> (<code>float</code> in C)', 1, 8, 23, 32], ['<b>double precision</b> (<code>double</code> in C)', 1, 11, 52, 64], ['<b>oefenformaat</b> uit de les', 1, 4, 3, 8]])}
       <p>We werken met het oefenformaat, omdat je dat met de hand kan uitrekenen. De regels zijn overal dezelfde.</p>
       <h2>Gewone getallen</h2>
@@ -69,7 +69,7 @@ deel(2, 'floats', 'Floating point in bits', {
 });
 
 deel(2, 'floatriscv', 'Rekenen met floats', {
-  lead: 'Tel in Python 0,1 en 0,2 op. Het antwoord is 0,30000000000000004, en toch is dat geen bug.',
+  lead: 'Tel je in Python 0,1 en 0,2 op, dan krijg je 0,30000000000000004. Dat is geen fout in Python, maar een gevolg van de manier waarop een computer kommagetallen bewaart.',
   bron: 'Opname 02 Les 4, 39:21–49:54 · slides 2, p. 58–61 · boek §3.5',
   bouw(root) {
     const F = v => { const q = new DataView(new ArrayBuffer(4)); q.setFloat32(0, v); return q.getUint32(0); }, B = v => { const b = tweeB(F(v), 32); return `${b[0]} ${b.slice(1, 9)} ${b.slice(9)}`; }, X = q => `${+q.toPrecision(12)}`.replace('.', ',');

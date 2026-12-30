@@ -9,7 +9,7 @@ function tweeAssen(punten, aria) {
 const PRIJS = [[1951, 1], [1964, 319], [1965, 13367], [1976, 47127], [1981, 134208], [1991, 16241889], [1996, 247021234], [2003, 11451750000], [2007, 95884051042]];
 
 deel(1, 'evolutie', 'Wat blijft en wat verandert', {
-  lead: 'Computers worden zo snel beter. Is wat je nu leert dan nog iets waard als je afstudeert?',
+  lead: 'Computers worden zo snel beter dat je je kan afvragen of deze cursus nog iets waard is als je afstudeert. Daarom kijken we wat er sinds de eerste computers veranderd is, en wat hetzelfde bleef.',
   bron: 'Opname 01 Les 1, 40:06–50:13 · slides 1, p. 12–20 · boek §1.2 en §1.5',
   bouw(root) {
     tekst(root, `<p>De vraag is terecht, want de vooruitgang is enorm. Zet drie computers uit de tabel van slide 12 naast elkaar.</p>
@@ -46,7 +46,7 @@ function wafer(z, f) {
 }
 
 deel(1, 'chips', 'Hoe maakt men een chip?', {
-  lead: 'Waarom kost een chip die twee keer zo groot is meer dan twee keer zoveel?',
+  lead: 'Een chip die twee keer zo groot is, kost meer dan twee keer zoveel. Om te begrijpen waarom, bekijken we stap voor stap hoe een chip gemaakt wordt.',
   bron: 'Aanvulling uit het boek §1.5',
   nietles: 'Dit onderdeel staat enkel in het boek.',
   bouw(root) {
@@ -85,7 +85,7 @@ function intelStaven() {
 }
 
 deel(1, 'powerwall', 'De power wall en multi-core', {
-  lead: 'Een snellere klok maakt alles sneller. Waarom laat men hem dan niet steeds sneller tikken?',
+  lead: 'Lange tijd werden processors sneller doordat hun klok steeds sneller tikte. Op een bepaald moment lukte dat niet meer, en sindsdien zet men meerdere processors op één chip.',
   bron: 'Opname 01 Les 1, 50:13–53:17 · slides 1, p. 13, 21 en 22 · boek §1.7 en §1.8',
   bouw(root) {
     const oud = INTEL[0], nu = INTEL.at(-1);

@@ -1,11 +1,11 @@
 /* Module 6 · aanvullingen uit het boek */
 deel(6, 'amat', 'Gemiddelde toegangstijd en geheugenchips', {
-  lead: 'Een grotere cache mist minder, maar elke hit duurt langer. Wat weegt het zwaarst?',
+  lead: 'Een grotere cache mist minder vaak, maar elke hit duurt langer. Om te weten of dat de moeite loont, heb je één getal nodig waarin beide meetellen.',
   bron: 'Aanvulling uit het boek §5.2, §5.3 en §5.4',
   nietles: 'Dit onderdeel komt uit het boek. De les vermeldt enkel dat er aparte caches voor instructies en data bestaan (06 Les 1, 47:29).',
   bouw(root) {
     const amat = (h, m, p) => komma(h + m * p, 2), rij = p => [`${p} cycli`, `1 + 0,05 × ${p} = <b>${amat(1, .05, p)}</b>`, `2 + 0,03 × ${p} = <b>${amat(2, .03, p)}</b>`];
-    tekst(root, `<p>Dat reken je uit met de <b>average memory access time</b>, kortweg <b>AMAT</b>. Dat is hoe lang een toegang gemiddeld duurt.</p>
+    tekst(root, `<p>Dat getal is de <b>average memory access time</b>, kortweg <b>AMAT</b>. Ze zegt hoe lang een toegang gemiddeld duurt.</p>
       <p class="formule">AMAT = hit time + miss rate × miss penalty</p>
       <p>Vergelijk een kleine en een grote cache. De kleine antwoordt in 1 cyclus en mist 5%. De grote heeft 2 cycli nodig en mist 3%.</p>
       ${tabel(['Miss penalty', 'Klein', 'Groot'], [rij(20), rij(100)])}

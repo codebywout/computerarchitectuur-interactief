@@ -1,6 +1,6 @@
 /* Module 3 · aanvullingen uit het boek */
 deel(3, 'sort', 'Een volledig voorbeeld: sorteren', {
-  lead: 'Hoe begin je aan een functie met twee lussen die ook nog een andere functie oproept?',
+  lead: 'Een functie met twee lussen die ook nog een andere functie oproept, is te groot om in één keer te vertalen. Met een vaste volgorde blijft het overzichtelijk.',
   bron: 'Aanvulling uit het boek §2.13',
   nietles: 'Dit onderdeel staat enkel in het boek.',
   bouw(root) {
@@ -32,7 +32,7 @@ deel(3, 'sort', 'Een volledig voorbeeld: sorteren', {
 });
 
 deel(3, 'java', 'Java, JIT en lazy linking', {
-  lead: 'Hetzelfde Java-programma loopt op een laptop en op een telefoon, zonder dat je het opnieuw compileert. Hoe kan dat?',
+  lead: 'Hetzelfde Java-programma loopt op een laptop en op een telefoon, zonder dat je het opnieuw compileert. Dat kan omdat een deel van de vertaling pas op het toestel zelf gebeurt.',
   bron: 'Aanvulling uit het boek §2.12',
   nietles: 'Dit onderdeel komt uit het boek. De les vermeldt enkel JIT kort (02 Les 4, 52:31–53:01).',
   bouw(root) {

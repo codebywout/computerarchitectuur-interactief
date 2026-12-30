@@ -12,7 +12,7 @@ const mealyfiguur = () => tekening(330, 150, 'Twee toestanden. Enkel de overgang
 const drieluik = () => tekening(430, 112, 'De next-state logic berekent uit de ingangen en de huidige toestand de volgende. Het state register bewaart die. De output logic maakt er de uitgangen van.', pijl([[4, 38], [33, 38]]) + label(4, 24, 'in', 'links as') + doos(34, 10, 116, 56, 'next-state logic') + pijl([[151, 38], [179, 38]]) + doos(180, 10, 90, 56, 'state', 'blauw', 'register') + pijl([[271, 38], [305, 38]]) + doos(306, 10, 88, 56, 'output logic') + pijl([[395, 38], [426, 38]]) + label(426, 24, 'uit', 'rechts as') + pijl([[288, 38], [288, 90], [92, 90], [92, 67]]) + label(190, 103, 'huidige toestand', 'as'));
 
 deel(4, 'svcombi', 'Valkuilen in combinational code', {
-  lead: 'Je code ziet er juist uit, maar het circuit doet iets anders. Waar moet je dan kijken?',
+  lead: 'Code in SystemVerilog kan er juist uitzien en toch een ander circuit opleveren dan je bedoelde. Enkele fouten komen telkens terug, en die leer je hier herkennen.',
   bron: 'Aanvulling uit de gids over SystemVerilog, hoofdstuk 3 en 4',
   nietles: 'Dit onderdeel komt uit de gids over SystemVerilog. Enkel <code>casez</code> kwam kort in de les (04 Les 2, 36:50).',
   bouw(root) {
@@ -42,13 +42,13 @@ deel(4, 'svcombi', 'Valkuilen in combinational code', {
 });
 
 deel(4, 'svseq', 'Toestand en logica uit elkaar houden', {
-  lead: 'Een teller past in twee regels. Hoe houd je een groter circuit met geheugen leesbaar?',
+  lead: 'Een teller past in twee regels, maar bij een groter circuit met geheugen raak je snel het overzicht kwijt. Een vaste indeling van je code voorkomt dat.',
   bron: 'Aanvulling uit de gids over SystemVerilog, hoofdstuk 5',
   nietles: 'Dit onderdeel staat enkel in de gids over SystemVerilog.',
   bouw(root) {
     const st = [['10', '–', 13], ['01', 0], ['01', 1], ['00', '–'], ['01', 0]]; let v = 0;
     const r = st.map(([c, s, d]) => { v = c === '10' ? d : c === '01' ? s << 3 | v >> 1 : v; return [c, s, bin(v, 4), v & 1]; });
-    tekst(root, `<p>Door het in drie stukken te splitsen. Het <b>state register</b> onthoudt de toestand. De <b>next-state logic</b> berekent de volgende toestand uit de huidige en de ingangen. De <b>output logic</b> maakt de uitgangen. Enkel het middelste stuk heeft een klok.</p>
+    tekst(root, `<p>Je splitst het circuit in drie stukken. Het <b>state register</b> onthoudt de toestand. De <b>next-state logic</b> berekent de volgende toestand uit de huidige en de ingangen. De <b>output logic</b> maakt de uitgangen. Enkel het middelste stuk heeft een klok.</p>
       ${drieluik()}
       <p>Neem een shift register van 4 bits dat drie dingen kan. De ingang <code>ctrl</code> kiest: 00 is niets doen, 01 is naar rechts schuiven, en 10 is een nieuw getal d inladen. Bij het schuiven komt <code>s_in</code> links binnen, en valt de rechtse bit eraf.</p>
       ${code("module shift_reg(\n  input  logic clk, rst, s_in,\n  input  logic [1:0] ctrl,\n  input  logic [3:0] d,\n  output logic [3:0] q,\n  output logic s_out\n);\n  logic [3:0] state, next;\n\n  // state register\n  always_ff @(posedge clk)\n    if (rst) state <= 0;\n    else     state <= next;\n\n  // next-state logic\n  always_comb\n    case (ctrl)\n      2'b01:   next = {s_in, state[3:1]};\n      2'b10:   next = d;\n      default: next = state;\n    endcase\n\n  // output logic\n  assign q = state;\n  assign s_out = state[0];\nendmodule")}
@@ -69,7 +69,7 @@ deel(4, 'svseq', 'Toestand en logica uit elkaar houden', {
 });
 
 deel(4, 'fsm', 'Finite state machines', {
-  lead: 'Een liftdeur is open, dicht, of aan het bewegen. Hoe bouw je een circuit dat weet in welke situatie het zit?',
+  lead: 'Een liftdeur is open, dicht of aan het bewegen, en van die situatie hangt af wat er daarna kan gebeuren. Veel circuits werken zo, en je ontwerpt ze allemaal op dezelfde manier.',
   bron: 'Aanvulling uit de gids over SystemVerilog, hoofdstuk 6',
   nietles: 'Dit onderdeel staat enkel in de gids over SystemVerilog.',
   bouw(root) {
@@ -98,12 +98,12 @@ deel(4, 'fsm', 'Finite state machines', {
 });
 
 deel(4, 'svgeheugen', 'Geheugen beschrijven', {
-  lead: 'Een processor heeft 32 registers en miljoenen geheugenplaatsen. Hoe schrijf je dat op?',
+  lead: 'Een processor heeft 32 registers en een geheugen met heel veel plaatsen. In SystemVerilog beschrijf je die niet een voor een, maar allemaal samen in één regel.',
   bron: 'Aanvulling uit de gids over SystemVerilog, hoofdstuk 7',
   nietles: 'Dit onderdeel komt uit de gids over SystemVerilog. De register file zelf kwam wel in de les.',
   bouw(root) {
     const w = [0, 1, 1, 0, 1], r = w.map(a => a ? '20' : '10');
-    tekst(root, `<p>Met een array van vectoren, net zoals een lijst in Python.</p>
+    tekst(root, `<p>Je gebruikt daarvoor een array van vectoren, die op een lijst in Python lijkt.</p>
       ${code('logic [31:0] mem [0:127];')}
       <p>Links van de naam staat de breedte van één plaats, 32 bits. Rechts staan de nummers, en dus zijn er 128 plaatsen. Met <code>mem[addr]</code> kies je er één. Het adres <code>addr</code> mag een signaal zijn. De tool maakt er dan een decoder van om te schrijven, en een grote mux om te lezen. Voor 128 plaatsen zijn er 7 adresbits nodig, want 2⁷ = 128. SystemVerilog rekent dat voor je uit met <code>$clog2(128)</code>.</p>
       <h2>Wanneer verschijnt de waarde?</h2>

@@ -1,6 +1,6 @@
 /* Module 2 · data voorstellen */
 deel(2, 'bits', 'Bits hebben geen betekenis', {
-  lead: 'In het geheugen staan de bits <code>0x004C4F4C</code>. Is dat een getal, een woord of een opdracht?',
+  lead: 'In het geheugen staan de bits <code>0x004C4F4C</code>. Ze kunnen een getal, een woord of een opdracht voorstellen, en aan de bits zelf zie je niet welk van de drie het is.',
   bron: 'Opname 02 Les 1, 0:00–19:00 · slides 2, p. 3–12 · boek §1.1, §2.1 en §2.3',
   bouw(root) {
     tekst(root, `<p>In module 1 volgde je <code>a + b</code> van Python tot transistors. Halverwege lag de grens tussen software en hardware, en die grens is het onderwerp van deze module. Ze heet de <b>Instruction Set Architecture</b>, kortweg ISA. Een ISA beschrijft uit welke toestand een computer bestaat, welke instructies je hem kan geven en wat elke instructie met die toestand doet. Een instructie is daarbij één kleine opdracht, zoals ‘tel deze twee getallen op’.</p>
@@ -29,7 +29,7 @@ deel(2, 'bits', 'Bits hebben geen betekenis', {
 });
 
 deel(2, 'binair', 'Binair en hexadecimaal', {
-  lead: 'Niemand leest graag <code>00111010111100010100110000001111</code>. Hoe schrijf je bits korter, zonder iets te verliezen?',
+  lead: 'Een rij van 32 nullen en enen is moeilijk te lezen, en je maakt snel een fout als je ze overschrijft. Daarom noteer je bits meestal hexadecimaal, met één teken per groepje van vier.',
   bron: 'Opname 02 Les 1, 6:37–9:15 · slides 2, p. 7 · boek §2.4 en §2.5',
   bouw(root) {
     tekst(root, `<p>Begin bij iets wat je al kent. In het decimale getal 253 is de 3 gewoon drie waard, de 5 vijftig en de 2 tweehonderd. Elke plaats telt tien keer zwaarder dan de plaats rechts ervan. Binair werkt net zo, maar met twee in plaats van tien. Van rechts naar links zijn de plaatsen dus 1, 2, 4, 8, 16 enzovoort waard.</p>
@@ -60,7 +60,7 @@ function getalcirkel() {
 }
 
 deel(2, 'signed', 'Negatieve getallen', {
-  lead: 'Er zijn enkel nullen en enen, en een minteken bestaat niet. Hoe schrijf je dan −5?',
+  lead: 'In een computer bestaan enkel nullen en enen, dus een minteken kan je niet bewaren. Toch moet hij met getallen zoals −5 kunnen rekenen.',
   bron: 'Opname 02 Les 1, 1:00:36–1:08:27 · slides 2, p. 19 en 23 · boek §2.4',
   bouw(root) {
     const R = n => [n, `0 tot ${duizend((2 ** n - 1).toString())}`, `−${duizend((2 ** (n - 1)).toString())} tot ${duizend((2 ** (n - 1) - 1).toString())}`];
@@ -103,7 +103,7 @@ function somlijn(signed, a, b) {
 }
 
 deel(2, 'overflow', 'Overflow en breder maken', {
-  lead: 'Een kilometerteller met vier cijfers staat op 9999. Eén kilometer verder staat er 0000. Een computer doet hetzelfde.',
+  lead: 'Een kilometerteller met vier cijfers springt na 9999 terug naar 0000, omdat er geen plaats is voor een vijfde cijfer. Bij een computer kan een optelling op dezelfde manier fout lopen.',
   bron: 'Opnames 02 Les 1, 56:14–1:00:36 en 1:08:27–1:11:23, en 02 Les 2, 35:36–39:25 · slides 2, p. 20–21 · boek §2.4',
   bouw(root) {
     tekst(root, `<p>Een computer rekent met een vast aantal bits. Is het resultaat van een optelling te lang, dan gooit de hardware de voorste bit gewoon weg. Bij −1 + 1 kwam dat goed uit, maar meestal wil je dat niet. Neem opnieuw 4 bits.</p>

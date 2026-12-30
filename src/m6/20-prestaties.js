@@ -1,10 +1,10 @@
 /* Module 6 · performance, associativity, software en overzicht */
 deel(6, 'performance', 'Wat kost een miss?', {
-  lead: 'Je cache mist maar 2% van de keren. Is dat goed genoeg?',
+  lead: 'Een cache die maar 2% van de keren mist, lijkt heel goed. Toch kan de processor dan nog een groot deel van de tijd op het geheugen wachten.',
   bron: 'Opname 06 Les 1, 46:12–50:24 · slides 6, p. 20–21 · boek §5.4',
   bouw(root) {
     const N = 10000, cpi = 2, haal = N * .02, dat = N * .36 * .04, stall = (haal + dat) * 100, tot = N * cpi + stall;
-    tekst(root, `<p>Meestal niet, want elke miss is heel duur. Een vuistregel telt hoeveel cycli de processor op het geheugen wacht:</p>
+    tekst(root, `<p>Elke miss is namelijk heel duur. Een vuistregel telt hoeveel cycli de processor op het geheugen wacht:</p>
       <p class="formule">wachtcycli = toegangen × miss rate × miss penalty</p>
       <p>De Engelse naam is <b>memory-stall cycles</b>. We rekenen een voorbeeld uit voor ${getal(N)} instructies.</p>
       <h2>Een voorbeeld</h2>
@@ -22,12 +22,12 @@ deel(6, 'performance', 'Wat kost een miss?', {
 });
 
 deel(6, 'associativity', 'Meer dan één plaats per block', {
-  lead: 'Words 26 en 18 vechten om dezelfde plaats, terwijl de rest leeg is. Kan dat beter?',
+  lead: 'In een direct-mapped cache kunnen words 26 en 18 elkaar blijven verdringen, terwijl de rest leeg is. Dat vermijd je door een block op meer dan één plaats toe te laten.',
   bron: 'Opname 06 Les 1, 50:24–58:21 · slides 6, p. 22–25 · boek §5.4',
   bouw(root) {
     const V = [26, 18, 26, 10, 26, 18], L = w => Cache.loop({ sets: 8 / w, ways: w, woorden: 1, perWoord: true }, V), r1 = L(1), r2 = L(2), r8 = L(8), M = Cache.missen, set = s => s.na[2].map(x => x.blok).join(' en ');
     const B = w => Cache.bits({ blokken: 1024, ways: w, woorden: 1 });
-    tekst(root, `<p>Ja, door elk block de keuze te geven tussen meerdere plaatsen. Je verdeelt de cache dan in groepjes, de <b>sets</b>. De index kiest een set, en daarbinnen mag het block overal staan. De plaatsen in een set heten <b>ways</b>.</p>
+    tekst(root, `<p>Je verdeelt de cache daarvoor in groepjes, de <b>sets</b>. De index kiest een set, en daarbinnen mag het block overal staan. De plaatsen in een set heten <b>ways</b>.</p>
       <p>De figuur toont vier keer een cache met 8 plaatsen. Blauw zijn de plaatsen waar block 22 mag staan. Een block is hier weer één word.</p>
       ${setfiguur()}
       <p>Met 2 ways zijn er vier sets, en block 22 hoort in set 22 mod 4 = 2. Dat heet <b>2-way set-associative</b>. Is er maar één set, dan mag een block overal staan. Zo’n cache is <b>fully associative</b>.</p>
@@ -54,11 +54,11 @@ deel(6, 'associativity', 'Meer dan één plaats per block', {
 });
 
 deel(6, 'multilevel', 'Een cache achter de cache', {
-  lead: 'Een miss kost honderden cycli. Kan dat goedkoper?',
+  lead: 'Een miss kost honderden cycli, omdat het hoofdgeheugen zo traag is. Met een tweede cache ertussen moet de processor daar veel minder vaak op wachten.',
   bron: 'Opname 06 Les 1, 58:21–1:00:21 · slides 6, p. 26 · boek §5.4',
   bouw(root) {
     const N = 1000, a = 20, b = 5, een = N + a * 400, twee = N + a * 20 + b * 400;
-    tekst(root, `<p>Ja, met een tweede cache tussen de eerste en het hoofdgeheugen. De eerste heet <b>L1</b> en de tweede <b>L2</b>, naar het Engelse <i>level</i>. L2 is trager dan L1, maar groter. Mis je in L1, dan is de kans groot dat L2 het block wel heeft.</p>
+    tekst(root, `<p>Die tweede cache staat tussen de eerste en het hoofdgeheugen. De eerste heet <b>L1</b> en de tweede <b>L2</b>, naar het Engelse <i>level</i>. L2 is trager dan L1, maar groter. Mis je in L1, dan is de kans groot dat L2 het block wel heeft.</p>
       <h2>Een voorbeeld</h2>
       <p>Een processor heeft een CPI van 1 als alles een hit is. Van ${N} instructies missen er ${a} in L1. Naar het hoofdgeheugen gaan kost 400 cycli.</p>
       <p>Nu komt er een L2 bij, die in 20 cycli antwoordt. Van de ${a} misses vindt ze er ${a - b}. De overige ${b} moeten toch naar het hoofdgeheugen. Boven de pijlen staat hoeveel instructies er zo ver raken.</p>
@@ -73,11 +73,11 @@ deel(6, 'multilevel', 'Een cache achter de cache', {
 });
 
 deel(6, 'software', 'Code die de cache helpt', {
-  lead: 'Kan je als programmeur zelf voor minder misses zorgen?',
+  lead: 'Ook als programmeur kan je voor minder misses zorgen. Twee programma’s die hetzelfde berekenen, kunnen daardoor sterk verschillen in snelheid.',
   bron: 'Opname 06 Les 1, 1:00:21–1:06:09 · slides 6, p. 27–30 · boek §5.4',
   bouw(root) {
     const n = 16, [t1, m1] = vermenigvuldig(n, n), [t2, m2] = vermenigvuldig(n, 4), pct = (a, b) => `${Math.round(a / b * 100)}%`;
-    tekst(root, `<p>Ja. Locality hangt af van de volgorde waarin je programma zijn data gebruikt, en die kies je zelf. Een matrix toont dat het best.</p>
+    tekst(root, `<p>Locality hangt af van de volgorde waarin je programma zijn data gebruikt, en die kies je zelf. Een matrix toont dat het best.</p>
       <h2>Rij per rij of kolom per kolom</h2>
       <p>C bewaart een matrix <code>a[8][8]</code> rij per rij. Na <code>a[0][7]</code> komt in het geheugen dus <code>a[1][0]</code>. Deze twee programma’s maken dezelfde som. Enkel de twee lussen zijn van plaats gewisseld.</p>
       ${naast('for (i = 0; i < 8; i++)\n  for (j = 0; j < 8; j++)\n    som += a[i][j];', 'for (j = 0; j < 8; j++)\n  for (i = 0; i < 8; i++)\n    som += a[i][j];', 'Rij per rij', 'Kolom per kolom')}
@@ -104,10 +104,10 @@ deel(6, 'software', 'Code die de cache helpt', {
 });
 
 deel(6, 'framework', 'Vier vragen over elke cache', {
-  lead: 'Hoe beschrijf je een cache zonder iets te vergeten?',
+  lead: 'Er bestaan veel verschillende caches, maar ze verschillen telkens op dezelfde punten. Ken je die, dan kan je elke cache volledig beschrijven.',
   bron: 'Opname 06 Les 1, 1:13:04–1:18:44 · slides 6, p. 32–36 · boek §5.8',
   bouw(root) {
-    tekst(root, `<p>Met vier vragen uit het boek. De antwoorden ken je al, dus dit is meteen een samenvatting.</p>
+    tekst(root, `<p>Het boek doet dat met vier vragen. De antwoorden ken je al, dus dit is meteen een samenvatting.</p>
       <h2>1. Waar mag een block staan?</h2>
       <p>Op één plaats (direct-mapped), op elke way van één set (set-associative), of overal (fully associative).</p>
       <h2>2. Hoe vind je een block?</h2>
@@ -126,11 +126,11 @@ deel(6, 'framework', 'Vier vragen over elke cache', {
 });
 
 deel(6, 'drie', 'Drie soorten misses', {
-  lead: 'Een cache mist te vaak. Moet ze groter worden, of anders ingedeeld?',
+  lead: 'Mist een cache te vaak, dan kan je ze groter maken of anders indelen. Wat het best helpt, hangt af van de oorzaak van de misses.',
   bron: 'Opname 06 Les 1, 1:18:44–1:24:30 · slides 6, p. 37 en 39 · boek §5.8',
   bouw(root) {
     const r = soorten({ sets: 4, ways: 1, woorden: 1, perWoord: true }, [0, 4, 0, 1, 2, 3, 4]);
-    tekst(root, `<p>Dat hangt af van de oorzaak van de misses. Er zijn er drie, en hun Engelse namen beginnen allemaal met een C.</p>
+    tekst(root, `<p>Er zijn drie oorzaken, en hun Engelse namen beginnen allemaal met een C.</p>
       <ul><li>Een <b>compulsory miss</b> of <b>cold-start miss</b> is de allereerste toegang tot een block. Het kan nog niet in de cache zitten.</li><li>Een <b>capacity miss</b> komt doordat de cache te klein is. Het programma gebruikt meer blocks dan erin passen.</li><li>Een <b>conflict miss</b> komt doordat te veel blocks in dezelfde set horen, terwijl er elders nog plaats is.</li></ul>
       <h2>Zo herken je ze</h2>
       <p>Is het de eerste toegang tot het block, dan is de miss compulsory. Zo niet, vergelijk dan met een fully associative cache die even groot is en LRU gebruikt. Mist die ook, dan is het een capacity miss. Is het daar een hit, dan is het een conflict miss.</p>

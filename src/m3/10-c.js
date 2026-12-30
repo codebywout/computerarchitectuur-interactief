@@ -1,6 +1,6 @@
 /* Module 3 · de toolchain en de essentie van C */
 deel(3, 'toolchain', 'De toolchain', {
-  lead: 'Je start een programma dat je net geschreven hebt. Wat is er met je tekst gebeurd voor de processor de eerste instructie uitvoert?',
+  lead: 'De processor begrijpt de tekst niet die je als programmeur schrijft. Voor je programma kan starten, wordt die tekst daarom in enkele stappen omgezet in instructies in het geheugen.',
   bron: 'Opname 03 Les 1, 3:16–10:14 · slides 3, p. 3–4 · boek §2.12',
   bouw(root) {
     tekst(root, `<p>In module 2 schreef je zelf RISC-V. Dat gaat traag, en een kleine fout geeft al vreemde problemen. Meestal schrijf je daarom in een taal zoals Python, Java of C. Die tekst heet <b>broncode</b> (source code), en de processor kan er niets mee.</p>
@@ -18,7 +18,7 @@ deel(3, 'toolchain', 'De toolchain', {
 });
 
 deel(3, 'c', 'C naast Python', {
-  lead: 'Je kent al een programmeertaal. Waarom heb je voor dit hoofdstuk nog een andere nodig?',
+  lead: 'In dit hoofdstuk gebruiken we C, ook al ken je al Python. C toont namelijk hoe je gegevens in het geheugen staan, en dat heb je nodig om te begrijpen hoe een programma vertaald wordt.',
   bron: 'Opname 03 Les 1, 10:14–20:48 · slides 3, p. 6–9',
   bouw(root) {
     tekst(root, `<p>Denk aan een dictionary in Python. Welke bytes stellen die voor, en op welk adres staan ze? Waarschijnlijk heb je geen idee, en om te programmeren hoeft dat ook niet. Python en Java verbergen zulke details. Wie een programma naar machine code wil vertalen, moet ze wel kennen.</p>
@@ -39,10 +39,10 @@ deel(3, 'c', 'C naast Python', {
 });
 
 deel(3, 'types', 'Types in C', {
-  lead: 'Dezelfde byte kan 200 of −56 betekenen. Hoe weet een programma in C welke van de twee?',
+  lead: 'Dezelfde byte kan 200 of −56 betekenen, afhankelijk van hoe je ze leest. In C leg je dat vast door elke variabele een type te geven.',
   bron: 'Opname 03 Les 1, 21:12–38:38 · slides 3, p. 10–12',
   bouw(root) {
-    tekst(root, `<p>Dat weet het door het type. C heeft maar enkele eenvoudige types, de <b>primitive types</b>.</p>
+    tekst(root, `<p>C heeft maar enkele eenvoudige types, de <b>primitive types</b>.</p>
       ${tabel(['Type', 'Bytes', 'Waarvoor'], [['<code>char</code>', 1, 'een teken of een klein geheel getal'], ['<code>short</code>', 2, 'een geheel getal'], ['<code>int</code>', 4, 'een geheel getal'], ['<code>long</code>', 8, 'een geheel getal'], ['<code>float</code>', 4, 'een floating-point getal'], ['<code>double</code>', 8, 'een floating-point getal']])}
       <p>Een <code>short</code>, <code>int</code> of <code>long</code> is signed, dus in two’s complement. Met <code>unsigned</code> ervoor neemt het type evenveel bytes in, maar worden ze als een positief getal gelezen.</p>
       <p>De groottes in de tabel gelden voor RV64. De taal zelf legt ze niet vast, en op RV32 is een <code>long</code> maar 4 bytes. Met <code>sizeof(int)</code> vraag je de grootte op. Moet ze overal gelijk zijn, dan gebruik je types zoals <code>int8_t</code>, <code>uint16_t</code> of <code>uint32_t</code>. Het getal in de naam is het aantal bits, en de u staat voor unsigned.</p>
@@ -69,7 +69,7 @@ deel(3, 'types', 'Types in C', {
 });
 
 deel(3, 'structs', 'Arrays, strings en structs', {
-  lead: 'Je bundelt velden van 1, 4 en 4 bytes. Samen nemen ze 12 bytes in. Waar komen die drie extra bytes vandaan?',
+  lead: 'Vaak horen meerdere waarden bij elkaar, zoals de letters van een naam of de gegevens van één persoon. Hier zie je hoe je ze in C samen bewaart, en hoe ze dan in het geheugen staan.',
   bron: 'Opname 03 Les 1, 38:38–55:01 · slides 3, p. 13–14',
   bouw(root) {
     tekst(root, `<p>C heeft drie manieren om grotere dingen te bouwen: arrays, structs en pointers. De eenvoudigste is de <b>array</b>, een vast aantal waarden van hetzelfde type. In het geheugen staan ze vlak na elkaar, net als in module 2.</p>
@@ -88,7 +88,7 @@ deel(3, 'structs', 'Arrays, strings en structs', {
       ${code('struct Item {\n    char id;\n    int  x;\n    int  y;\n};\n\nstruct Item p;  // variabele van dit type\np.x = 5;        // zet het veld x op 5')}
       <p>De velden staan in het geheugen in de volgorde waarin je ze schrijft. De compiler kent dus de afstand van elk veld tot het begin, en maakt van <code>p.x</code> een vaste offset.</p>
       ${strook([['id', 1], ['padding', 3, 'leeg'], ['x', 4], ['y', 4]], { U: 36, aria: 'id op offset 0, drie bytes padding, x op offset 4 en y op offset 8' })}
-      <p>Hier zie je de drie extra bytes. Een <code>int</code> begint liefst op een veelvoud van 4, dus na <code>id</code> komen er 3 bytes padding. De struct telt daardoor 12 bytes en geen 9.</p>
+      <p>Tussen <code>id</code> en <code>x</code> liggen drie ongebruikte bytes. Een <code>int</code> begint liefst op een veelvoud van 4, dus na <code>id</code> komen er 3 bytes padding. De struct telt daardoor 12 bytes en geen 9.</p>
       <h2>De volgorde telt</h2>
       <p>De compiler mag de velden niet van plaats wisselen, maar jij wel. Neem een char c, een int i en een long l. In die volgorde heb je 16 bytes nodig.</p>
       ${strook([['c', 1], ['', 3, 'leeg'], ['i', 4], ['l', 8]], { U: 22, aria: 'c, drie bytes padding, i en l: samen 16 bytes' })}
@@ -101,7 +101,7 @@ deel(3, 'structs', 'Arrays, strings en structs', {
 });
 
 deel(3, 'pointers', 'Pointers', {
-  lead: 'In Java kan een functie een gewoon getal van haar oproeper nooit veranderen. In C kan dat wel. Hoe?',
+  lead: 'Geef je in C een getal mee aan een functie, dan krijgt ze enkel een kopie. Wil je dat ze jouw variabele zelf aanpast, dan moet je haar zeggen waar die in het geheugen staat.',
   bron: 'Opname 03 Les 1, 1:07:50–1:21:43 · slides 3, p. 15',
   bouw(root) {
     tekst(root, `<p>Stel dat <code>x</code> gelijk is aan 1 en dat je <code>g(x)</code> oproept. Dan krijgt g een kopie van dat getal. Wat ze er ook mee doet, na de oproep is <code>x</code> nog altijd 1. Om <code>x</code> zelf te veranderen, moet g weten <b>waar</b> hij staat.</p>
@@ -127,7 +127,7 @@ deel(3, 'pointers', 'Pointers', {
 });
 
 deel(3, 'pointerrekenen', 'Rekenen met pointers', {
-  lead: 'Een pointer p bevat het adres 1000. Toch is p + 1 de ene keer 1004 en de andere keer 1008. Waarom?',
+  lead: 'Bevat een pointer p het adres 1000, dan is p + 1 soms 1004 en soms 1008. Dat lijkt vreemd, maar het maakt werken met arrays net eenvoudig.',
   bron: 'Opname 03 Les 1, 1:21:43–1:40:51 · slides 3, p. 16–18 · boek §2.14',
   bouw(root) {
     const O = [['c', '01', '1'], ['', '00 00 00', 'padding'], ['i', '02 00 00 00', '2'], ['l', '03 00 00 00<br>04 00 00 00', '0x400000003']];
@@ -164,7 +164,7 @@ deel(3, 'pointerrekenen', 'Rekenen met pointers', {
 });
 
 deel(3, 'malloc', 'Geheugen aanvragen', {
-  lead: 'Je programma vraagt hoeveel getallen er komen, en iemand tikt 100 in. Waar bewaar je die?',
+  lead: 'Stel dat je programma vraagt hoeveel getallen er komen, en dat de gebruiker 100 intikt. Dat aantal kende je niet toen je het programma schreef, dus je kon er vooraf geen plaats voor voorzien.',
   bron: 'Opname 03 Les 1, 1:40:51–1:46:03 en 1:47:43–1:53:31 · slides 3, p. 19 en 21–22',
   bouw(root) {
     tekst(root, `<p>Bij een gewone variabele weet de compiler vooraf hoe groot ze is, en maakt hij er plaats voor. Hier ken je het aantal pas als het programma al loopt. Dan vraag je het geheugen zelf aan met <code>malloc</code> (memory allocation).</p>
@@ -195,10 +195,10 @@ deel(3, 'malloc', 'Geheugen aanvragen', {
 });
 
 deel(3, 'modules', 'Een programma in meerdere bestanden', {
-  lead: 'Je gebruikt in main.c een functie die in list.c staat. De compiler ziet maar één bestand. Hoe weet hij of je ze juist oproept?',
+  lead: 'Grote programma’s verdeel je over meerdere bestanden, maar de C-compiler bekijkt er telkens maar één. Gebruik je in <code>main.c</code> een functie uit <code>list.c</code>, dan moet je hem daarom eerst vertellen hoe die functie eruitziet.',
   bron: 'Opnames 03 Les 1, 1:46:03–1:50:01, en 03 Les 3, 1:27:11–1:28:15 · slides 3, p. 20–22',
   bouw(root) {
-    tekst(root, `<p>Een groot programma bestaat uit veel <code>.c</code>-bestanden. Elk ervan is een <b>compilation unit</b>: de compiler verwerkt het apart, zonder de andere te bekijken. Roep je een functie uit een ander bestand op, dan moet hij toch weten welke types ze verwacht en wat ze teruggeeft. C maakt daarom een onderscheid tussen twee dingen.</p>
+    tekst(root, `<p>Elk <code>.c</code>-bestand is een <b>compilation unit</b>: de compiler verwerkt het apart, zonder de andere te bekijken. Roep je een functie uit een ander bestand op, dan moet hij toch weten welke types ze verwacht en wat ze teruggeeft. C maakt daarom een onderscheid tussen twee dingen.</p>
       <p>Een <b>declaration</b> kondigt een naam en een type aan. Een <b>definition</b> maakt de functie of de variabele ook echt.</p>
       ${naast('int f(int);\nextern int g;', 'int f(int x) {\n    return x + 1;\n}\nint g = 5;', 'Declarations', 'Definitions')}
       <p>De declaration van een functie heet een <b>prototype</b>. Ze mag in elk bestand staan dat de functie gebruikt. De definition staat in precies één bestand.</p>

@@ -21,7 +21,7 @@ const isafiguur = () => tekening(420, 196, 'Drie programma’s bovenaan gebruike
   + ['zuinige processor', 'snelle processor', 'nieuwe processor'].map((t, i) => pijl([[70 + i * 140, 154], [70 + i * 140, 122]]) + doos(4 + i * 140, 156, 132, 36, t, 'groen')).join(''));
 
 deel(1, 'digitaal', 'Eén machine voor alles', {
-  lead: 'Je smartphone is telefoon, kaart, camera en spelconsole tegelijk. Hoe kan één toestel dat allemaal?',
+  lead: 'Met je smartphone bel je, zoek je de weg, neem je foto’s en speel je spelletjes. Dat één toestel dat allemaal kan, komt doordat het elke soort informatie op dezelfde manier bewaart.',
   bron: 'Opname 01 Les 1, 14:16–26:42 · slides 1, p. 3–5 · boek §1.1',
   bouw(root) {
     tekst(root, `<p>Vijftig jaar geleden had je voor elk van die taken een apart toestel nodig. Elke soort informatie werd namelijk op haar eigen manier bewaard: geluid als een groef in een plaat, een foto op lichtgevoelig papier en een tekst in inkt. Een platenspeler kan niets met een foto. Wil je één toestel dat alles kan, dan moet alle informatie dus eerst dezelfde vorm krijgen.</p>
@@ -52,11 +52,11 @@ deel(1, 'digitaal', 'Eén machine voor alles', {
 });
 
 deel(1, 'soorten', 'Soorten computers', {
-  lead: 'Hoeveel computers heb je thuis? Tel ook de wasmachine, de tv en de auto mee.',
+  lead: 'Een computer is niet altijd een laptop of een telefoon: ook je wasmachine, je tv en je auto bevatten er een. Hier zie je welke soorten er zijn en waarin ze verschillen.',
   bron: 'Aanvulling uit het boek §1.1',
   nietles: 'Dit onderdeel staat enkel in het boek.',
   bouw(root) {
-    tekst(root, `<p>Het zijn er waarschijnlijk meer dan je dacht, want de meeste computers zitten verstopt in een ander toestel. Ze gebruiken allemaal dezelfde technologie, maar elk soort dient een ander doel. Daarom letten de ontwerpers telkens op iets anders.</p>
+    tekst(root, `<p>De meeste computers zitten verstopt in een ander toestel. Ze gebruiken allemaal dezelfde technologie, maar elk soort dient een ander doel. Daarom letten de ontwerpers telkens op iets anders.</p>
       ${tabel(['Soort', 'Waarvoor?', 'Wat telt?'], [
         ['<b>Personal computer</b> (PC)', 'één gebruiker, met programma’s van allerlei makers', 'goede prestaties voor een lage prijs'],
         ['<b>Server</b>', 'veel gebruikers tegelijk, via een netwerk', 'veel werk aankunnen en niet uitvallen (<b>dependability</b>)'],
@@ -81,7 +81,7 @@ function computerSchema() {
 }
 
 deel(1, 'computer', 'Wat zit er in een computer?', {
-  lead: 'Een server, een laptop en een smartphone zien er heel anders uit. Wat hebben ze vanbinnen gemeen?',
+  lead: 'Een server, een laptop en een smartphone zien er heel anders uit, maar vanbinnen hebben ze dezelfde soorten onderdelen. Hier zie je welke dat zijn en wat elk ervan doet.',
   bron: 'Opname 01 Les 1, 42:51–44:22 · slides 1, p. 14 · boek §1.4',
   bouw(root) {
     tekst(root, `<p>Bedenk wat een computer moet kunnen, en je vindt de onderdelen zelf. Er moeten gegevens binnenkomen, en daarvoor dient de <b>input</b>, zoals een toetsenbord of een microfoon. Jij moet het resultaat krijgen, en dat doet de <b>output</b>, zoals een scherm of een luidspreker. Ondertussen moeten het programma en zijn gegevens ergens staan, in het <b>memory</b>.</p>
@@ -116,7 +116,7 @@ function lcd(stroom) {
 }
 
 deel(1, 'scherm', 'Input, output en netwerk', {
-  lead: 'Van een typemachine tot een 4K-scherm: hoe komt een programma met al die toestellen overweg?',
+  lead: 'Een programma krijgt gegevens van toestellen zoals een toetsenbord, en stuurt zijn resultaat naar een scherm of een netwerk. Die toestellen zijn sterk veranderd, maar de manier waarop een computer ermee omgaat, bleef bijna dezelfde.',
   bron: 'Opname 01 Les 1, 53:17–55:14 · slides 1, p. 23 · boek §1.4',
   bouw(root) {
     const P = 2048 * 1536, kleur = (n, ...k) => [`<span class="tint" style="background:rgb(${k})"></span> ${n}`, ...k, `<code>${k.map(q => inBits(q)).join(' ')}</code>`];
@@ -148,11 +148,11 @@ deel(1, 'scherm', 'Input, output en netwerk', {
 });
 
 deel(1, 'lagen', 'Abstractielagen', {
-  lead: 'Een processor heeft miljarden onderdelen. Niemand overziet dat. Hoe kan je een computer dan toch begrijpen?',
+  lead: 'Een processor telt miljarden onderdelen, en niemand kan die allemaal tegelijk overzien. Daarom verdeelt men een computer in lagen, zodat je er telkens maar één hoeft te begrijpen.',
   bron: 'Opname 01 Les 1, 26:42–36:19 en 1:02:26–1:02:54 · slides 1, p. 5–7 en 30 · boek §1.2',
   bouw(root) {
     const w = Riscv.codeer({ naam: 'add', rd: 10, rs1: 10, rs2: 11 });
-    tekst(root, `<p>Volledig begrijpen lukt niet. In de les wordt geschat dat op een gewone laptop 100 tot 200 miljoen regels programmacode staan. Lees je elke seconde één regel, dag en nacht, dan ben je voor 100 miljoen regels ruim ${komma(1e8 / 86400 / 365, 0)} jaar bezig. De processor van zo’n laptop telt 1 tot 5 miljard <b>transistoren</b>, piepkleine elektrische schakelaars. In de nieuwste chips zijn het er tientallen miljarden.</p>
+    tekst(root, `<p>Een computer tot in elk detail begrijpen lukt niet. In de les wordt geschat dat op een gewone laptop 100 tot 200 miljoen regels programmacode staan. Lees je elke seconde één regel, dag en nacht, dan ben je voor 100 miljoen regels ruim ${komma(1e8 / 86400 / 365, 0)} jaar bezig. De processor van zo’n laptop telt 1 tot 5 miljard <b>transistoren</b>, piepkleine elektrische schakelaars. In de nieuwste chips zijn het er tientallen miljarden.</p>
       <h2>Details weglaten</h2>
       <p>Dat mensen zulke systemen toch bouwen, komt door <b>abstractie</b>: je laat details weg en houdt enkel over wat je voor een bepaald doel nodig hebt. Je kent dat van een metroplan. Het toont haltes en lijnen, maar geen afstanden of bochten. Voor een reiziger is dat ideaal, voor wie een tunnel moet herstellen is het nutteloos. Beslissen wat je mag weglaten is net het moeilijke, en het hangt af van wat je wil begrijpen.</p>
       <p>Van een computer kan je daarom verschillende beelden maken. Elk beeld heet een <b>abstract machine</b>.</p>
@@ -185,11 +185,11 @@ deel(1, 'lagen', 'Abstractielagen', {
 });
 
 deel(1, 'talen', 'Van C naar nullen en enen', {
-  lead: 'Waarom bouwt men geen processor die rechtstreeks C of Python uitvoert?',
+  lead: 'Je schrijft een programma in een taal zoals C of Python, maar een processor voert enkel heel eenvoudige instructies uit. Hier zie je waarom dat zo is, en hoe je programma toch bij de processor raakt.',
   bron: 'Opname 01 Les 1, 36:19–39:35 · slides 1, p. 8–9 · boek §1.3',
   bouw(root) {
     const X = 5, bits = o => `<code>${inBits(Riscv.codeer(o), 32)}</code>`, h = v => `<code>${v.toString(16).padStart(8, '0')}</code>`, sw = Riscv.codeer({ naam: 'sw', rs1: 2, rs2: 8, imm: 28 });
-    tekst(root, `<p>Omdat dat veel te moeilijk is. In één regel C kunnen haakjes, functies en lussen staan, en een schakeling die dat allemaal begrijpt, zou enorm worden. Heel eenvoudige stappen kan een schakeling wel goed uitvoeren. Zelf schrijven wil je die dan weer niet, omdat je er zo veel nodig hebt. Neem deze functie, die een kwadraat berekent.</p>
+    tekst(root, `<p>Een processor die rechtstreeks C of Python uitvoert, is veel te moeilijk om te bouwen. In één regel C kunnen haakjes, functies en lussen staan, en een schakeling die dat allemaal begrijpt, zou enorm worden. Heel eenvoudige stappen kan een schakeling wel goed uitvoeren. Zelf schrijven wil je die dan weer niet, omdat je er zo veel nodig hebt. Neem deze functie, die een kwadraat berekent.</p>
       ${code('int square(int num) {\n    return num * num;\n}', { titel: 'C' })}
       <p>Dit kan de compiler ervan maken voor een RISC-V-processor. Je hoeft de instructies nog niet te kennen. Kijk enkel hoeveel er nodig zijn en hoe weinig elke instructie doet.</p>
       ${tabel(['Instructies', 'Wat gebeurt er?'], [
@@ -226,7 +226,7 @@ deel(1, 'talen', 'Van C naar nullen en enen', {
 });
 
 deel(1, 'isa', 'ISA en implementatie', {
-  lead: 'Een goedkope en een dure laptop voeren dezelfde programma’s uit, maar niet even snel. Wat is gelijk, en wat verschilt?',
+  lead: 'Een goedkope en een dure laptop voeren dezelfde programma’s uit, ook al is de ene veel sneller. Dat kan omdat wat een processor doet, losstaat van hoe hij gebouwd is.',
   bron: 'Opname 01 Les 1, 32:25–33:16 en 44:22–45:26 · slides 1, p. 6–7 en 15 · boek §1.4 en §1.12',
   bouw(root) {
     tekst(root, `<p>Vergelijk het met een digitale klok. Wat ze doet, kan je beschrijven zonder haar open te maken: ze houdt de tijd bij, toont die en heeft een wekker. Hoe ze dat doet, met een kwartskristal, lampjes en knoppen, is een andere vraag. Bij een processor maak je hetzelfde onderscheid.</p>

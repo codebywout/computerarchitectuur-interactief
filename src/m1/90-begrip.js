@@ -1,6 +1,6 @@
 /* Module 1 · herhaling */
 deel(1, 'begrip', 'Begrip toetsen', {
-  lead: 'Kan je module 1 uitleggen zonder te kijken? Beantwoord elke vraag eerst zelf en klik ze dan open.',
+  lead: 'Met deze vragen ga je na of je module 1 zonder hulp kan uitleggen. Beantwoord elke vraag eerst zelf, en klik ze pas daarna open.',
   bron: 'Herhaling van module 1',
   bouw(root) {
     vragen(root, 'Computers en hun onderdelen', [

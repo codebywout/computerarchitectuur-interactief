@@ -1,6 +1,6 @@
 /* Module 4 · sequential logic */
 deel(4, 'flipflop', 'De klok en de flip-flop', {
-  lead: 'Een ALU vergeet alles zodra zijn ingangen veranderen. Hoe onthoudt een schakeling iets?',
+  lead: 'De circuits tot nu toe vergeten alles zodra hun ingangen veranderen. Een processor moet wel waarden kunnen onthouden, en daarvoor heb je een nieuw onderdeel nodig.',
   bron: 'Opnames 04 Les 1, 28:15–29:17 en 1:23:31–1:41:03, en 04 Les 2, 2:45–6:17 · slides 4, p. 29–33 · boek §A.7–A.8',
   bouw(root) {
     const D = [0, 0, 0, 1, 1, 1, 0, 0, 1, 0, 0, 0, 1, 1, 1], q = [null, ...[0, 1, 2, 3, 4].map(t => D[3 * t + 1])];
@@ -31,13 +31,13 @@ deel(4, 'flipflop', 'De klok en de flip-flop', {
 });
 
 deel(4, 'latches', 'Een flip-flop uit poorten', {
-  lead: 'Een poort heeft geen geheugen. Hoe maak je er dan een flip-flop mee?',
+  lead: 'Een poort heeft zelf geen geheugen. Toch kan je met enkele poorten een bit bewaren, als je ze in een kring met elkaar verbindt.',
   bron: 'Opname 04 Les 1, 1:41:03–2:04:36 · slides 4, p. 34–37 · boek §A.8',
   bouw(root) {
     /* D en klok in stukjes van een zesde cyclus; de klok is hoog in de tweede helft */
     const D = [0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1, 1], hoog = i => i % 6 >= 3; let l = null, f = null;
     const L = D.map((d, i) => (hoog(i) && (l = d), l)), F = D.map((d, i) => (i % 6 === 3 && (f = d), f));
-    tekst(root, `<p>Door een kring te maken. Neem twee NOT-poorten en geef elk de uitgang van de andere als ingang. Staat op de eerste draad 0, dan staat op de tweede 1. Die 1 houdt de eerste op 0. Omgekeerd kan ook, en ook dat blijft zo. Er zijn dus twee toestanden die zichzelf in stand houden, en dat is één bit geheugen. Je kan die bit alleen nog niet veranderen.</p>
+    tekst(root, `<p>Neem twee NOT-poorten en geef elk de uitgang van de andere als ingang. Staat op de eerste draad 0, dan staat op de tweede 1. Die 1 houdt de eerste op 0. Omgekeerd kan ook, en ook dat blijft zo. Er zijn dus twee toestanden die zichzelf in stand houden, en dat is één bit geheugen. Je kan die bit alleen nog niet veranderen.</p>
       <h2>Zetten en wissen</h2>
       <p>Vervang de NOT-poorten daarom door NOR-poorten. Die geven enkel 1 als beide ingangen 0 zijn, en hebben elk een ingang over. Zo krijg je de <b>S-R latch</b>. S staat voor set en R voor reset. De bewaarde bit heet Q, en Q′ is het omgekeerde. Hier is S net 1 gemaakt.</p>
       ${srfiguur(1, 0, 1)}
@@ -61,12 +61,12 @@ deel(4, 'latches', 'Een flip-flop uit poorten', {
 });
 
 deel(4, 'registers', 'Registers in SystemVerilog', {
-  lead: 'Voor een poort bestaat er een woord zoals <code>and</code>. Hoe schrijf je een flip-flop?',
+  lead: 'Een flip-flop verandert enkel op een klokflank, en dat moet je in SystemVerilog kunnen zeggen. Daarvoor bestaat een apart soort blok.',
   bron: 'Opnames 04 Les 1, 2:04:36–2:22:48 en 04 Les 2, 45:32–47:21 · slides 4, p. 38–39',
   bouw(root) {
     const n = [[1, 0]], b = [[1, 0]]; for (let i = 0; i < 3; i++) { const [q, r] = n[i], [s, t] = b[i]; n.push([r, q]); b.push([t, t]); }
     const S = { rst: [1, 0, 0, 0, 0, 1], en: [0, 1, 0, 1, 0, 1], d: [1, 1, 0, 0, 1, 1] }, q = [null]; S.d.forEach((d, i) => q.push(S.rst[i] ? 0 : S.en[i] ? d : q[i]));
-    tekst(root, `<p>Je zegt wanneer een signaal mag veranderen. Dat doe je met een blok <code>always_ff</code>.</p>
+    tekst(root, `<p>In een blok <code>always_ff</code> zeg je wanneer een signaal mag veranderen.</p>
       ${code('module d_ff(\n  input  logic clk, d,\n  output logic q\n);\n  always_ff @(posedge clk)\n    q <= d;\nendmodule')}
       <p><code>@(posedge clk)</code> betekent ‘op elke stijgende flank van clk’. Op dat moment krijgt q de waarde van d. De rest van de tijd staat er niets over q, dus blijft hij wat hij was. Zo maakt de tool er een flip-flop van. Elk signaal dat je in zo’n blok een waarde geeft, wordt een flip-flop of een register.</p>
       <h2>Alles tegelijk</h2>
@@ -89,12 +89,12 @@ deel(4, 'registers', 'Registers in SystemVerilog', {
 });
 
 deel(4, 'tellers', 'Tellen, schuiven en Fibonacci', {
-  lead: 'Een register onthoudt wat je het geeft. Wat als je er iets in steekt dat uit zijn eigen inhoud komt?',
+  lead: 'Een register hoeft zijn nieuwe waarde niet van buiten te krijgen. Je kan ze ook berekenen uit wat er al in staat.',
   bron: 'Opnames 04 Les 1, 2:15:03–2:16:51 en 04 Les 2, 47:21–53:46 · slides 4, p. 40, 50 en 52',
   bouw(root) {
     const s = [1, 0, 1, 1], sch = [[0, 0, 0]]; s.forEach((x, i) => sch.push([sch[i][1], sch[i][2], x]));
     const F = [[0, 1]]; for (let i = 0; i < 6; i++) F.push([F[i][1], F[i][0] + F[i][1]]);
-    tekst(root, `<p>Dan krijg je een circuit dat elke cyclus een stap verder gaat. Het eenvoudigste voorbeeld is een teller, of <b>counter</b>. Een register bewaart het getal, en een optelschakeling maakt er het volgende van.</p>
+    tekst(root, `<p>Zo krijg je een circuit dat elke cyclus een stap verder gaat. Het eenvoudigste voorbeeld is een teller, of <b>counter</b>. Een register bewaart het getal, en een optelschakeling maakt er het volgende van.</p>
       ${tellerfiguur()}
       ${code('module counter(\n  input  logic clk, rst,\n  output logic [3:0] count\n);\n  always_ff @(posedge clk)\n    if (rst) count <= 0;\n    else     count <= count + 1;\nendmodule')}
       <p>In Python zou je <code>count = count + 1</code> in een lus zetten. Hier is er geen lus. De klok zorgt voor de herhaling, en elke flank is één stap. Het register heeft 4 bits en telt dus van 0 tot 15. Na 1111 komt 10000, maar de vijfde bit past er niet in. De teller begint dan weer bij 0.</p>
@@ -114,11 +114,11 @@ deel(4, 'tellers', 'Tellen, schuiven en Fibonacci', {
 });
 
 deel(4, 'testbench', 'Een circuit testen', {
-  lead: 'Een fout in een chip kan je niet meer verbeteren. Hoe weet je vooraf of je circuit werkt?',
+  lead: 'Een fout in een chip kan je achteraf niet meer verbeteren. Daarom laat je een circuit eerst simuleren op een computer, voor het gemaakt wordt.',
   bron: 'Opname 04 Les 2, 9:35–15:24, 19:32–25:41 en 42:48–50:16 · slides 4, p. 43–44, 48–49 en 58',
   bouw(root) {
     const rst = [1, 0, 0, 0, 0, 0], din = [0, 1, 0, 1, 1, 0], c = ['X']; din.forEach((x, i) => c.push(rst[i] ? 0 : c[i] + x));
-    tekst(root, `<p>Je laat het simuleren. Een beschrijving doet uit zichzelf niets, dus iemand moet waarden op de ingangen zetten en de uitgangen nakijken. Dat doet een <b>testbench</b>, een gewoon programma. In deze cursus is het in Python geschreven, met de bibliotheek cocotb. Je krijgt de testbenches, maar je moet ze kunnen lezen.</p>
+    tekst(root, `<p>Een beschrijving doet uit zichzelf niets, dus iemand moet waarden op de ingangen zetten en de uitgangen nakijken. Dat doet een <b>testbench</b>, een gewoon programma. In deze cursus is het in Python geschreven, met de bibliotheek cocotb. Je krijgt de testbenches, maar je moet ze kunnen lezen.</p>
       <p>We testen een AND die uit een NAND en een NOT bestaat.</p>
       ${code('module myand(\n  input  logic x, y,\n  output logic out\n);\n  logic w;\n  nand n1(w, x, y);\n  not  n2(out, w);\nendmodule')}
       ${code('@cocotb.test()\nasync def test_myand(dut):\n  for x in (0, 1):\n    for y in (0, 1):\n      dut.x.value = x\n      dut.y.value = y\n      await Timer(1, "ns")\n      assert dut.out.value == (x & y)', { titel: 'De testbench in Python' })}
@@ -139,12 +139,12 @@ deel(4, 'testbench', 'Een circuit testen', {
 });
 
 deel(4, 'vermenigvuldiger', 'Vermenigvuldigen in stappen', {
-  lead: 'Optellen lukt in één cyclus. Hoe vermenigvuldig je twee getallen van 32 bits?',
+  lead: 'Optellen lukt in één klokcyclus, maar vermenigvuldigen is meer werk. Een eenvoudige schakeling spreidt dat werk over veel cycli, en volgt daarbij dezelfde methode als jij op papier.',
   bron: 'Opname 04 Les 2, 56:14–1:09:27 · slides 4, p. 53–56 · boek §3.3',
   bouw(root) {
     const A = 6, B = 5, R = [['begin', '', bin(A, 8), bin(B, 4), bin(0, 8)]]; let a = A, b = B, p = 0;
     for (let i = 1; i <= 4; i++) { const t = b & 1; if (t) p += a; a <<= 1; b >>= 1; R.push([i, t, bin(a, 8), bin(b, 4), bin(p, 8)]); }
-    tekst(root, `<p>Zoals op papier. Neem 6 × 5, binair 110 × 101. Je overloopt de cijfers van het tweede getal, van rechts naar links. Bij een 1 schrijf je het eerste getal op, telkens een plaats verder naar links. Bij een 0 schrijf je nullen. Daarna tel je alles op.</p>
+    tekst(root, `<p>Neem 6 × 5, binair 110 × 101. Je overloopt de cijfers van het tweede getal, van rechts naar links. Bij een 1 schrijf je het eerste getal op, telkens een plaats verder naar links. Bij een 0 schrijf je nullen. Daarna tel je alles op.</p>
       ${code('      1 1 0      // 6\n    × 1 0 1      // 5\n    -------\n      1 1 0      // bit 0 is 1\n    0 0 0        // bit 1 is 0\n+ 1 1 0          // bit 2 is 1\n  ---------\n  1 1 1 1 0      // 30')}
       <p>Binair is dat makkelijker dan decimaal, want je vermenigvuldigt enkel met 0 of 1. Het eerste getal heet de <b>multiplicand</b>, het tweede de <b>multiplier</b>.</p>
       <h2>Drie registers en een opteller</h2>

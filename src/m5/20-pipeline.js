@@ -2,11 +2,11 @@
 const psT = v => duizend(String(v));
 
 deel(5, 'pipelining', 'Instructies overlappen', {
-  lead: 'Onze processor doet er 800 ps over om één instructie af te werken. Hoe maak je hem vier keer zo snel?',
+  lead: 'Onze processor doet er 800 ps over om één instructie af te werken, en begint pas daarna aan de volgende. Laat je de instructies overlappen, dan werkt hij tot vier keer zo snel.',
   bron: 'Opname 05 Les 2, 2:49–21:10 · slides 5, p. 32–36 · boek §4.6',
   bouw(root) {
     const T = [['<code>lw</code>', 200, 100, 200, 200, 100], ['<code>sw</code>', 200, 100, 200, 200, ''], ['R-type', 200, 100, 200, '', 100], ['<code>beq</code>', 200, 100, 200, '', '']].map(r => [...r, `<b>${r.slice(1).reduce((a, b) => a + +b, 0)}</b>`]), een = n => 800 * n, pijp = n => 200 * (n + 4);
-    tekst(root, `<p>Door aan de volgende instructie te beginnen voor de vorige klaar is. Dat idee ken je van thuis.</p>
+    tekst(root, `<p>De processor begint dan aan een instructie voor de vorige klaar is. Dat idee ken je van thuis.</p>
       <h2>De was</h2>
       <p>Je hebt vier manden was. Elke mand moet gewassen, gedroogd, geplooid en weggelegd worden, en elke stap duurt een halfuur. Werk je mand na mand af, dan duurt dat 4 × 2 = 8 uur.</p>
       <p>Maar na een halfuur is de wasmachine weer vrij. Je kan de tweede mand er al in steken terwijl de eerste droogt. Het blauwe vakje is telkens de wasmachine.</p>
@@ -34,10 +34,10 @@ deel(5, 'pipelining', 'Instructies overlappen', {
 });
 
 deel(5, 'registers', 'Registers tussen de stages', {
-  lead: 'Er zitten vijf instructies tegelijk in de processor. Hoe blijven ze uit elkaar?',
+  lead: 'In een pipeline zitten er vijf instructies tegelijk in de processor. Elke instructie heeft haar eigen gegevens, en die mogen niet door elkaar raken.',
   bron: 'Opname 05 Les 2, 51:07–1:11:04 en 1:17:18–1:20:50 · slides 5, p. 45–57 en 62–64 · boek §4.7',
   bouw(root) {
-    tekst(root, `<p>Met extra registers. In de single-cycle processor staat een instructie de hele cyclus op de draden. In een pipeline gaat dat niet. Terwijl ID de ene instructie leest, haalt IF al de volgende op, en die zou over dezelfde draden komen.</p>
+    tekst(root, `<p>In de single-cycle processor staat een instructie de hele cyclus op de draden. In een pipeline gaat dat niet. Terwijl ID de ene instructie leest, haalt IF al de volgende op, en die zou over dezelfde draden komen.</p>
       <p>Daarom staat er tussen elke twee stages een <b>pipeline register</b>. Op de flank neemt het over wat de stage ervoor berekend heeft. De stage erna werkt daar een cyclus lang mee verder. Een pipeline register krijgt de naam van zijn twee buren.</p>
       ${stagesfiguur()}
       <h2>Een load volgen</h2>
@@ -59,10 +59,10 @@ deel(5, 'registers', 'Registers tussen de stages', {
 });
 
 deel(5, 'diagrammen', 'Een pipeline tekenen', {
-  lead: 'Hoe hou je overzicht over vijf instructies tegelijk?',
+  lead: 'Met vijf instructies tegelijk in de processor raak je snel het overzicht kwijt. Een diagram toont per klokcyclus waar elke instructie zit.',
   bron: 'Opname 05 Les 2, 1:11:04–1:17:18 · slides 5, p. 58–61 · boek §4.7',
   bouw(root) {
-    tekst(root, `<p>Met een diagram. Een rij is een instructie, een kolom is een klokcyclus. Bovenaan staat de oudste instructie. We nemen er vijf die niets van elkaar nodig hebben.</p>
+    tekst(root, `<p>Een rij is een instructie, een kolom is een klokcyclus. Bovenaan staat de oudste instructie. We nemen er vijf die niets van elkaar nodig hebben.</p>
       ${pijpfiguur(VIJF, true, 'Vijf instructies in een pipeline, elk één cyclus later dan de vorige.', { pijlen: false })}
       <p>Dit heet een <b>multiple-clock-cycle</b> diagram, want je ziet meerdere cycli. Je kan het op twee manieren lezen.</p>
       <p>Lees een rij van links naar rechts, en je volgt één instructie. De <code>sub</code> wordt opgehaald in cyclus 2 en schrijft x11 in cyclus 6. Lees een kolom van boven naar onder, en je ziet wat er op één moment gebeurt. In cyclus 5 zijn alle vijf de stages bezig. Boven staat WB, onderaan IF.</p>
@@ -79,11 +79,11 @@ deel(5, 'diagrammen', 'Een pipeline tekenen', {
 });
 
 deel(5, 'hazards', 'Als instructies van elkaar afhangen', {
-  lead: 'Wat als een instructie een waarde nodig heeft die nog niet klaar is?',
+  lead: 'In een pipeline begint een instructie al voor de vorige klaar is. Heeft ze het resultaat van die vorige nodig, dan is dat er soms nog niet.',
   bron: 'Opname 05 Les 2, 21:39–31:53, 43:10–45:15 en 1:20:50–1:27:32 · slides 5, p. 37 en 66–67 · boek §4.6 en §4.8',
   bouw(root) {
     const nop = 'sub x2, x1, x3\nnop\nnop\nand x12, x2, x5';
-    tekst(root, `<p>Dan krijgt ze de oude, en rekent ze gewoon fout verder. Neem deze twee instructies, en stel dat x2 vooraf 10 is en na de <code>sub</code> −20 moet zijn.</p>
+    tekst(root, `<p>Ze leest dan de oude waarde, en rekent daar gewoon mee verder. Neem deze twee instructies, en stel dat x2 vooraf 10 is en na de <code>sub</code> −20 moet zijn.</p>
       ${code('sub x2, x1, x3\nand x12, x2, x5')}
       <p>De <code>sub</code> schrijft x2 in WB, in cyclus 5. De <code>and</code> leest x2 in ID, in cyclus 3. Ze krijgt dus nog 10. Op de single-cycle processor klopte dit programma, en op deze pipeline niet meer. Dat mag nooit.</p>
       <h2>Drie soorten problemen</h2>
@@ -104,10 +104,10 @@ deel(5, 'hazards', 'Als instructies van elkaar afhangen', {
 });
 
 deel(5, 'forwarding', 'Forwarding', {
-  lead: 'Kan je een waarde al gebruiken voor ze in het register staat?',
+  lead: 'Een resultaat komt pas in het register als de instructie bijna klaar is, maar het is al vroeger berekend. Geef je het rechtstreeks door, dan hoeft de volgende instructie er niet op te wachten.',
   bron: 'Opname 05 Les 2, 32:19–35:30 en 1:27:32–1:45:15 · slides 5, p. 38 en 68–71 · boek §4.6 en §4.8',
   bouw(root) {
-    tekst(root, `<p>Ja, want ze bestaat al veel vroeger. In het vorige deel schreef de <code>sub</code> zijn −20 pas in cyclus 5. Maar de ALU berekende die waarde al in cyclus 3. Vanaf dan staat ze in het register EX/MEM. En de <code>and</code> heeft ze pas nodig als zijn eigen EX begint, in cyclus 4.</p>
+    tekst(root, `<p>In het vorige deel schreef de <code>sub</code> zijn −20 pas in cyclus 5. Maar de ALU berekende die waarde al in cyclus 3. Vanaf dan staat ze in het register EX/MEM. En de <code>and</code> heeft ze pas nodig als zijn eigen EX begint, in cyclus 4.</p>
       <p>We kunnen de waarde daar dus rechtstreeks weghalen. Dat heet <b>forwarding</b>, of ook <b>bypassing</b>. In het diagram is elke pijl zo’n doorgegeven waarde.</p>
       ${pijpfiguur(KETEN, true, 'De and krijgt x2 van de sub uit EX/MEM, de or krijgt x2 uit MEM/WB.')}
       <p>De <code>and</code> neemt x2 uit EX/MEM. Een cyclus later is de <code>sub</code> een stage opgeschoven, en neemt de <code>or</code> de waarde uit MEM/WB. De <code>add</code> en de <code>sw</code> lezen gewoon de register file. Niemand hoeft te wachten.</p>
@@ -132,11 +132,11 @@ deel(5, 'forwarding', 'Forwarding', {
 });
 
 deel(5, 'loaduse', 'Wachten op een load', {
-  lead: 'Wanneer helpt forwarding niet?',
+  lead: 'Forwarding geeft een waarde vroeger door, maar dan moet die waarde al bestaan. Vlak na een load is dat niet zo, en dan moet de processor toch wachten.',
   bron: 'Opname 05 Les 2, 35:30–43:10 en 1:45:15–1:55:49 · slides 5, p. 39–40 en 72–74 · boek §4.6 en §4.8',
   bouw(root) {
     const I = 'lw x2, 20(x1)\nand x4, x2, x5\nor x8, x2, x6\nadd x9, x4, x2', A = 'lw  x1, 0(x31)\nlw  x2, 4(x31)\nadd x3, x1, x2\nsw  x3, 12(x31)\nlw  x4, 8(x31)\nadd x5, x1, x4\nsw  x5, 16(x31)', B = 'lw  x1, 0(x31)\nlw  x2, 4(x31)\nlw  x4, 8(x31)\nadd x3, x1, x2\nsw  x3, 12(x31)\nadd x5, x1, x4\nsw  x5, 16(x31)';
-    tekst(root, `<p>Als de waarde nog nergens bestaat. Dat gebeurt vlak na een load. Bij een <code>lw</code> berekent de ALU enkel het adres. De waarde zelf komt pas op het einde van MEM uit het geheugen, in cyclus 4.</p>
+    tekst(root, `<p>Bij een <code>lw</code> berekent de ALU enkel het adres. De waarde zelf komt pas op het einde van MEM uit het geheugen, in cyclus 4.</p>
       <p>Een <code>and</code> vlak erachter wil in het begin van cyclus 4 al rekenen. Dat is te vroeg, en geen enkele draad brengt een waarde terug in de tijd. Dit heet een <b>load-use hazard</b>. Er zit niets anders op dan één cyclus te wachten.</p>
       ${pijpfiguur(I, true, 'De and wacht één cyclus in ID, en de or daarachter in IF.')}
       <p>In cyclus 3 blijft de <code>and</code> in ID, en doet ze die stage in cyclus 4 gewoon opnieuw. De gele vakjes zijn dat verloren werk. De <code>or</code> kan er niet voorbij, en wacht mee in IF. In cyclus 5 staat de waarde in MEM/WB, en brengt forwarding ze naar de ALU.</p>

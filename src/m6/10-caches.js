@@ -1,9 +1,9 @@
 /* Module 6 · geheugenhiërarchie en caches */
 deel(6, 'locality', 'Een geheugen dat groot én snel lijkt', {
-  lead: 'Waarom bouw je niet gewoon één groot en snel geheugen?',
+  lead: 'Het liefst had je één geheugen dat zowel groot als snel is. Zo’n geheugen is onbetaalbaar, maar je kan het wel nabootsen met een klein en een groot geheugen samen.',
   bron: 'Opname 06 Les 1, 2:06–9:37 en 16:34–19:53 · slides 6, p. 3–4 en 9–10 · boek §5.1–5.2',
   bouw(root) {
-    tekst(root, `<p>Omdat dat onbetaalbaar is. Er bestaan verschillende manieren om een bit te bewaren, en de snelle zijn de dure. Dit zijn de vier belangrijkste, met prijzen van 2020.</p>
+    tekst(root, `<p>Er bestaan verschillende manieren om een bit te bewaren, en de snelle zijn de dure. Dit zijn de vier belangrijkste, met prijzen van 2020.</p>
       ${tabel(['Technologie', 'Eén toegang', 'Prijs per GiB'], [['<b>SRAM</b>', '0,5–2,5 ns', '$500–1000'], ['<b>DRAM</b>', '50–70 ns', '$3–6'], ['<b>Flash</b>', '5–50 µs', '$0,06–0,12'], ['<b>Magnetische schijf</b>', '5–20 ms', '$0,01–0,02']])}
       <p>SRAM (static RAM) bewaart elke bit in een klein circuit, zoals de flip-flops uit module 4. DRAM (dynamic RAM) bewaart een bit als een kleine elektrische lading. Het hoofdgeheugen van je computer is DRAM. Flash zit in een SSD, en een magnetische schijf is een klassieke harde schijf.</p>
       <p>Die afweging verdwijnt niet. Was één techniek zowel sneller als goedkoper dan een andere, dan zou niemand die andere nog gebruiken. Wat overblijft, is dus altijd ofwel snel en duur, ofwel traag en goedkoop.</p>
@@ -23,7 +23,7 @@ deel(6, 'locality', 'Een geheugen dat groot én snel lijkt', {
 });
 
 deel(6, 'hierarchie', 'Een cache ertussen', {
-  lead: 'Hoe maak je van een klein snel en een groot traag geheugen één geheel?',
+  lead: 'Een klein geheugen kan snel zijn, een groot geheugen is traag. Combineer je de twee, dan lijkt het voor een programma alsof ook het grote geheugen snel is.',
   bron: 'Opname 06 Les 1, 9:37–16:34 · slides 6, p. 5–7 · boek §5.1',
   bouw(root) {
     tekst(root, `<p>Je zet het kleine geheugen tussen de processor en het grote. Het bewaart een kopie van wat het programma nu gebruikt. Zo’n tussengeheugen heet een <b>cache</b>.</p>
@@ -43,11 +43,11 @@ deel(6, 'hierarchie', 'Een cache ertussen', {
 });
 
 deel(6, 'directmapped', 'Direct-mapped cache', {
-  lead: 'De processor vraagt een word. Hoe weet de cache meteen of ze het heeft?',
+  lead: 'Vraagt de processor een word, dan moet de cache meteen weten of ze het heeft. De eenvoudigste oplossing is dat elk word maar op één plaats in de cache mag staan.',
   bron: 'Opname 06 Les 1, 19:53–35:45 · slides 6, p. 12–14 · boek §5.3',
   bouw(root) {
     const r = Cache.loop({ sets: 8, ways: 1, woorden: 1, perWoord: true }, [22, 26, 22, 26, 16, 3, 16, 18, 16]), w = s => `${bin6(s.tag, 2)} ${bin6(s.index, 3)}`;
-    tekst(root, `<p>Door elk word een vaste plaats te geven. Dan moet ze maar op één plaats kijken. Overal zoeken zou te lang duren, en dan is de winst weg.</p>
+    tekst(root, `<p>De cache moet dan enkel op die plaats kijken. Overal zoeken zou te lang duren, en dan is de winst weg.</p>
       <p>We nemen een kleine cache met 8 plaatsen, en in elke plaats past één word. Het geheugen telt 32 words, met nummers 0 tot 31. Schrijf die nummers in rijen van 8, en de kolom is de plaats in de cache.</p>
       ${plaatsfiguur()}
       <p>Word 22 staat in kolom 6 en hoort dus op plaats 6. Je vindt die plaats met de rest van een deling: 22 = 2 × 8 + 6. In Python is dat <code>22 % 8</code>, en in de cursus schrijft men 22 mod 8. Een cache die zo werkt, heet <b>direct-mapped</b>.</p>
@@ -70,11 +70,11 @@ deel(6, 'directmapped', 'Direct-mapped cache', {
 });
 
 deel(6, 'adres', 'Een adres opsplitsen', {
-  lead: 'Een echt adres telt 32 bits. Welke bits zijn de index en welke de tag?',
+  lead: 'Een echt adres telt 32 bits, en de cache verdeelt die in stukken. Het ene stuk zegt waar ze moet kijken, het andere of het juiste word daar staat.',
   bron: 'Opname 06 Les 1, 35:45–39:22 · slides 6, p. 15 · boek §5.3',
   bouw(root) {
     const b = Cache.bits({ blokken: 1024, woorden: 1 }), A = 8244, s = A.toString(2).padStart(32, '0');
-    tekst(root, `<p>Dat hangt af van de grootte van de cache. Neem er een met 1024 plaatsen van één word. We lezen adres ${getal(A)}.</p>
+    tekst(root, `<p>Hoe groot elk stuk is, hangt af van de grootte van de cache. Neem er een met 1024 plaatsen van één word. We lezen adres ${getal(A)}.</p>
       ${adresfiguur([['tag', b.tag, '', s.slice(0, 20)], ['index', b.n, 'blauw', s.slice(20, 30)], ['offset', b.off, '', s.slice(30)]], `Adres ${A}: 20 bits tag, 10 bits index en 2 bits offset.`)}
       <p>Begin rechts. Een adres telt bytes, en een word heeft er 4. De laatste 2 bits zeggen welke byte van het word je bedoelt. Dat is de <b>offset</b>, en om te zoeken heeft de cache die niet nodig.</p>
       <p>De volgende bits zijn de index. Om uit 1024 plaatsen te kiezen heb je 10 bits nodig, want 2<sup>10</sup> = 1024. Hier staat er ${parseInt(s.slice(20, 30), 2)}. De ${b.tag} bits die overblijven, zijn de tag. Die is hier ${parseInt(s.slice(0, 20), 2)}.</p>
@@ -94,12 +94,12 @@ deel(6, 'adres', 'Een adres opsplitsen', {
 });
 
 deel(6, 'blokken', 'Grotere blocks', {
-  lead: 'Een lus leest een array. Moet elk nieuw element dan een miss zijn?',
+  lead: 'Een programma dat een array overloopt, leest words die vlak na elkaar in het geheugen staan. Brengt de cache bij een miss meteen de buren mee, dan zijn de volgende toegangen hits.',
   bron: 'Opname 06 Les 1, 39:22–42:21 · slides 6, p. 16 · boek §5.3',
   bouw(root) {
     const b = Cache.bits({ blokken: 64, woorden: 4 }), A = 1200, s = A.toString(2).padStart(32, '0'), blok = A / 16, maten = [1, 2, 4, 8, 16];
     const T = Array.from({ length: 16 }, (_, i) => [i * 4, (68 + i) * 4]).flat(), twee = maten.map(w => Cache.missen(Cache.loop({ sets: 16 / w, ways: 1, woorden: w }, T, true)));
-    tekst(root, `<p>Nee, als je bij een miss meteen de buren meebrengt. Tot nu was een block één word, en dan helpt enkel temporal locality. Met blocks van meerdere words gebruik je ook spatial locality.</p>
+    tekst(root, `<p>Tot nu was een block één word, en dan helpt enkel temporal locality. Met blocks van meerdere words gebruik je ook spatial locality.</p>
       <p>Hier leest een programma 16 words na elkaar uit een lege cache. In de cache passen telkens 16 words, en enkel de grootte van de blocks verschilt. Blauw is een hit, en × is een miss.</p>
       ${blockfiguur()}
       <p>Met blocks van 4 words haalt de eerste miss ook words 1, 2 en 3 binnen. De volgende drie toegangen zijn dan hits. In echte caches is een block vaak 16 tot 64 bytes groot.</p>
@@ -120,10 +120,10 @@ deel(6, 'blokken', 'Grotere blocks', {
 });
 
 deel(6, 'schrijven', 'Misses en writes', {
-  lead: 'Wat doet de processor bij een miss? En wat als hij schrijft in plaats van leest?',
+  lead: 'Bij een hit krijgt de processor zijn data meteen. Hier bekijken we wat er bij een miss gebeurt, en wat er verandert als de processor schrijft in plaats van leest.',
   bron: 'Opname 06 Les 1, 42:21–46:12 · slides 6, p. 17–18 en 36 · boek §5.3',
   bouw(root) {
-    tekst(root, `<p>Bij een miss wacht hij. De cache doet ondertussen drie dingen:</p>
+    tekst(root, `<p>Bij een miss wacht de processor. De cache doet ondertussen drie dingen:</p>
       <ol><li>Ze stuurt het adres naar het hoofdgeheugen.</li><li>Ze wacht op het antwoord, al snel honderden cycli.</li><li>Ze zet het block op zijn plaats, met zijn tag, en zet de valid bit op 1.</li></ol>
       <p>Daarna gebeurt de toegang opnieuw, en nu is het een hit. Onze pipeline staat al die tijd stil. Dat is een stall zoals bij een <a href="#m5-loaduse">load-use hazard</a>, maar veel langer. Een processor met out-of-order execution voert intussen andere instructies uit. Dat is een belangrijke reden om er zo een te bouwen.</p>
       <h2>Schrijven</h2>

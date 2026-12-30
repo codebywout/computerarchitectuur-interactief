@@ -1,6 +1,6 @@
 /* Module 3 · compileren naar RISC-V */
 deel(3, 'compiler', 'De compiler', {
-  lead: 'Een bestand in C bevat variabelen en functies. Wat blijft daarvan over in assembly?',
+  lead: 'De compiler zet een bestand in C om in assembly. Wat hij daarbij doet, zie je het best als je een klein programma naast het resultaat legt.',
   bron: 'Opname 03 Les 2, 4:23–8:30 en 1:21:56–1:23:19 · slides 3, p. 25–26 en 37 · boek §2.12',
   bouw(root) {
     tekst(root, `<p>Van de vier programma’s is de compiler veruit het ingewikkeldste. Toch is het resultaat eenvoudig te beschrijven. Hij krijgt één compilation unit, en die bestaat uit globale variabelen en functies. Dit is er een met drie variabelen en één functie.</p>
@@ -18,10 +18,10 @@ deel(3, 'compiler', 'De compiler', {
 });
 
 deel(3, 'calling', 'Calling conventions', {
-  lead: 'Twee functies zijn apart vertaald en delen dezelfde 32 registers. Hoe blijven ze van elkaars waarden af?',
+  lead: 'Alle functies gebruiken dezelfde 32 registers, ook als ze apart vertaald zijn. Zonder afspraken zou de ene functie dus waarden overschrijven die de andere nog nodig heeft.',
   bron: 'Opname 03 Les 2, 8:30–27:06, 44:12–49:36 en 1:11:18–1:13:26 · slides 3, p. 27–28 en 30 · boek §2.8',
   bouw(root) {
-    tekst(root, `<p>Door afspraken te maken die voor elke functie gelden, ook als ze door een andere compiler vertaald is. Dat zijn de <b>calling conventions</b>. In <a href="#m2-functies">module 2</a> zag je ze al kort. Nu bekijken we waarom ze zo zijn.</p>
+    tekst(root, `<p>Daarom gelden er voor elke functie dezelfde afspraken, ook als ze door een andere compiler vertaald is. Dat zijn de <b>calling conventions</b>. In <a href="#m2-functies">module 2</a> zag je ze al kort. Nu bekijken we waarom ze zo zijn.</p>
       <h2>Argumenten en resultaat</h2>
       <p>De eerste acht argumenten staan in <code>a0</code> tot <code>a7</code>, het resultaat komt in <code>a0</code>, en het return address staat in <code>ra</code>. Een argument moet dan wel in een register passen. Van een array geeft de caller daarom enkel het adres mee. Ook van een grote struct gaat er een adres mee, dat van een kopie. Heeft een functie meer dan acht argumenten, dan komt de rest op de stack.</p>
       ${naast('long f(long x, long y) {\n    return x + y;\n}\n\nlong h() {\n    return f(3, 4);\n}', 'f:\n    add  a0, a0, a1\n    ret\nh:\n    addi sp, sp, -16\n    sd   ra, 8(sp)\n    li   a0, 3\n    li   a1, 4\n    call f\n    ld   ra, 8(sp)\n    addi sp, sp, 16\n    ret')}
@@ -44,7 +44,7 @@ deel(3, 'calling', 'Calling conventions', {
 });
 
 deel(3, 'frames', 'Stack frames', {
-  lead: 'Een functie roept zichzelf op. Hoe blijven haar variabelen gescheiden van die van de vorige oproep?',
+  lead: 'Als een functie zichzelf oproept, zijn er meerdere oproepen tegelijk bezig. Elke oproep heeft haar eigen lokale variabelen, en die mogen niet op dezelfde plaats staan.',
   bron: 'Opname 03 Les 2, 27:06–44:12 · slides 3, p. 29 · boek §2.8',
   bouw(root) {
     tekst(root, `<p>Een globale variabele heeft één vaste plaats in <code>.data</code>. Voor een lokale variabele kan dat niet, want elke oproep heeft haar eigen exemplaar. Daarom reserveert elke oproep bij het begin een blok op de stack, haar <b>stack frame</b> of <b>activation record</b>. Op het einde geeft ze het weer vrij.</p>
@@ -74,7 +74,7 @@ deel(3, 'frames', 'Stack frames', {
 });
 
 deel(3, 'expressies', 'Uitdrukkingen en toekenningen', {
-  lead: 'In g = g + 1 staat twee keer dezelfde naam. Waarom betekent ze links iets anders dan rechts?',
+  lead: 'In <code>g = g + 1</code> staat twee keer dezelfde naam. Rechts bedoel je de waarde van g, links de plaats waar het resultaat komt, en de compiler moet die twee dus anders vertalen.',
   bron: 'Opname 03 Les 2, 49:36–57:32, 1:11:18–1:13:26 en 1:17:26–1:21:56 · slides 3, p. 31–33 en 36',
   bouw(root) {
     tekst(root, `<p>Een uitdrukking (expression) is een stuk code met een waarde, zoals <code>g + 1</code>. De compiler berekent eerst de deeluitdrukkingen en combineert ze daarna. Van elke naam moet hij weten waar de waarde staat. Een parameter staat bij het begin in een register, en een globale variabele staat in het geheugen.</p>
@@ -100,7 +100,7 @@ deel(3, 'expressies', 'Uitdrukkingen en toekenningen', {
 });
 
 deel(3, 'controle', 'If en while', {
-  lead: 'In module 2 vertaalde je if en while met de hand. Welk recept werkt voor elke voorwaarde en elk blok?',
+  lead: 'In module 2 zette je if en while zelf om in sprongen. Een compiler doet hetzelfde, maar met een vast recept dat voor elke voorwaarde en elk blok werkt.',
   bron: 'Opname 03 Les 2, 1:13:26–1:17:26 · slides 3, p. 34–35 · boek §2.7',
   bouw(root) {
     const W = 'f:\n  li   a4, 0         # sum = 0\n  li   a5, 0         # i = 0\n  j    l_cond\nl_loop:\n  add  a4, a4, a5    # sum = sum + i\n  addi a5, a5, 1     # i = i + 1\nl_cond:\n  blt  a5, a0, l_loop\n  mv   a0, a4';
