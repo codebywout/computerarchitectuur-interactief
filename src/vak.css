@@ -79,6 +79,8 @@ textarea{display:block;width:100%;min-height:300px;padding:10px 12px;resize:vert
 .stroom :is(rect,.ruit){fill:var(--vul);stroke:var(--veld)}.stroom .pijl{fill:none;stroke:var(--veld-sterk);stroke-width:2}
 .floatlijn path:not(.aslijn){stroke:var(--stam);stroke-width:2}.floatlijn path.d:not(.aslijn){stroke:var(--vast-groen)}
 .ascii :is(th,td){padding:3px 7px;text-align:center}
+/* module 3: pijlen in een geheugenfiguur */
+.wijs path{fill:none;stroke:var(--veld-sterk);stroke-width:2}.wijs .punt{fill:var(--veld-sterk);stroke:none}.wijs .links{text-anchor:start}.wijs .rechts{text-anchor:end}
 /* doorlopend hoofdstuk: één kolom, geen kaarten of gekleurde vlakken */
 .handboek.doorlopend{max-width:760px}.doorlopend .prose>*{max-width:none}
 .doorlopend .vak{background:none;border:0;border-block:1px solid var(--rand);border-radius:0;padding:16px 0}.doorlopend .schuif{--vlak:var(--bg)}

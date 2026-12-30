@@ -7,6 +7,37 @@ const code = (t, { merk = [], titel = '' } = {}) => `${titel ? `<p class="codeti
 const naast = (a, b, ta = 'C', tb = 'RISC-V') => `<div class="naast"><div>${code(a, { titel: ta })}</div><div>${code(b, { titel: tb })}</div></div>`;
 
 const regNamen = l => l.map(r => typeof r === 'string' ? Riscv.reg(r) : r);
+
+/* Uitgewerkte voorbeelden: tabellen die de simulator berekent */
+const toonGetal = v => v >= 0x10000n && v < 0x90000n ? Riscv.hex(v, 5) : Riscv.getal(v);
+/* Geheugenplaatsen als kolommen: [[kop, label of adres, afstand in bytes, grootte]] */
+const plaatsen = (p, m, mem) => mem.map(([, label, af, n]) => { let v = 0n; for (let i = 0; i < n; i++) v |= BigInt(m.mem.get((p.labels[label] ?? label) + af + i) || 0) << BigInt(8 * i); return toonGetal(BigInt.asIntN(8 * n, v)); });
+/* Voert een programma uit en toont na elke regel de registers. Wat verandert, staat vet.
+   Een pseudo-instruction die uit twee instructies bestaat, krijgt één rij. Met van en tot (labels) toon je enkel dat stuk. */
+function verloop(bron, regs, { start = {}, mem = [], max = 40, van, tot } = {}) {
+  const p = Riscv.assembleer(bron, 64), m = Riscv.machine(p, start), nr = regNamen(regs), rijen = [];
+  while (van && m.pc !== p.labels[van] && !m.klaar) m.stap();
+  const stand = () => [...nr.map(r => toonGetal(m.x[r])), ...plaatsen(p, m, mem)];
+  let vorig = stand(), regel = -1; rijen.push(['<span class="zacht">begin</span>', ...vorig]);
+  for (let k = 0; k < max && !m.klaar && !(tot && m.pc === p.labels[tot]); k++) {
+    const r = m.stap(); if (!r) break; const nu = stand();
+    if (r.i.regel === regel && !r.sprong) { rijen.pop(); vorig = rijen.at(-1).slice(1).map(t => t.replace(/<\/?b>/g, '')); }
+    rijen.push([`<code>${r.i.tekst}</code>`, ...nu.map((t, i) => t === vorig[i] ? t : `<b>${t}</b>`)]); vorig = nu; regel = r.i.regel;
+  }
+  return tabel(['Na', ...regs.map(r => `<code>${r}</code>`), ...mem.map(q => q[0])], rijen);
+}
+/* Registers telkens als het programma bij een label komt: één rij per ronde van een lus */
+function rondes(bron, label, regs, { start = {}, mem = [], kop = regs, max = 300, eerste = 'Test' } = {}) {
+  const p = Riscv.assembleer(bron, 64), m = Riscv.machine(p, start), nr = regNamen(regs), rijen = [];
+  for (let k = 0; k < max && !m.klaar; k++) { if (m.pc === p.labels[label]) rijen.push([`${rijen.length + 1}`, ...nr.map(r => toonGetal(m.x[r])), ...plaatsen(p, m, mem)]); m.stap(); }
+  return tabel([eerste, ...kop, ...mem.map(q => q[0])], rijen);
+}
+/* Een programma met het adres van elke regel ervoor. Labels krijgen een eigen rij. */
+function metAdres(bron) {
+  const p = Riscv.assembleer(bron, 64), rijen = [], gezien = new Set();
+  p.instr.forEach(i => { Object.entries(p.labels).filter(([, a]) => a === i.adres).forEach(([l]) => rijen.push(['', `<code>${l}:</code>`])); if (!gezien.has(i.regel)) rijen.push([Riscv.hex(i.adres, 5), `<code>${i.tekst.replace(/\s+/g, ' ')}</code>`]); gezien.add(i.regel); });
+  return tabel(['Adres', 'Instructie'], rijen);
+}
 const regTabel = (x, lijst, { nieuw = 0, x1 = false } = {}) => `<table class="regs">${lijst.map(r => `<tr class="${r === nieuw ? 'nieuw' : ''}"><th scope="row">${x1 ? `x${r}` : Riscv.ABI[r]}</th><td>${r === 2 || r === 8 && x[r] > 0x70000n || x[r] >= 0x10000n && x[r] < 0x90000n ? Riscv.hex(x[r], 5) : Riscv.getal(x[r])}</td></tr>`).join('')}</table>`;
 /* Stukken geheugen. zicht: [{ naam, adres (getal of label), n, maat, namen, hex, omlaag }] */
 function geheugen(p, m, zicht, { schrijf, lees } = {}) {

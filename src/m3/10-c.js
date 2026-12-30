@@ -1,112 +1,216 @@
-/* Module 3 · de essentie van C */
+/* Module 3 · de toolchain en de essentie van C */
 deel(3, 'toolchain', 'De toolchain', {
-  lead: 'Tussen je broncode en een lopend programma zitten <b>vier programma’s</b>.',
-  bron: 'Slides 3 · boek §2.12',
+  lead: 'Je start een programma dat je net geschreven hebt. Wat is er met je tekst gebeurd voor de processor de eerste instructie uitvoert?',
+  bron: 'Opname 03 Les 1, 3:16–10:14 · slides 3, p. 3–4 · boek §2.12',
   bouw(root) {
-    tekst(root, `<p>In module 2 schreef je zelf RISC-V. Meestal doe je dat niet: je schrijft C, Python of Java en laat de vertaling aan andere programma’s over. Toch moet het geheugen van de machine uiteindelijk gevuld zijn met machine code en met data in bits, want iets anders kan de processor niet uitvoeren. De programma’s die je broncode tot daar brengen, heten samen de <b>toolchain</b>. Voor C zijn het er vier, die elkaars uitvoer als invoer nemen:</p>
-      ${keten([['file.c', 'broncode'], ['compiler', '', 'prog'], ['file.s', 'assembly'], ['assembler', '', 'prog'], ['file.o', 'object module'], ['linker', '', 'prog'], ['file', 'executable'], ['loader', '', 'prog'], ['geheugen', 'lopend programma']])}
-      <p>De <b>compiler</b> vertaalt C naar assembly zoals je die zelf al schreef. De <b>assembler</b> zet die assembly om in machine code en bewaart het resultaat in een <b>object module</b>. Een groot programma bestaat uit veel bronbestanden, die elk zo’n module opleveren. De <b>linker</b> voegt al die modules, samen met de bibliotheken die je gebruikt (zoals <code>lib.a</code>), samen tot één <b>executable</b>. De <b>loader</b> ten slotte zet die executable in het geheugen en start haar.</p>
-      <p>Vier stappen lijken omslachtig, maar elke stap heeft één taak en een vaste vorm voor wat erin en eruit gaat. Daardoor kan een andere programmeertaal dezelfde assembler en linker gebruiken. En wie één bestand van de honderd aanpast, hoeft enkel dat ene opnieuw te compileren en te assembleren, en daarna alles opnieuw te linken. Dat heet <b>separate compilation</b>.</p>
-      <p>Deze module volgt die weg. Ze begint bij het vertrekpunt, de taal C, omdat je niet kan begrijpen wat een compiler maakt zonder te weten wat er in het geheugen moet komen. Daarna volgt elk van de vier programma’s, en tot slot bekijk je een kleine toolchain die je volledig kan lezen.</p>`);
-    check(root, 'Je past één van de drie .c-bestanden van een programma aan. Wat moet opnieuw gebeuren?', [['Alles', 'De andere object modules zijn nog geldig.'], ['Dat bestand compileren en assembleren, en alles opnieuw linken', ''], ['Enkel linken', 'De object module van het aangepaste bestand is verouderd.']], 1);
+    tekst(root, `<p>In module 2 schreef je zelf RISC-V. Dat gaat traag, en een kleine fout geeft al vreemde problemen. Meestal schrijf je daarom in een taal zoals Python, Java of C. Die tekst heet <b>broncode</b> (source code), en de processor kan er niets mee.</p>
+      <p>Hij voert enkel machine code uit, en die moet als bits in het geheugen staan, samen met de data. De programma’s die je broncode tot daar brengen, heten samen de <b>toolchain</b>. Voor C zijn het er vier, en elk werkt verder met wat het vorige maakte.</p>
+      ${keten([['compiler', '', 'prog'], ['assembler', '', 'prog'], ['linker', '', 'prog'], ['loader', '', 'prog']])}
+      ${tabel(['Programma', 'Krijgt', 'Maakt'], [['<b>Compiler</b>', 'C (<code>file.c</code>)', 'assembly (<code>file.s</code>)'], ['<b>Assembler</b>', 'die assembly', 'een <b>object module</b> (<code>file.o</code>): de machine code van dat ene bestand'], ['<b>Linker</b>', 'alle object modules en bibliotheken (<code>lib.a</code>)', 'een <b>executable</b>: één volledig programma'], ['<b>Loader</b>', 'de executable', 'een programma in het geheugen, klaar om te starten']])}
+      <p>Een <b>bibliotheek</b> (library) is code die iemand anders al geschreven en vertaald heeft, bijvoorbeeld om tekst op het scherm te zetten.</p>
+      <h2>Waarom niet in één keer?</h2>
+      <p>Stappen maken het werk eenvoudiger. Een if vertalen naar assembly is makkelijker dan meteen naar bits. Er is ook een belangrijkere reden. Je schrijft bijna nooit een volledig programma. In een team werken anderen aan de rest, en zelfs een programma dat enkel ‘Hello’ toont, gebruikt een functie uit een bibliotheek.</p>
+      <p>Elk bestand moet je dus apart kunnen vertalen, ook als de andere stukken nog ontbreken. Dat heet <b>separate compilation</b>. Stel dat een programma uit honderd bestanden bestaat en dat je er één aanpast. Dan gaat enkel dat ene opnieuw door de compiler en de assembler. Daarna past de linker de honderd object modules weer in elkaar.</p>
+      <p>Omdat elke stap een vaste in- en uitvoer heeft, kan je ze ook los van elkaar vervangen. Een compiler voor een andere taal kan bijvoorbeeld dezelfde assembler en linker gebruiken.</p>
+      <p>We volgen de weg in dezelfde volgorde, en beginnen dus bij de broncode. Daarvoor gebruiken we C, een taal die je misschien nog niet kent.</p>`);
+    kern(root, ['De <b>toolchain</b> brengt broncode tot in het geheugen: compiler, assembler, linker en loader.', 'De compiler maakt assembly, de assembler een <b>object module</b>, de linker een <b>executable</b>. De loader start die.', '<b>Separate compilation</b>: elk bestand wordt apart vertaald, en de linker voegt alles samen.']);
+  },
+});
+
+deel(3, 'c', 'C naast Python', {
+  lead: 'Je kent al een programmeertaal. Waarom heb je voor dit hoofdstuk nog een andere nodig?',
+  bron: 'Opname 03 Les 1, 10:14–20:48 · slides 3, p. 6–9',
+  bouw(root) {
+    tekst(root, `<p>Denk aan een dictionary in Python. Welke bytes stellen die voor, en op welk adres staan ze? Waarschijnlijk heb je geen idee, en om te programmeren hoeft dat ook niet. Python en Java verbergen zulke details. Wie een programma naar machine code wil vertalen, moet ze wel kennen.</p>
+      <p>In C kan je van elke variabele zeggen hoe groot ze is en waar ze staat. C staat van alle gestructureerde talen het dichtst bij de hardware, en is daardoor vrij rechtstreeks naar RISC-V te vertalen. We gebruiken er enkel een klein deel van. Lijsten en dictionaries kan je daar zelf mee bouwen, en dan worden ze vanzelf mee vertaald.</p>
+      <h2>Dezelfde bouw</h2>
+      <p>Zet je een programma in C en in Python naast elkaar, dan zie je vooral gelijkenissen. Deze functie zoekt het eerste Fibonacci-getal dat minstens n is.</p>
+      ${naast('#include <stdio.h>\n\nint fib(int n) {\n    int f1 = 1;\n    int f2 = 1;\n    while (f2 < n) {\n        int temp = f2;\n        f2 = f2 + f1;\n        f1 = temp;\n    }\n    return f2;\n}\n\nint main() {\n    printf("%d\\n", fib(100));\n    return 0;\n}', 'def fib(n):\n    f1 = 1\n    f2 = 1\n    while f2 < n:\n        temp = f2\n        f2 = f2 + f1\n        f1 = temp\n    return f2\n\ndef main():\n    print(fib(100))\n\nmain()', 'C', 'Python')}
+      <p>Allebei tonen ze 144. Een programma in C bestaat uit functies en globale variabelen, en begint altijd bij <code>main</code>. Functies kunnen elkaar en zichzelf oproepen, en if en while werken zoals je gewoon bent. Enkel de schrijfwijze verschilt.</p>
+      ${tabel(['In C', 'Betekenis'], [['<code>int n</code>', 'het <b>type</b> staat voor de naam: n is een geheel getal'], ['<code>int fib(int n)</code>', 'fib krijgt een int en geeft een int terug'], ['<code>void f()</code>', 'f krijgt niets en geeft niets terug'], ['<code>x = 5;</code>', 'elke opdracht eindigt op een puntkomma'], ['<code>{ … }</code>', 'een blok; inspringen doe je enkel voor de lezer'], ['<code>// …</code> of <code>/* … */</code>', 'commentaar'], ['<code>for (i = 0; i &lt; n; i++)</code>', 'een lus: begin, voorwaarde en stap; <code>i++</code> is kort voor <code>i = i + 1</code>']])}
+      <p><code>printf</code> zet tekst op het scherm. Op de plaats van <code>%d</code> komt een getal, en <code>\\n</code> begint een nieuwe regel. De regel met <code>#include</code> maakt die functie bekend. Hoe dat werkt, lees je bij <a href="#m3-modules">programma’s in meerdere bestanden</a>.</p>
+      <h2>Andere data</h2>
+      <p>Het echte verschil zit in de variabelen. Neem een functie <code>fact(n)</code> die 1 · 2 · … · n berekent.</p>
+      ${naast('int v = 12;\nv = fact(100);   // overflow', 'v = 12\nv = fact(100)    # past altijd\nv = [2, 3, 5]    # mag ook', 'C', 'Python')}
+      <p>Het product van 1 tot 100 telt 158 cijfers. Python maakt daar plaats voor, en zet er evengoed een lijst in. In C is <code>v</code> een <code>int</code> van 4 bytes. Net als in een register past het getal er niet in, en blijven enkel de laagste 32 bits over. Die zijn hier allemaal 0, dus v wordt 0.</p>
+      <p>Elke variabele en elke parameter heeft in C dus een type, en dat ligt vast. Het zegt twee dingen: hoeveel bytes de waarde inneemt, en hoe je die bytes leest.</p>`);
+    kern(root, ['C toont wat Python verbergt: hoe data als bytes in het geheugen staat.', 'De bouw van een programma is dezelfde: functies, if, while en oproepen, met <code>main</code> als begin.', 'Een <b>type</b> bepaalt de grootte in bytes en hoe je die bytes leest.']);
   },
 });
 
 deel(3, 'types', 'Types in C', {
-  lead: 'Een <b>type</b> zegt twee dingen: hoeveel bytes een waarde neemt, en hoe je die bytes leest.',
-  bron: 'Slides 3 · les 3.1',
+  lead: 'Dezelfde byte kan 200 of −56 betekenen. Hoe weet een programma in C welke van de twee?',
+  bron: 'Opname 03 Les 1, 21:12–38:38 · slides 3, p. 10–12',
   bouw(root) {
-    tekst(root, `<p>Neem een regel als <code>v = fact(100)</code>, waarbij <code>fact(n)</code> het product 1 · 2 · … · n berekent. In Python werkt die gewoon, want een variabele mag daar om het even welke waarde bevatten, hoe groot ook. In C past het resultaat niet. De variabele <code>v</code> is als <code>int</code> gedeclareerd, heeft 4 bytes, en de rest van het getal gaat verloren (<b>overflow</b>).</p>
-      ${naast('int v = 12;\nv = fact(100);   // past niet in 4 bytes', 'v = 12\nv = fact(100)    # past altijd\nv = [2, 3, 5]    # ander type mag', 'C', 'Python')}
-      <p>Voor de rest lijken de twee talen goed op elkaar. Een programma bestaat uit functies, toekenningen, if en while. Het verschil zit in de data. Python en Java verbergen hoe een waarde in het geheugen staat, en als programmeur hoef je dat ook niet te weten. In C kan je het wel weten. Elke variabele heeft een vast type, en dus kan je voor elke waarde zeggen hoeveel bytes ze neemt en welke bits erin staan. Daardoor kan C bijna regel per regel naar RISC-V vertaald worden. We gebruiken er maar een klein deel van. De hogere constructies van andere talen kan je daarmee zelf opbouwen.</p>
-      <p>De schrijfwijze van C verschilt wat van Python. Het type staat voor de naam, elke opdracht eindigt op <code>;</code> en een blok staat tussen accolades. Na <code>//</code> volgt commentaar. <code>for (int i = 0; i < n; i++)</code> is een lus waarin i van 0 tot n − 1 loopt. <code>void</code> voor een functie betekent dat ze niets teruggeeft.</p>
-      <p>De eenvoudige types van C zijn deze:</p>
-      ${tabel(['Type', 'Bytes (RV64)', 'Betekenis'], [['<code>char</code>', 1, 'teken of klein geheel getal'], ['<code>short</code>', 2, 'geheel getal'], ['<code>int</code>', 4, 'geheel getal'], ['<code>long</code>', '8 (4 op RV32)', 'geheel getal'], ['<code>float</code>', 4, 'floating point'], ['<code>double</code>', 8, 'floating point']])}
-      <p>De gehele types zijn standaard <b>signed</b> (two’s complement, zie <a href="#m2-bits">module 2</a>) en bestaan ook als <code>unsigned</code>: evenveel bytes, maar anders gelezen. De taal zelf legt de groottes niet vast. De tabel geldt voor RV64, en op een andere machine kan <code>long</code> dus 4 bytes zijn. Met <code>sizeof(t)</code> vraag je de grootte op. Moet de grootte overal dezelfde zijn, gebruik dan <code>int8_t</code>, <code>uint16_t</code>, <code>int32_t</code> en verwante types uit <code>&lt;stdint.h&gt;</code>, waarbij het getal het aantal bits is.</p>
-      <p>Dat een type ook zegt hoe je de bits leest, zie je in het programma hieronder. Het begint bij de functie <code>main</code>. <code>printf</code> toont tekst op het scherm, en vervangt elke <code>%u</code>, <code>%d</code> of <code>%lu</code> door een getal. De regels met <code>#include</code> halen zulke functies en types binnen.</p>
-      ${code('#include <stdio.h>\n#include <stdint.h>\n\nint main() {\n  printf("%lu %lu %lu %lu\\n", sizeof(char), sizeof(short),\n                              sizeof(int),  sizeof(long));  // 1 2 4 8\n  uint8_t u = 200;    // bits 1100 1000\n  int8_t  s = u;      // dezelfde 8 bits\n  printf("%u %d\\n", u, s);                                   // 200 -56\n}')}
-      <p>De byte <code>1100 1000</code> is 200 als je haar unsigned leest en 200 − 256 = −56 als je haar signed leest.</p>
-      <p>Met zulke waarden reken je met operatoren die je grotendeels kent: <code>+ - * / %</code> om te rekenen, <code>== != &lt; &lt;= &gt; &gt;=</code> om te vergelijken en <code>&amp;&amp; || !</code> voor waar en onwaar. Daarnaast zijn er operatoren die op de afzonderlijke bits werken, precies zoals de RISC-V-instructies: <code>&amp; | ^ ~</code> en de shifts <code>&lt;&lt; &gt;&gt;</code>. Drie vormen kom je vaak tegen. <code>x &amp; (1 &lt;&lt; i)</code> test bit i, want het resultaat is enkel verschillend van 0 als die bit 1 is. <code>x | (1 &lt;&lt; i)</code> zet bit i op 1. En <code>~x</code> draait alle bits om. Met deze types als bouwstenen kan je ook grotere dingen maken.</p>`);
-    quiz(root, 'Even controleren', [
-      { v: 'Wat is 6 & 3, en wat is 6 && 3?', juist: 0, uitleg: '110 & 011 = 010 = 2. Bij && tellen beide getallen als waar, dus het resultaat is 1.', opties: [['2 en 1'], ['1 en 2'], ['2 en 2']] },
-      { v: 'x = 5 (0101). Wat is x | (1 << 1)?', juist: 1, uitleg: '1 << 1 = 0010, en 0101 | 0010 = 0111.', opties: [['5'], ['7'], ['6']] },
-    ]);
+    tekst(root, `<p>Dat weet het door het type. C heeft maar enkele eenvoudige types, de <b>primitive types</b>.</p>
+      ${tabel(['Type', 'Bytes', 'Waarvoor'], [['<code>char</code>', 1, 'een teken of een klein geheel getal'], ['<code>short</code>', 2, 'een geheel getal'], ['<code>int</code>', 4, 'een geheel getal'], ['<code>long</code>', 8, 'een geheel getal'], ['<code>float</code>', 4, 'een floating-point getal'], ['<code>double</code>', 8, 'een floating-point getal']])}
+      <p>Een <code>short</code>, <code>int</code> of <code>long</code> is signed, dus in two’s complement. Met <code>unsigned</code> ervoor neemt het type evenveel bytes in, maar worden ze als een positief getal gelezen.</p>
+      <p>De groottes in de tabel gelden voor RV64. De taal zelf legt ze niet vast, en op RV32 is een <code>long</code> maar 4 bytes. Met <code>sizeof(int)</code> vraag je de grootte op. Moet ze overal gelijk zijn, dan gebruik je types zoals <code>int8_t</code>, <code>uint16_t</code> of <code>uint32_t</code>. Het getal in de naam is het aantal bits, en de u staat voor unsigned.</p>
+      <h2>Dezelfde byte, twee getallen</h2>
+      <p>Dit programma zet dezelfde acht bits in twee variabelen van een verschillend type.</p>
+      ${code('uint8_t u = 200;         // bits 1100 1000\nint8_t  s = u;           // dezelfde bits\nprintf("%u %d\\n", u, s); // toont 200 -56')}
+      <p>Unsigned gelezen is 1100 1000 gelijk aan 128 + 64 + 8 = 200. Signed telt de hoogste bit negatief, en krijg je −128 + 64 + 8 = −56. In RISC-V maakte je die keuze in de instructie, met <code>lb</code> of <code>lbu</code>. In C maak je ze in het type, en de compiler kiest daarna de juiste load.</p>
+      <h2>Variabelen in het geheugen</h2>
+      <p>In de les worden enkele globale variabelen met een debugger bekeken. Met <code>&amp;c1</code> vraag je daar het adres van <code>c1</code> op.</p>
+      ${code('char  c1 = -1;\nchar  c2 = 1;\nshort s1 = -1;\nshort s2 = 1;\nint   i1 = -1;\nint   i2 = 1;')}
+      <p>De eerste staat op adres 0x12050. Dit zijn de bytes vanaf daar, met bovenaan de laatste twee cijfers van het adres.</p>
+      ${strook([['ff', 1, '', 'c1'], ['01', 1, '', 'c2'], ['ff ff', 2, '', 's1'], ['01 00', 2, '', 's2'], ['00 00', 2, 'leeg', 'leeg'], ['ff ff ff ff', 4, '', 'i1'], ['01 00 00 00', 4, '', 'i2']], { U: 30, adres: a => (0x50 + a).toString(16), aria: 'Zes variabelen na elkaar, met twee ongebruikte bytes voor i1' })}
+      <p>De compiler zet ze gewoon na elkaar. Elk type krijgt zijn aantal bytes, en die staan in little-endian volgorde: de 1 in <code>i2</code> is 01 00 00 00.</p>
+      <p>Voor <code>i1</code> blijven er twee bytes ongebruikt. Op sommige processoren is een load namelijk sneller als het adres een veelvoud is van de grootte. Een <code>int</code> begint daarom bij voorkeur op een veelvoud van 4, een <code>long</code> op een veelvoud van 8. Dat heet <b>natural alignment</b>. Adres 0x12056 is geen veelvoud van 4, dus schuift de compiler op naar 0x12058. De ongebruikte bytes heten <b>padding</b>. De precieze regels hoef je niet te kennen, maar je moet padding wel herkennen als je in het geheugen kijkt.</p>
+      <h2>Operatoren</h2>
+      ${tabel(['Soort', 'Operatoren'], [['Rekenen', '<code>+ - * / %</code>'], ['Vergelijken', '<code>== != &lt; &lt;= &gt; &gt;=</code>'], ['Logisch', '<code>&amp;&amp;</code> (en), <code>||</code> (of), <code>!</code> (niet)'], ['Per bit', '<code>&amp;</code> (and), <code>|</code> (or), <code>^</code> (xor), <code>~</code> (not)'], ['Schuiven', '<code>&lt;&lt; &gt;&gt;</code>']])}
+      <p>Waar is in C het getal 1 en onwaar het getal 0, dus <code>3 &gt; 4</code> is 0. Omgekeerd telt elk getal behalve 0 als waar. Let op het verschil tussen <code>&amp;&amp;</code> en <code>&amp;</code>. In <code>6 &amp;&amp; 3</code> zijn beide getallen waar, dus het antwoord is 1. In <code>6 &amp; 3</code> vergelijk je bit per bit: 110 en 011 geven 010, dus 2.</p>
+      <p>De operatoren per bit doen precies wat de RISC-V-instructies met dezelfde naam doen. Deze drie vormen kom je vaak tegen.</p>
+      ${code('x & (1 << i)  // niet 0 als bit i 1 is\nx | (1 << i)  // zet bit i op 1\n~x            // keer alle bits om')}
+      <p>Is x bijvoorbeeld 1, dan geeft <code>x | (1 &lt;&lt; 5)</code> de bits 00 0001 en 10 0000 samen. Dat is 10 0001, of 33.</p>
+      <p>Met losse waarden kom je niet ver. Meestal horen er meerdere bij elkaar.</p>`);
+    kern(root, ['Op RV64 is een char 1 byte, een short 2, een int 4 en een long 8. <code>sizeof</code> geeft de grootte.', '<code>unsigned</code> verandert de bytes niet, enkel hoe je ze leest.', '<b>Natural alignment</b>: een waarde van n bytes begint op een veelvoud van n. Ervoor kan <b>padding</b> staan.', '<code>&amp;&amp;</code> werkt op hele getallen als waar of onwaar, <code>&amp;</code> bit per bit.']);
   },
 });
 
 deel(3, 'structs', 'Arrays, strings en structs', {
-  lead: 'Samengestelde data is niets meer dan een <b>afspraak</b> over welke bytes na elkaar staan.',
-  bron: 'Slides 3 · les 3.1',
+  lead: 'Je bundelt velden van 1, 4 en 4 bytes. Samen nemen ze 12 bytes in. Waar komen die drie extra bytes vandaan?',
+  bron: 'Opname 03 Les 1, 38:38–55:01 · slides 3, p. 13–14',
   bouw(root) {
-    tekst(root, `<p>Met de eenvoudige types kan je grotere dingen bouwen. Het eenvoudigste is de <b>array</b>, een vast aantal waarden van hetzelfde type, direct na elkaar. <code>int a[4] = {10, 20, 30, 40};</code> reserveert 4 · 4 = 16 bytes:</p>
-      ${strook([['10', 4, '', 'a[0]'], ['20', 4, '', 'a[1]'], ['30', 4, '', 'a[2]'], ['40', 4, '', 'a[3]']], { U: 22 })}
-      <p>De naam <code>a</code> staat voor het adres van het eerste element, en element <code>a[i]</code> staat op dat adres plus i keer de grootte van een element. Bij een array met twee dimensies komen de rijen gewoon na elkaar, zodat <code>int m[2][2]</code> in het geheugen precies op <code>int b[4]</code> lijkt. Ook een <b>string</b> is niet meer dan een array van <code>char</code>, met achteraan een byte met waarde 0 (<code>'\\0'</code>) die het einde aanduidt. <code>char s[] = "Hi";</code> neemt daardoor 3 bytes in, niet 2.</p>
-      <p>Wil je waarden van verschillende types samenhouden, dan gebruik je een <b>struct</b>. Je kent het idee als een object zonder methoden, of als een record. Elk veld heeft een naam, en de compiler zet <code>p.x</code> om in een vaste offset vanaf het begin van de struct.</p>
-      ${code('struct Item {\n    char id;\n    int  x;\n    int  y;\n};')}
-      <p>Je zou 1 + 4 + 4 = 9 bytes verwachten, maar <code>sizeof(struct Item)</code> is 12:</p>
-      ${strook([['id', 1], ['padding', 3, 'leeg'], ['x', 4], ['y', 4]], { U: 34 })}
-      <p>De oorzaak is <b>alignment</b>: een waarde van n bytes begint bij voorkeur op een adres dat een veelvoud is van n, omdat de hardware haar dan in één keer kan lezen. Na <code>id</code> laat de compiler daarom 3 bytes ongebruikt, de <b>padding</b>. Ook achteraan kan padding komen, zodat in een array van structs het volgende element weer goed begint. De compiler mag de velden niet zelf herschikken, maar jij wel, en dat kan plaats schelen. De precieze regels hoef je niet van buiten te kennen. Je moet padding vooral herkennen wanneer je in het geheugen kijkt.</p>`);
-    const d = demo(root, 'De volgorde van de velden', '<p>Dezelfde drie velden, twee keer char en één keer int. Kies een volgorde.</p>'), k = add(d, '<div style="margin-bottom:12px"></div>'), u = add(d, '<div></div>');
-    const G = { c: ['char', 1], i: ['int', 4] };
-    keuze(k, 'Volgorde', [['cic', 'char, int, char'], ['cci', 'char, char, int'], ['icc', 'int, char, char']], 'cic', v => {
-      let o = 0; const s = []; [...v].forEach(t => { const [n, g] = G[t], p = (g - o % g) % g; if (p) s.push(['', p, 'leeg']); s.push([n, g]); o += p + g; }); const e = (4 - o % 4) % 4; if (e) s.push(['', e, 'leeg']); o += e;
-      u.innerHTML = `${strook(s, { U: 38 })}<p><b>sizeof = ${o} bytes</b>, waarvan ${o - 6} bytes padding.</p>`;
-    });
-    check(root, 'struct { char a; long b; } op RV64. Hoe groot is de struct?', [['9 bytes', 'Je vergat de alignment van b.'], ['12 bytes', 'Een long begint op een veelvoud van 8.'], ['16 bytes', '']], 2, '1 byte voor a, 7 bytes padding en 8 bytes voor b.');
+    tekst(root, `<p>C heeft drie manieren om grotere dingen te bouwen: arrays, structs en pointers. De eenvoudigste is de <b>array</b>, een vast aantal waarden van hetzelfde type. In het geheugen staan ze vlak na elkaar, net als in module 2.</p>
+      ${code('int a[4] = {10, 20, 30, 40};')}
+      ${strook([['10', 4, '', 'a[0]'], ['20', 4, '', 'a[1]'], ['30', 4, '', 'a[2]'], ['40', 4, '', 'a[3]']], { U: 24, aria: 'Array van vier ints, samen 16 bytes' })}
+      <p>De naam <code>a</code> staat voor het adres van het eerste element. Element <code>a[i]</code> staat op dat adres plus i keer de grootte van een element.</p>
+      <p>Een array kan ook meer dimensies hebben, zoals deze matrix.</p>
+      ${code('int b[2][2] = {{1, 2}, {3, 4}};')}
+      <p>C ziet dat als een array van twee rijen, en zet de rijen na elkaar. Dat heet <b>row-major order</b>. In het geheugen staan dus gewoon de ints 1, 2, 3 en 4. Je krijgt precies dezelfde 16 bytes met <code>int c[4] = {1, 2, 3, 4}</code>. Het lukt zelfs met <code>short d[8] = {1, 0, 2, 0, 3, 0, 4, 0}</code>, want de int 1 bestaat uit de bytes 01 00 00 00. Aan de bytes zie je dus niet wat ze voorstellen. Dat zegt enkel het type.</p>
+      <h2>Strings</h2>
+      <p>Een string is een array van <code>char</code>, met achteraan een extra byte 0. Die schrijf je als <code>'\\0'</code>, en ze duidt het einde aan. Een string van twee tekens neemt daardoor drie bytes in. De lengte hoef je niet zelf te tellen.</p>
+      ${code('char s[] = "Hi";    // sizeof(s) is 3')}
+      ${strook([["'H'", 1, '', 's[0]'], ["'i'", 1, '', 's[1]'], ['\\0', 1, 'groen', 's[2]']], { U: 60, aria: 'De tekens H en i, en dan een byte 0' })}
+      <h2>Structs</h2>
+      <p>Horen er waarden van <b>verschillende</b> types bij elkaar, dan gebruik je een <b>struct</b>. Vergelijk het met een object zonder methoden. Elk veld heeft een type en een naam.</p>
+      ${code('struct Item {\n    char id;\n    int  x;\n    int  y;\n};\n\nstruct Item p;  // variabele van dit type\np.x = 5;        // zet het veld x op 5')}
+      <p>De velden staan in het geheugen in de volgorde waarin je ze schrijft. De compiler kent dus de afstand van elk veld tot het begin, en maakt van <code>p.x</code> een vaste offset.</p>
+      ${strook([['id', 1], ['padding', 3, 'leeg'], ['x', 4], ['y', 4]], { U: 36, aria: 'id op offset 0, drie bytes padding, x op offset 4 en y op offset 8' })}
+      <p>Hier zie je de drie extra bytes. Een <code>int</code> begint liefst op een veelvoud van 4, dus na <code>id</code> komen er 3 bytes padding. De struct telt daardoor 12 bytes en geen 9.</p>
+      <h2>De volgorde telt</h2>
+      <p>De compiler mag de velden niet van plaats wisselen, maar jij wel. Neem een char c, een int i en een long l. In die volgorde heb je 16 bytes nodig.</p>
+      ${strook([['c', 1], ['', 3, 'leeg'], ['i', 4], ['l', 8]], { U: 22, aria: 'c, drie bytes padding, i en l: samen 16 bytes' })}
+      <p>Zet je de long in het midden, dan moet hij op offset 8 beginnen. Er komen dan 7 bytes padding voor.</p>
+      ${strook([['c', 1], ['', 7, 'leeg'], ['l', 8], ['i', 4], ['', 4, 'leeg']], { U: 22, aria: 'c, zeven bytes padding, l, i en vier bytes padding: samen 24 bytes' })}
+      <p>Ook achteraan komt er padding, zodat de grootte een veelvoud is van het grootste veld. Zo begint in een array van zulke structs ook het volgende element goed. Dezelfde drie velden kosten nu 24 bytes.</p>
+      <p>Grote structs wil je niet telkens kopiëren. Handiger is om te onthouden waar ze staan, en daarvoor dient het derde samengestelde type.</p>`);
+    kern(root, ['Een <b>array</b> zet waarden van hetzelfde type vlak na elkaar. Een matrix staat rij per rij.', 'Een <b>string</b> is een array van char met een byte 0 op het einde.', 'Een <b>struct</b> bundelt velden van verschillende types. Elk veld heeft een vaste offset.', 'Door padding kan een struct groter zijn dan de som van zijn velden, en de volgorde speelt een rol.']);
   },
 });
 
 deel(3, 'pointers', 'Pointers', {
-  lead: 'Een <b>pointer</b> is een variabele die het adres van een andere waarde bevat.',
-  bron: 'Slides 3 · les 3.1 · boek §2.14',
+  lead: 'In Java kan een functie een gewoon getal van haar oproeper nooit veranderen. In C kan dat wel. Hoe?',
+  bron: 'Opname 03 Les 1, 1:07:50–1:21:43 · slides 3, p. 15',
   bouw(root) {
-    tekst(root, `<p>Bij arrays en structs zag je dat de compiler met adressen rekent. In C mag je dat ook zelf.</p>
-      ${code('int v = 42;\nint *p = &v;    // p bevat het adres van v\n*p = 7;         // v is nu 7')}
-      <p><code>&amp;v</code> geeft het adres van <code>v</code>. <code>*p</code> volgt de pointer: het is de waarde die op dat adres staat (<b>dereferencing</b>). <code>*p</code> mag ook links van een toekenning staan, en dan schrijf je door de pointer heen. Een pointer is wel meer dan een getal, want zijn type zegt wat er op het adres staat, dus hoeveel bytes je moet lezen en hoe. <code>int *p</code> en <code>int* p</code> betekenen overigens hetzelfde. Zelf is een pointer op RV64 altijd 8 bytes groot, waar hij ook naar wijst.</p>
-      <p>Met een pointer kan een functie een variabele van haar oproeper veranderen, iets wat in Python of Java niet kan met een gewoon getal:</p>
-      ${code('void verhoog(int *p) {\n    *p = *p + 1;\n}\n\nint main() {\n    int x = 5;\n    verhoog(&x);     // x is nu 6\n}')}
-      <p>Zo kan een functie ook meer dan één resultaat teruggeven, bijvoorbeeld een uitkomst en een foutcode. De waarde 0 (ook <code>NULL</code>) betekent dat de pointer nergens naar wijst. Wijst <code>p</code> naar een struct, dan is <code>p-&gt;f</code> een korte vorm van <code>(*p).f</code>.</p>
-      <p>Je kan ook met pointers rekenen. Tel je 1 op, dan schuift de pointer niet één byte op maar <b>één element</b>:</p>
-      <p class="formule">p + i is het adres p + i · sizeof(element)</p>`);
-    const el = demo(root, 'Volg de pointers'), balk = add(el, '<div></div>'), v = add(el, '<div class="toestand" style="margin-top:12px"><div data-c></div><div data-m></div><div class="bericht" aria-live="polite"></div></div>');
-    const st = [[0, [10, 20, 30, 40], -1, -1, 'De array a staat op adres 0x1000. Elk element is 4 bytes groot.'], [1, [10, 20, 30, 40], 0, -1, 'p krijgt het adres van a[0]: 0x1000.'], [2, [10, 20, 30, 40], 0, 2, 'p + 2 schuift 2 elementen op, dus 2 · 4 = 8 bytes. q is 0x1008.'], [3, [10, 20, 33, 40], 0, 2, '*q = 33 schrijft naar het adres in q. Daardoor verandert a[2].'], [4, [10, 20, 33, 40], 0, 2, 'q − p telt het aantal elementen ertussen: 2. Het is dus niet 8.']];
-    const stop = speler(balk, st.length, i => {
-      const [r, a, p, q, t] = st[i]; $('[data-c]', v).innerHTML = code('int a[4] = {10, 20, 30, 40};\nint *p = &a[0];\nint *q = p + 2;\n*q = 33;\nlong d = q - p;', { merk: [r] });
-      $('[data-m]', v).innerHTML = strook(a.map((x, k) => [`${x}`, 4, k === q && i >= 3 ? 'groen' : '', [k === p ? '↑ p' : '', k === q ? '↑ q' : ''].join('') || `a[${k}]`]), { U: 24, adres: b => `0x${(0x1000 + b).toString(16)}` }); $('.bericht', v).innerHTML = `<div>${t}</div>`;
-    });
-    tekst(root, `<p>Daarmee liggen arrays en pointers heel dicht bij elkaar. Gebruik je de naam van een array in een uitdrukking, dan wordt hij een pointer naar het eerste element (hij <b>decays</b>), en <code>a[i]</code> betekent per definitie <code>*(a + i)</code>. Daarom doen deze twee functies hetzelfde en worden ze naar gelijkaardige code vertaald:</p>
-      ${naast('int sum(int *a, int n) {\n  int s = 0;\n  for (int i = 0; i < n; i++)\n    s = s + a[i];\n  return s;\n}', 'int sum(int *a, int n) {\n  int s = 0;\n  for (int *p = a; p < a + n; p++)\n    s = s + *p;\n  return s;\n}', 'Met index', 'Met pointer')}
-      <p>Geef je een array aan een functie, dan krijgt die dus enkel het adres en geen kopie. Ook de lengte reist niet mee: tijdens het uitvoeren weet C niet hoe lang een array is. Je geeft de lengte apart door, zoals <code>n</code> hierboven, of je duidt het einde aan zoals bij een string.</p>
-      <p>Ten slotte kan je met een <b>cast</b> het type van een pointer veranderen. Het adres blijft gelijk, maar de bytes worden anders gelezen:</p>
-      ${code('int v = 0x01020304;\nuint8_t *b = (uint8_t *) &v;   // b[0] is 0x04')}
-      <p>Hier lees je de 4 bytes van een <code>int</code> één voor één, en je ziet ze in little-endian volgorde: 04, 03, 02, 01. Zo kan je ook een pointer in een geheel getal omzetten en terug, waarvoor <code>uintptr_t</code> groot genoeg is. Een cast kost geen enkele instructie, maar de compiler controleert ook niets. Lees je verkeerd, dan is het gedrag niet gedefinieerd en krijg je geen foutmelding. Het is een krachtig middel en een klassieke bron van bugs. Tot nu toe wees een pointer naar iets dat al bestond, maar je kan ook zelf geheugen aanvragen.</p>`);
-    quiz(root, 'Even controleren', [
-      { v: 'long *p bevat 0x2000. Wat is p + 3 op RV64?', juist: 2, uitleg: '3 · 8 = 24 = 0x18.', opties: [['0x2003', 'Je telt elementen, geen bytes.'], ['0x200C', 'Een long is 8 bytes op RV64.'], ['0x2018']] },
-      { v: 'Wat is a[2] nog?', juist: 0, uitleg: 'Zo is indexeren gedefinieerd.', opties: [['*(a + 2)'], ['*a + 2', 'Dat is a[0] + 2.'], ['&a + 2']] },
-    ]);
-    return stop;
+    tekst(root, `<p>Stel dat <code>x</code> gelijk is aan 1 en dat je <code>g(x)</code> oproept. Dan krijgt g een kopie van dat getal. Wat ze er ook mee doet, na de oproep is <code>x</code> nog altijd 1. Om <code>x</code> zelf te veranderen, moet g weten <b>waar</b> hij staat.</p>
+      <p>Daarvoor heeft C pointers. Een <b>pointer</b> is een variabele die een adres bevat. Voor elk type bestaat er een pointertype, met een sterretje erachter: <code>int *</code> is een pointer naar een int, <code>struct Item *</code> een pointer naar een Item. Het sterretje mag bij het type of bij de naam staan, dus <code>int* p</code> en <code>int *p</code> betekenen hetzelfde.</p>
+      <h2>Het adres en de waarde</h2>
+      ${code('int v = 42;\nint *p = &v;    // p is het adres van v\n*p = 7;         // v is nu 7')}
+      <p>Twee tekens zijn nieuw. <code>&amp;v</code> geeft het adres van v. <code>*p</code> volgt de pointer en is de waarde op dat adres. Dat laatste heet <b>dereferencing</b>. Stel dat v op adres 1000 staat.</p>
+      ${wijzer('1000', '7')}
+      <p>De pointer p bevat dan 1000, en <code>*p</code> is een andere naam voor v. Je kan <code>*p</code> lezen, maar je mag het ook links van een <code>=</code> zetten. Daarom verandert <code>*p = 7</code> de variabele v.</p>
+      <p>Let op de eerste regel met een ster. In <code>int *p = &amp;v</code> hoort de ster bij het type, en krijgt p zelf een waarde. In <code>*p = 7</code> schrijf je naar de plaats waar p naar wijst.</p>
+      <p>Een pointer is meer dan een adres, want zijn type zegt wat er op dat adres staat. Bevat een <code>int *</code> het adres 1000, dan gaat het over de vier bytes van 1000 tot en met 1003. Bij een <code>char *</code> is dat enkel byte 1000. De pointer zelf is op RV64 altijd 8 bytes groot, want elk adres is 64 bits.</p>
+      <h2>De variabele van een ander</h2>
+      <p>Nu kan g haar werk doen. Je geeft haar niet de waarde van <code>x</code>, maar het adres.</p>
+      ${code('void g(int *p) {\n    *p = 7;\n}\n\nint main() {\n    int x = 1;\n    g(&x);       // x is nu 7\n    return 0;\n}')}
+      <p>Bij de oproep komt het adres van <code>x</code> in p. Binnen g is <code>*p</code> dus dezelfde plaats in het geheugen als <code>x</code> in main. In C gebruikt men dat vaak om meer dan één resultaat terug te geven, bijvoorbeeld een uitkomst en een foutcode.</p>
+      <h2>Structs en de nullpointer</h2>
+      <p>Wijst q naar een struct, dan is <code>(*q).x</code> het veld x van die struct. Omdat dat zo vaak voorkomt, bestaat er een kortere vorm: <code>q-&gt;x</code>.</p>
+      ${code('struct Item item;\nstruct Item *q = &item;\nq->x = 5;   // of: item.x = 5')}
+      <p>De waarde 0, ook geschreven als <code>NULL</code>, betekent dat een pointer nergens naar wijst. Op adres 0 staat nooit geldige data, dus zo’n pointer mag je niet volgen.</p>
+      <p>Een adres is ook gewoon een getal. Kan je er dan ook mee rekenen?</p>`);
+    kern(root, ['Een <b>pointer</b> bevat een adres. Zijn type zegt hoeveel bytes daar staan en hoe je ze leest.', '<code>&amp;v</code> is het adres van v, <code>*p</code> de waarde waar p naar wijst.', 'Geef je een functie het adres van een variabele, dan kan ze die veranderen.', '<code>q-&gt;x</code> is kort voor <code>(*q).x</code>. De pointer 0 of <code>NULL</code> wijst nergens naar.']);
   },
 });
 
-deel(3, 'malloc', 'malloc en linked lists', {
-  lead: 'Weet je pas tijdens het uitvoeren hoeveel geheugen je nodig hebt? Dan vraag je het met <b>malloc</b>.',
-  bron: 'Slides 3 · les 3.1',
+deel(3, 'pointerrekenen', 'Rekenen met pointers', {
+  lead: 'Een pointer p bevat het adres 1000. Toch is p + 1 de ene keer 1004 en de andere keer 1008. Waarom?',
+  bron: 'Opname 03 Les 1, 1:21:43–1:40:51 · slides 3, p. 16–18 · boek §2.14',
   bouw(root) {
-    tekst(root, `<p>Voor globale en lokale variabelen weet de compiler vooraf hoe groot ze zijn en hoe lang ze bestaan. Voor een lijst die groeit zolang de gebruiker gegevens invoert, kan dat niet. Daarvoor vraag je tijdens het uitvoeren geheugen met <code>malloc(n)</code>. Die functie zoekt een vrij blok van n bytes en geeft het adres terug, of 0 als er geen plaats meer is. Het is wat Java onder de motorkap doet bij <code>new</code>, met één groot verschil. C heeft geen garbage collector, dus je geeft het blok zelf terug met <code>free(p)</code>. Zo maak je bijvoorbeeld met <code>malloc(n * sizeof(int))</code> een array waarvan je de lengte vooraf niet kende.</p>
-      <p>Samen met structs en pointers bouw je hiermee gegevensstructuren van om het even welke grootte. Het klassieke voorbeeld is de <b>linked list</b>, waarin elk element een waarde bevat en een pointer naar het volgende. De laatste pointer is 0.</p>
-      ${code('struct ListNode {\n    unsigned int value;\n    struct ListNode *next;\n};')}
-      <p>Door alignment begint de pointer van 8 bytes pas op offset 8, zodat een element 16 bytes groot is:</p>
-      ${strook([['value', 4], ['', 4, 'leeg'], ['next', 8, 'groen']], { U: 30 })}
-      <p>Vooraan een element toevoegen is dan: een blok vragen, beide velden invullen en het adres van het nieuwe blok teruggeven.</p>
-      ${code('struct ListNode *prepend(struct ListNode *list, unsigned int v) {\n    struct ListNode *n = malloc(sizeof(struct ListNode));\n    n->value = v;\n    n->next  = list;\n    return n;\n}')}
-      <p>In assembly is <code>malloc</code> een gewone functieoproep. Je mag hieronder gerust vooruitlopen op de afspraken rond functies, die verderop komen. Let nu vooral op wat er op de <b>heap</b> verschijnt, het deel van het geheugen waaruit malloc zijn blokken haalt.</p>`);
-    const stop = programma(root, 'prepend in assembly', { bron: '.text\nmain:\n  li   a0, 0          # lege lijst\n  li   a1, 10\n  call prepend\n  li   a1, 20\n  call prepend\n  j    einde\nprepend:\n  addi sp, sp, -32\n  sd   ra, 24(sp)\n  sd   a0, 16(sp)     # bewaar list\n  sd   a1, 8(sp)      # bewaar v\n  li   a0, 16         # sizeof\n  call malloc\n  ld   t0, 16(sp)\n  ld   t1, 8(sp)\n  sw   t1, 0(a0)      # n->value = v\n  sd   t0, 8(a0)      # n->next = list\n  ld   ra, 24(sp)\n  addi sp, sp, 32\n  ret\neinde:', regs: ['ra', 'sp', 'a0', 'a1', 't0', 't1'], mem: [{ naam: 'Heap', adres: Riscv.HEAP, n: 4, maat: 8, namen: ['value', 'next', 'value', 'next'] }] }, 'We voegen 10 toe en daarna 20. De lijst is dan 20 → 10.');
-    tekst(root, `<p>Het volledige voorbeeld uit de les voegt 10, 20 en 30 toe, telt ze op en ruimt de lijst op. Om de som te maken volg je de pointers tot je 0 tegenkomt. Bij het opruimen moet je <code>next</code> bewaren vóór je het element vrijgeeft, want na <code>free</code> mag je er niet meer in lezen.</p>
-      ${code('unsigned int sum(struct ListNode *list) {\n    unsigned int s = 0;\n    for (struct ListNode *p = list; p != 0; p = p->next)\n        s += p->value;\n    return s;\n}\n\nvoid free_list(struct ListNode *list) {\n    while (list != 0) {\n        struct ListNode *next = list->next;\n        free(list);\n        list = next;\n    }\n}')}
-      <p>Zo’n lijst schrijf je één keer en gebruik je in veel programma’s. Daarom staat ze in een apart bestand. Elk <code>.c</code>-bestand is een <b>compilation unit</b> die de compiler afzonderlijk verwerkt, zonder de andere te zien. Wil <code>main.c</code> een functie uit <code>list.c</code> gebruiken, dan moet de compiler toch haar naam en types kennen. C maakt daarvoor onderscheid tussen twee begrippen. Een <b>definition</b> maakt de functie of variabele echt en mag maar één keer voorkomen. Een <b>declaration</b> kondigt enkel aan dat ze bestaat, zoals <code>int f(int);</code> (een <b>function prototype</b>) of <code>extern int g;</code>. De gedeelde declarations zet je in een <b>header file</b>, die de <b>preprocessor</b> bij <code>#include</code> letterlijk in je bestand kopieert. Met <code>&lt;stdio.h&gt;</code> verwijs je naar een header van een bibliotheek, met <code>"list.h"</code> naar een van jezelf.</p>
-      ${naast('/* list.h: de declarations */\nstruct ListNode {\n    unsigned int value;\n    struct ListNode *next;\n};\nstruct ListNode *prepend(\n    struct ListNode *list, unsigned int v);\nunsigned int sum(struct ListNode *list);\nvoid free_list(struct ListNode *list);', '/* main.c: gebruikt de lijst */\n#include <stdio.h>\n#include "list.h"\n\nint main() {\n    unsigned int a[3] = {10, 20, 30};\n    struct ListNode *list = 0;\n    for (int i = 0; i < 3; i++)\n        list = prepend(list, a[i]);\n    printf("sum = %u\\n", sum(list)); // sum = 60\n    free_list(list);\n    return 0;\n}', 'list.h', 'main.c')}
-      <p>De definitions van de drie functies staan in <code>list.c</code>, dat zelf ook <code>list.h</code> insluit. In de oefeningen (<code>02-basic-c-programming</code> en <code>03-compilation-and-dynamic-data</code>) schrijf je zulke C zelf, en daarna zo’n linked list in assembly. Nu je weet wat er in het geheugen moet staan, kan de vertaling beginnen.</p>`);
-    check(root, 'Wat gebeurt er als main.c list.h vergeet, maar wel sum(list) oproept?', [['De linker kent sum niet', 'De linker vindt sum wel in list.o.'], ['De compiler kent de naam en het type van sum niet', ''], ['Niets', '']], 1, 'De declaration ontbreekt, dus de compiler kan de oproep niet controleren.');
-    return stop;
+    const O = [['c', '01', '1'], ['', '00 00 00', 'padding'], ['i', '02 00 00 00', '2'], ['l', '03 00 00 00<br>04 00 00 00', '0x400000003']];
+    tekst(root, `<p>C telt bij pointers in <b>elementen</b>, niet in bytes. Tel je er 1 bij op, dan wijst het resultaat naar de volgende waarde van hetzelfde type. De stap hangt dus af van het type.</p>
+      <p class="formule">p + i is het adres in p, plus i · grootte van het type</p>
+      ${tabel(['Type van p', 'p', 'p + 1', 'p + 2'], [['<code>char *</code>', 1000, 1001, 1002], ['<code>int *</code>', 1000, 1004, 1008], ['<code>long *</code>', 1000, 1008, 1016]])}
+      <p>Dat is net wat je nodig hebt om door een array te lopen. In dit voorbeeld wijst p naar het eerste element, en q twee elementen verder.</p>
+      ${code('int a[4] = {10, 20, 30, 40};\nint *p = &a[0];\nint *q = p + 2;    // 8 bytes verder\n*q = 33;           // a[2] is nu 33')}
+      ${strook([['10', 4, 'groen', 'p'], ['20', 4], ['33', 4, 'groen', 'q = p + 2'], ['40', 4]], { U: 24, aria: 'p wijst naar element 0, q naar element 2, waar nu 33 staat' })}
+      <p>Trek je twee pointers in dezelfde array van elkaar af, dan krijg je ook het aantal elementen ertussen. Hier is <code>q - p</code> dus 2, en niet 8.</p>
+      <h2>Arrays en pointers zijn bijna hetzelfde</h2>
+      <p>Gebruik je de naam van een array in een berekening, dan maakt C er een pointer naar het eerste element van. In het Engels zegt men dat de array <b>decays</b>. Daardoor is <code>a + i</code> het adres van element i, en <code>a[i]</code> is per definitie <code>*(a + i)</code>. Een array kan je dus op twee manieren doorlopen.</p>
+      ${naast('int sum(int *a, int n) {\n    int s = 0;\n    for (int i = 0; i < n; i++)\n        s = s + a[i];\n    return s;\n}', 'int sum(int *a, int n) {\n    int s = 0;\n    for (int *p = a; p < a + n; p++)\n        s = s + *p;\n    return s;\n}', 'Met een index', 'Met een pointer')}
+      <p>Rechts begint p bij het eerste element. Elke ronde schuift hij één element op, tot hij voorbij het laatste wijst.</p>
+      <p>Je ziet ook dat <code>sum</code> een pointer krijgt en geen kopie van de array. Schrijf je de parameter als <code>int a[]</code>, dan betekent dat precies hetzelfde. De functie weet daardoor niet hoe lang de array is. Je geeft de lengte apart mee, zoals <code>n</code> hier, of je duidt het einde aan. Dat laatste doet C bij strings, met de byte 0.</p>
+      <h2>Welke manier is sneller?</h2>
+      <p>Het boek vergelijkt twee functies die een array van ints op 0 zetten. De array begint op het adres in a0, en a1 bevat het aantal elementen. We nemen aan dat er minstens één is.</p>
+      ${naast('  li   t0, 0          # i = 0\nlus:\n  slli t1, t0, 2      # i * 4\n  add  t1, a0, t1     # adres van a[i]\n  sw   zero, 0(t1)\n  addi t0, t0, 1      # i = i + 1\n  blt  t0, a1, lus', '  mv   t0, a0         # p = a\n  slli t1, a1, 2\n  add  t1, a0, t1     # net na het einde\nlus:\n  sw   zero, 0(t0)\n  addi t0, t0, 4      # p = p + 1\n  bltu t0, t1, lus', 'Met een index', 'Met een pointer')}
+      <p>Met een index bereken je in elke ronde opnieuw een adres, en dat kost vijf instructies per ronde. Met een pointer zijn het er drie, omdat die berekening voor de lus staat. Toch hoef je daarom geen pointers te gebruiken. Een goede compiler maakt van de eerste versie zelf de tweede. Kies dus de versie die het duidelijkst leest.</p>
+      <h2>Bytes anders bekijken</h2>
+      <p>Met een <b>cast</b> geef je een waarde een ander type. Je schrijft het nieuwe type tussen haakjes ervoor. Bij een pointer blijft het adres gelijk, maar lees je de bytes op een andere manier.</p>
+      ${code('int v = 0x01020304;\nuint8_t *b = (uint8_t *) &v;')}
+      <p><code>&amp;v</code> is een pointer naar een int. Na de cast is het een pointer naar losse bytes, en die kan je als een array lezen.</p>
+      ${strook([['04', 1, '', 'b[0]'], ['03', 1, '', 'b[1]'], ['02', 1, '', 'b[2]'], ['01', 1, '', 'b[3]']], { U: 60, aria: 'De bytes 04, 03, 02 en 01' })}
+      <p>Zo zie je in C zelf dat RISC-V little-endian is. In Java kan je zo’n programma niet schrijven.</p>
+      <p>In de les gaat het nog verder. Daar staan de ints 1, 2, 3 en 4 in een array <code>a</code>, en leest men die 16 bytes als een struct met een char c, een int i en een long l.</p>
+      ${code('struct O { char c; int i; long l; };\nstruct O o = *(struct O *) &a;')}
+      ${tabel(['Veld', 'Bytes', 'Waarde'], O.map(([v, b, w]) => [v ? `<code>${v}</code>` : '', `<code>${b}</code>`, w]))}
+      <p>Een cast van een pointer kost geen enkele instructie, want er verandert niets in het geheugen. Je kan een pointer ook omzetten in een geheel getal en terug. Het type <code>uintptr_t</code> is daar altijd groot genoeg voor.</p>
+      <p>De compiler controleert zo’n cast niet. Lees je een int als een long, dan neem je vier bytes mee die er toevallig achter staan. C noemt dat <b>undefined behavior</b>: er kan om het even wat gebeuren. Casts zijn dus krachtig, maar ook een klassieke bron van bugs.</p>
+      <p>Tot nu toe wees een pointer altijd naar een variabele die al bestond. Soms weet je vooraf niet hoeveel je er nodig hebt.</p>`);
+    kern(root, ['<code>p + i</code> gaat i <b>elementen</b> verder, niet i bytes. <code>q - p</code> telt ook elementen.', 'De naam van een array wordt een pointer naar het eerste element, en <code>a[i]</code> is <code>*(a + i)</code>.', 'Een functie krijgt enkel het adres van een array. De lengte geef je apart mee.', 'Een <b>cast</b> van een pointer behoudt het adres, maar leest de bytes anders. Niemand controleert of dat zinvol is.']);
+  },
+});
+
+deel(3, 'malloc', 'Geheugen aanvragen', {
+  lead: 'Je programma vraagt hoeveel getallen er komen, en iemand tikt 100 in. Waar bewaar je die?',
+  bron: 'Opname 03 Les 1, 1:40:51–1:46:03 en 1:47:43–1:53:31 · slides 3, p. 19 en 21–22',
+  bouw(root) {
+    tekst(root, `<p>Bij een gewone variabele weet de compiler vooraf hoe groot ze is, en maakt hij er plaats voor. Hier ken je het aantal pas als het programma al loopt. Dan vraag je het geheugen zelf aan met <code>malloc</code> (memory allocation).</p>
+      ${code('// plaats voor n ints\nint *a = malloc(n * sizeof(int));\n\na[0] = 5;    // gebruik het als een array\nfree(a);     // geef het terug')}
+      <p>De functie <code>malloc(n)</code> zoekt n bytes die nog vrij zijn, en geeft het adres van de eerste terug. Is er geen plaats meer, dan krijg je 0. Bij 100 ints vraag je dus 400 bytes. Heb je het blok niet meer nodig, dan geef je het terug met <code>free</code>. Daarbij gebruik je het adres dat je van malloc kreeg.</p>
+      <p>Bij <code>new</code> in Java gebeurt achter de schermen hetzelfde. Daar ruimt een garbage collector vanzelf op wat je niet meer gebruikt. C heeft er geen, dus dat doe je zelf.</p>
+      <h2>Een linked list</h2>
+      <p>Met structs, pointers en malloc kan je data van om het even welke grootte bouwen. Het bekendste voorbeeld is de <b>linked list</b>. Elk element bevat een waarde en een pointer naar het volgende.</p>
+      ${code('struct ListNode {\n    unsigned int     value;\n    struct ListNode *next;\n};')}
+      <p>De pointer is 8 bytes groot en begint dus op offset 8. Een element telt daardoor 16 bytes.</p>
+      ${strook([['value', 4], ['padding', 4, 'leeg'], ['next', 8, 'groen']], { U: 28, aria: 'value op offset 0, vier bytes padding, next op offset 8' })}
+      <p>In het laatste element is <code>next</code> gelijk aan 0. Een lijst met 30, 20 en 10 ziet er dan zo uit.</p>
+      ${lijst([30, 20, 10])}
+      <h2>Vooraan toevoegen</h2>
+      <p>Een lijst wordt voorgesteld door een pointer naar haar eerste element. De functie <code>prepend</code> zet er een nieuw element voor.</p>
+      ${code('struct ListNode *prepend(\n    struct ListNode *list,\n    unsigned int v)\n{\n    struct ListNode *n;\n    n = malloc(sizeof(struct ListNode));\n    n->value = v;\n    n->next  = list;\n    return n;\n}')}
+      <p>Ze vraagt plaats voor één element, vult de waarde in en laat <code>next</code> naar de oude lijst wijzen. Het adres van het nieuwe element is het begin van de nieuwe lijst. Stel dat malloc de adressen 0x40000, 0x40010 en 0x40020 geeft. We beginnen met een lege lijst en voegen 10, 20 en 30 toe.</p>
+      ${tabel(['Waarde', 'Op adres', '<code>next</code>', 'Lijst'], [[10, '0x40000', 0, '10'], [20, '0x40010', '0x40000', '20 → 10'], [30, '0x40020', '0x40010', '30 → 20 → 10']])}
+      <h2>Doorlopen en opruimen</h2>
+      <p>Om alles op te tellen, volg je de pointers tot je 0 tegenkomt. Met <code>s += x</code> tel je x bij s op.</p>
+      ${code('unsigned int sum(struct ListNode *list) {\n    unsigned int s = 0;\n    struct ListNode *p = list;\n    while (p != 0) {\n        s += p->value;\n        p = p->next;\n    }\n    return s;\n}')}
+      <p>De pointer p begint bij het eerste element, en <code>p = p-&gt;next</code> springt naar het volgende. Voor deze lijst wordt s achtereenvolgens 30, 50 en 60.</p>
+      ${code('void free_list(struct ListNode *list) {\n    while (list != 0) {\n        struct ListNode *n = list->next;\n        free(list);\n        list = n;\n    }\n}')}
+      <p>Bij het opruimen moet je <code>next</code> bewaren vóór de <code>free</code>. Daarna is het element niet meer van jou, en mag je er niets meer in lezen.</p>
+      <p>Zo’n lijst is handig in veel programma’s. Je schrijft haar dus het best in een apart bestand.</p>`);
+    kern(root, ['<code>malloc(n)</code> geeft het adres van n vrije bytes, of 0 als er geen plaats is. <code>free(p)</code> geeft ze terug.', 'C heeft geen garbage collector: je ruimt zelf op.', 'Een <b>linked list</b> is een rij structs, elk met een pointer naar de volgende. De laatste pointer is 0.']);
+  },
+});
+
+deel(3, 'modules', 'Een programma in meerdere bestanden', {
+  lead: 'Je gebruikt in main.c een functie die in list.c staat. De compiler ziet maar één bestand. Hoe weet hij of je ze juist oproept?',
+  bron: 'Opnames 03 Les 1, 1:46:03–1:50:01, en 03 Les 3, 1:27:11–1:28:15 · slides 3, p. 20–22',
+  bouw(root) {
+    tekst(root, `<p>Een groot programma bestaat uit veel <code>.c</code>-bestanden. Elk ervan is een <b>compilation unit</b>: de compiler verwerkt het apart, zonder de andere te bekijken. Roep je een functie uit een ander bestand op, dan moet hij toch weten welke types ze verwacht en wat ze teruggeeft. C maakt daarom een onderscheid tussen twee dingen.</p>
+      <p>Een <b>declaration</b> kondigt een naam en een type aan. Een <b>definition</b> maakt de functie of de variabele ook echt.</p>
+      ${naast('int f(int);\nextern int g;', 'int f(int x) {\n    return x + 1;\n}\nint g = 5;', 'Declarations', 'Definitions')}
+      <p>De declaration van een functie heet een <b>prototype</b>. Ze mag in elk bestand staan dat de functie gebruikt. De definition staat in precies één bestand.</p>
+      <h2>Header files</h2>
+      <p>Je wil een prototype niet in elk bestand opnieuw typen. Daarom zet je alle gedeelde declarations in een <b>header file</b>, met de extensie <code>.h</code>. Voor de lijst van daarnet is dat dit bestand.</p>
+      ${code('struct ListNode {\n    unsigned int     value;\n    struct ListNode *next;\n};\n\nstruct ListNode *prepend(\n    struct ListNode *list,\n    unsigned int v);\nunsigned int sum(struct ListNode *list);\nvoid free_list(struct ListNode *list);', { titel: 'list.h' })}
+      <p>Wie de lijst wil gebruiken, schrijft <code>#include "list.h"</code>. Voor het compileren vervangt een hulpprogramma, de <b>preprocessor</b>, die regel door de volledige tekst van het bestand. Tussen aanhalingstekens staat een header van jezelf. Tussen punthaken, zoals in <code>#include &lt;stdio.h&gt;</code>, staat er een van een bibliotheek. In <code>stdio.h</code> vind je bijvoorbeeld het prototype van <code>printf</code>.</p>
+      ${code('#include <stdio.h>\n#include "list.h"\n\nint main() {\n    unsigned int a[3] = {10, 20, 30};\n    struct ListNode *list = 0;\n    for (int i = 0; i < 3; i++)\n        list = prepend(list, a[i]);\n    printf("sum = %u\\n", sum(list));\n    free_list(list);\n    return 0;\n}', { titel: 'main.c' })}
+      <p>Dit programma bouwt de lijst 30 → 20 → 10 en toont <code>sum = 60</code>. De definitions van de drie functies staan in <code>list.c</code>. Dat bestand voegt <code>list.h</code> zelf ook in, zodat de compiler ziet of alles bij elkaar past.</p>
+      <h2>Wie merkt welke fout?</h2>
+      <p>Vergeet je <code>#include "list.h"</code>, dan kent de compiler <code>sum</code> niet, en meldt hij dat meteen. Staat het prototype er wel, maar is <code>sum</code> nergens gedefinieerd, dan kan hij dat niet weten. Misschien staat ze in een ander bestand. Pas de linker, die alle stukken samen ziet, merkt dat er iets ontbreekt.</p>
+      <p>Je kent nu het deel van C dat we nodig hebben. Tijd om te zien wat de compiler ermee doet.</p>`);
+    kern(root, ['Elk .c-bestand is een <b>compilation unit</b>, die de compiler apart verwerkt.', 'Een <b>declaration</b> kondigt een naam en een type aan. De <b>definition</b> maakt de functie of variabele, en komt één keer voor.', 'Een <b>header file</b> bevat gedeelde declarations. Bij <code>#include</code> kopieert de preprocessor de tekst in je bestand.']);
   },
 });
