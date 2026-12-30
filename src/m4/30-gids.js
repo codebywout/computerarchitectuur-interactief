@@ -96,7 +96,7 @@ deel(4, 'svgeheugen', 'SystemVerilog: geheugen beschrijven', {
   lead: 'Een geheugen is een <b>array van vectoren</b>. Het grote verschil zit in <b>wanneer</b> je leest.',
   bron: 'Aanvulling uit de gids over SystemVerilog, hoofdstuk 7',
   bouw(root) {
-        tekst(root, `<p>Een register file en een geheugen zijn rijen van vele registers naast elkaar. In SystemVerilog schrijf je dat als een array van vectoren:</p>
+        tekst(root, `<p>Een register file (de verzameling registers van een processor) en een geheugen zijn rijen van vele registers naast elkaar. In SystemVerilog schrijf je dat als een array van vectoren:</p>
       ${code('logic [31:0] mem [0:127];      // 128 plaatsen van 32 bits')}
       <p>Links van de naam staat de breedte van één element, rechts het aantal elementen. De index mag een signaal zijn, zoals in <code>mem[addr]</code>, en de tool maakt daar een decoder en muxen van. Schrijven gebeurt op de klokflank. Voor lezen zijn er twee mogelijkheden:</p>
       ${naast('always_ff @(posedge clk)\n  if (we) mem[addr] <= wd;\n\nassign rd = mem[addr];', 'always_ff @(posedge clk) begin\n  if (we) mem[addr] <= wd;\n  rd <= mem[addr];\nend', 'Lezen zonder klok', 'Lezen op de flank')}`);

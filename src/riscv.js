@@ -163,6 +163,12 @@ const Riscv = (() => {
     if (r.malloc !== undefined) return `malloc(${r.malloc}) geeft het adres ${hex(m.x[10], 5)} terug in <code>a0</code>.`;
     if (r.free) return 'free geeft het blok terug, zodat malloc het opnieuw kan gebruiken.';
     if (rd === 0 && ['I', 'R', 'U'].includes(r.i.fmt) && k !== 'jalr') return 'Het resultaat gaat naar <code>zero</code>, dus er verandert niets.';
+    /* li en la zijn pseudo-instructions: zeg wat de student schreef, niet de instructies erachter */
+    const geschreven = /^(?:\s*\w+:)?\s*(li|la)\b/.exec(r.i.tekst)?.[1];
+    if (geschreven === 'li' && k === 'addi' && rs1 === 0) return `<code>li</code> zet het getal ${c} in ${n(rd)}.`;
+    if (geschreven && k === 'lui') return `<code>${geschreven}</code> zet eerst het bovenste stuk in ${n(rd)}: ${hex(m.x[rd])}.`;
+    if (geschreven === 'la') return `Daarmee is <code>la</code> klaar: in ${n(rd)} staat het adres ${hex(m.x[rd], 5)}.`;
+    if (geschreven) return `De tweede instructie van <code>${geschreven}</code> telt de rest erbij: ${n(rd)} = ${hex(m.x[rd])}.`;
     if (k === 'addi' && rs1 === 0) return `${n(rd)} krijgt de waarde ${c}.`;
     if (k === 'addi' && imm === 0) return `${n(rd)} krijgt de waarde van ${n(rs1)}: ${a}.`;
     if (T) return `${n(rd)} krijgt ${a} ${T} ${rs2 === undefined ? c : b} = ${uit}.`;

@@ -53,7 +53,7 @@ deel(5, 'registers', 'Pipeline registers', {
       $('[data-e]', w).innerHTML = `<p class="codetitel">Cyclus ${i + 1}: wat zit in welke stage?</p>${tabel(Pijp.FASEN, [Pijp.FASEN.map(f => { const o = pl.find(q => q[f] === i + 1); return o ? `<code>${o.i.naam} x${o.i.rd}</code>` : '–'; })], { cls: 'smal vast5' })}`;
     }, 1800);
     tekst(root, '<p>In cyclus 5 is de pipeline vol: alle vijf de stages zijn bezig. Vanaf dan komt er elke cyclus een instructie klaar. Dat de register file in dezelfde cyclus gelezen (in ID) en geschreven (in WB) wordt, is geen probleem, want ze heeft daarvoor aparte poorten.</p>');
-    check(root, 'Hoeveel cycli kosten 20 instructies zonder hazards in 5 stages?', [['20', 'De eerste heeft al 5 cycli nodig.'], ['24', ''], ['100', 'Dat is zonder overlap.']], 1, '5 + 19 = 24.');
+    check(root, 'Hoeveel cycli kosten 20 instructies in 5 stages, als geen enkele moet wachten?', [['20', 'De eerste heeft al 5 cycli nodig.'], ['24', ''], ['100', 'Dat is zonder overlap.']], 1, '5 + 19 = 24.');
     return stop;
   },
 });

@@ -8,7 +8,7 @@ const Klaar = (() => {
 /* De vraag waarmee elke module begint, met haar plaats in de lagen */
 const OPENING = {
   2: [2, 'In C schrijf je <code>a + b</code>. De processor begrijpt geen C. <b>Welke taal begrijpt hij wel?</b>'],
-  3: [1, 'Je kent nu C en RISC-V. <b>Hoe wordt een C-programma een lopend programma in het geheugen?</b>'],
+  3: [1, 'Je kent nu RISC-V, de taal van de processor. <b>Hoe wordt een C-programma een lopend programma in het geheugen?</b>'],
   4: [4, 'De instructie <code>add</code> zegt dat twee getallen opgeteld worden. <b>Hoe bouw je een schakeling die dat kan, en die het resultaat onthoudt?</b>'],
   5: [3, 'Je kan nu een ALU en registers bouwen. <b>Hoe verbind je ze tot een machine die elke instructie uitvoert, en hoe maak je die snel?</b>'],
   6: [3, 'De processor is snel, maar het geheugen is traag. <b>Hoe vermijd je dat hij telkens moet wachten?</b>'],

@@ -15,7 +15,7 @@ const vulvak = d => { const u = document.createElement('div'); u.style.marginTop
 const perVier = b => b.replace(/(.{4})(?=.)/g, '$1 ');
 
 deel(2, 'bits', 'Bits hebben geen betekenis', {
-  lead: 'In het geheugen staat <code>0x004C4F4C</code>. Is dat een getal, een woord of een opdracht? <b>Dat kan je niet weten.</b>',
+  lead: 'In het geheugen staat <code>0x004C4F4C</code>, een korte schrijfwijze voor 32 bits. Is dat een getal, een woord of een opdracht? <b>Dat kan je niet weten.</b>',
   bron: 'Les 2 · slides 2 · boek §2.1, §2.4 en §2.9',
   bouw(root) {
     tekst(root, `<p>In module 1 volgde je <code>a + b</code> door alle lagen, van Python tot transistors. Halverwege kwam je op de grens tussen software en hardware. Die grens is het onderwerp van deze module, en ze heet de <b>Instruction Set Architecture</b> (ISA). De ISA legt drie dingen vast. Ze zegt uit welke <b>toestand</b> een computer bestaat, welke <b>instructies</b> je kan geven en wat elke instructie met die toestand doet. Een instructie is daarbij één eenvoudige opdracht, zoals ‘tel deze twee getallen op’.</p>
@@ -164,7 +164,7 @@ deel(2, 'overflow', 'Overflow en breder maken', {
     tekst(root, `<p>Met 4 bits gaat het snel mis. Met 32 bits klopt alles zolang je onder ongeveer 2 miljard blijft, en met 64 bits nog veel verder. Signed overflow herken je aan de tekens. Geven twee positieve getallen een negatief resultaat, dan is de som te groot (positive overflow). Geven twee negatieve getallen een positief resultaat, dan is ze te klein (negative overflow). Tel je een positief en een negatief getal op, dan ligt de som tussen die twee in en kan er nooit overflow zijn.</p>
       <p><b>RISC-V waarschuwt je niet.</b> De instructie <code>add</code> geeft gewoon de laagste bits. Wat er dan moet gebeuren, beslist de programmeertaal of je programma. Python merkt het bijvoorbeeld op en gebruikt meer geheugen, zodat een getal onbeperkt kan groeien. Omdat dat in software gebeurt, is het wel trager.</p>`);
     tekst(root, `<p>Tel bijvoorbeeld 100 en 50 op in signed bytes, die van −128 tot 127 gaan. In bits is 100 gelijk aan <code>${perVier(tweeB(100, 8))}</code> en 50 aan <code>${perVier(tweeB(50, 8))}</code>. De som is <code>${perVier(tweeB(150, 8))}</code>. De hoogste bit is 1, dus je leest een negatief getal: −128 + 22 = −106. Twee positieve getallen geven zo een negatief resultaat, en dat is <b>overflow</b>. Unsigned gelezen staat er 150, en dat is wel juist.</p>`);
-    tekst(root, `<p>Het omgekeerde komt ook voor: je hebt te veel plaats. Een getal van 8 bits moet bijvoorbeeld in een register van 64 bits. Wat zet je dan in de lege plaatsen links? Kijk wat er gebeurt als je 4 bits uitbreidt tot 8.</p>`);
+    tekst(root, `<p>Het omgekeerde komt ook voor: je hebt te veel plaats. Een getal van 8 bits moet bijvoorbeeld in een register (een kleine geheugenplaats in de processor) van 64 bits. Wat zet je dan in de lege plaatsen links? Kijk wat er gebeurt als je 4 bits uitbreidt tot 8.</p>`);
     const e = demo(root, 'Maak 4 bits breder', '<p>Klik op de bits.</p>');
     let toonE;
     const tekenBreed = v => {
