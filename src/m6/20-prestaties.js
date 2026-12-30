@@ -1,92 +1,147 @@
-/* Module 6 · associativity, performance en software */
-deel(6, 'associativity', 'Associativity', {
-  lead: 'Mag een block op <b>meerdere</b> plaatsen staan, dan verdringen blocks elkaar minder vaak.',
-  bron: 'Slides 6 · les 6.1 · boek §5.4',
+/* Module 6 · performance, associativity, software en overzicht */
+deel(6, 'performance', 'Wat kost een miss?', {
+  lead: 'Je cache mist maar 2% van de keren. Is dat goed genoeg?',
+  bron: 'Opname 06 Les 1, 46:12–50:24 · slides 6, p. 20–21 · boek §5.4',
   bouw(root) {
-    tekst(root, `<p>In een direct-mapped cache kunnen twee words die toevallig dezelfde index hebben nooit samen in de cache zitten, al staat de rest leeg. Je kan dat oplossen door een block de keuze te geven tussen twee plaatsen. De cache wordt dan verdeeld in <b>sets</b> van twee plaatsen, de <b>ways</b>. De index kiest een set, en binnen die set mag het block op elke way staan. Dat is een <b>2-way set-associative</b> cache. Je kan verder gaan, naar 4 of 8 ways, tot er maar één set is en elk block overal mag staan: <b>fully associative</b>. Een direct-mapped cache is zo gezien gewoon 1-way.</p>
-      <p class="formule">set = blocknummer mod aantal sets &nbsp;&nbsp; aantal sets = aantal blocks / aantal ways</p>
-      <p>Is een set vol, dan moet er bij een miss een block weg. Een gebruikelijke keuze is <b>least recently used</b> (LRU): het block dat het langst niet gebruikt is, want door temporal locality is dat waarschijnlijk niet meer nodig. Vergelijk dezelfde vijf toegangen in drie indelingen van een cache met 4 blocks:</p>`);
-    const d = demo(root, 'Zelfde grootte, andere indeling', '<p>Elk block is 1 word. We lezen de blocks 0, 8, 0, 6, 8.</p>'), k = add(d, '<div style="margin-bottom:12px"></div>'), h = add(d, '<div></div>'); let stop;
-    keuze(k, 'Associativity', [[1, 'Direct-mapped'], [2, '2-way'], [4, 'Fully associative']], 1, w => {
-      stop?.(); h.innerHTML = ''; const c = { sets: 4 / w, ways: +w, woorden: 1, perWoord: true }, m = Cache.missen(Cache.loop(c, [0, 8, 0, 6, 8]));
-      stop = Cache.demoVan(h, c, [0, 8, 0, 6, 8], { uitleg: (s, i) => `Block ${s.adres} hoort in ${w > 1 ? 'set' : 'plaats'} ${s.adres} mod ${c.sets} = ${s.index}. ${s.raak ? '<b>Hit.</b>' : `<b>Miss.</b>${s.verdrongen ? ` Block ${s.verdrongen.blok} moet weg${w > 1 ? ': dat is het langst niet gebruikt' : ''}.` : ''}`}${i === 4 ? ` Totaal: ${m} misses op 5.` : ''}` });
-    });
-    tekst(root, `<h2>De prijs</h2>
-      <p>Met n ways weet je niet meer op welke plaats je moet kijken. Om de hit time kort te houden, vergelijkt de hardware alle n tags van de set tegelijk. Dat vraagt n comparators en daarna een mux die de data van de juiste way kiest, en die mux maakt de cache iets trager. Ook de tags worden langer: minder sets betekent minder indexbits, en wat niet in de index zit, hoort in de tag. Voor een cache van 8 words met adressen van 32 bits:</p>
-      ${tabel(['Indeling', 'Sets', 'Indexbits', 'Tagbits'], [['Direct-mapped', 1], ['2-way', 2], ['4-way', 4], ['Fully associative', 8]].map(([n, w]) => { const b = Cache.bits({ blokken: 8, ways: w, woorden: 1 }); return [n, b.sets, b.n, b.tag]; }))}
-      <p>Ten slotte kost LRU zelf ook iets, omdat je moet bijhouden wat wanneer gebruikt is. Bij 2 ways volstaat daarvoor één bit per set, maar vanaf 4 ways benadert men LRU liever, of men kiest gewoon een willekeurig block (<b>random</b>). Dat is eenvoudiger en doet het bij grote caches bijna even goed.</p>
-      <p>De winst zit vooral in de eerste stap. Bij een data cache van 64 KiB met blocks van 16 words mat het boek:</p>
-      ${tabel(['Ways', '1', '2', '4', '8'], [['Data miss rate', '10,3 %', '8,6 %', '8,3 %', '8,1 %']])}
-      <p>Daarom hebben echte caches zelden meer dan 8 of 16 ways. Of zo’n verandering loont, moet je kunnen berekenen.</p>`);
-    quiz(root, 'Even controleren', [
-      { v: 'Een cache heeft 64 blocks en is 4-way. Hoeveel sets zijn er?', juist: 1, uitleg: '64 / 4 = 16.', opties: [['4'], ['16'], ['64']] },
-      { v: 'Hoeveel indexbits heeft een fully associative cache?', juist: 0, uitleg: 'Er is maar één set, dus er valt niets te kiezen.', opties: [['0'], ['1'], ['Evenveel als de tag']] },
-    ]);
-    return () => stop?.();
+    const N = 10000, cpi = 2, haal = N * .02, dat = N * .36 * .04, stall = (haal + dat) * 100, tot = N * cpi + stall;
+    tekst(root, `<p>Meestal niet, want elke miss is heel duur. Een vuistregel telt hoeveel cycli de processor op het geheugen wacht:</p>
+      <p class="formule">wachtcycli = toegangen × miss rate × miss penalty</p>
+      <p>De Engelse naam is <b>memory-stall cycles</b>. We rekenen een voorbeeld uit voor ${getal(N)} instructies.</p>
+      <h2>Een voorbeeld</h2>
+      <p>De processor heeft twee caches, een voor instructies en een voor data. Zonder misses is zijn CPI 2. De instruction cache mist 2% van de keren en de data cache 4%. Een miss kost 100 cycli, en 36% van de instructies is een load of store.</p>
+      <p>Elke instructie moet opgehaald worden, dus dat zijn ${getal(N)} toegangen. Daarnaast zijn er ${getal(N * .36)} toegangen tot data.</p>
+      ${tabel(['', 'Toegangen', 'Misses', 'Cycli'], [['Uitvoeren', '', '', getal(N * cpi)], ['Instructies ophalen', getal(N), getal(haal), getal(haal * 100)], ['Data', getal(N * .36), getal(dat), getal(dat * 100)], ['<b>Samen</b>', '', getal(haal + dat), `<b>${getal(tot)}</b>`]])}
+      <p>De echte CPI is dus ${getal(tot)} / ${getal(N)} = ${komma(tot / N)}. Met een cache die nooit mist, zou hetzelfde programma ${komma(tot / N / cpi)} keer sneller zijn. Van alle tijd gaat ${Math.round(stall / tot * 100)}% naar wachten.</p>
+      <p>Maak je enkel de processor sneller, dan wordt dat aandeel nog groter. Met een CPI van 1 blijven de ${getal(stall)} wachtcycli bestaan, en is wachten ${Math.round(stall / (N + stall) * 100)}% van de tijd. Dat is de wet van Amdahl uit module 1.</p>
+      <h2>Wat de vuistregel niet ziet</h2>
+      <p>De formule telt enkel misses. Een grotere cache mist minder, maar zoeken in een grotere tabel duurt langer. Dan stijgt de hit time, en die staat niet in de formule.</p>
+      <p>Wie een cache ontwerpt, heeft bovendien veel keuzes: het aantal niveaus, de grootte, de block size, write-through of write-back, en aparte caches voor instructies en data of niet. Om ontwerpen echt te vergelijken, voer je de programma’s uit die je wil versnellen. Zo’n meting met echte programma’s heet een <b>benchmark</b>.</p>
+      <p>De formule toont wel waar je moet zoeken. Je kan de miss rate verlagen, of de miss penalty.</p>`);
+    kern(root, ['<b>Memory-stall cycles</b> = toegangen × miss rate × miss penalty.', 'Per instructie is er één toegang om ze op te halen, en bij een load of store nog een tweede.', 'Een snellere processor met hetzelfde geheugen wacht een groter deel van de tijd.', 'De formule is een vuistregel: ze ziet de <b>hit time</b> niet.']);
   },
 });
 
-deel(6, 'performance', 'Cache performance', {
-  lead: 'Misses kosten <b>cycli</b>. Met een extra niveau cache kost een miss minder.',
-  bron: 'Slides 6 · les 6.1 · boek §5.4',
+deel(6, 'associativity', 'Meer dan één plaats per block', {
+  lead: 'Words 26 en 18 vechten om dezelfde plaats, terwijl de rest leeg is. Kan dat beter?',
+  bron: 'Opname 06 Les 1, 50:24–58:21 · slides 6, p. 22–25 · boek §5.4',
   bouw(root) {
-    tekst(root, `<p>Hoe goed is een cache? Een ruwe maat is hoeveel cycli de processor op het geheugen wacht:</p>
-      <p class="formule">memory-stall cycles = aantal geheugentoegangen × miss rate × miss penalty</p>
-      <p>Neem een processor met CPI 2 als alles een hit is. Er zijn twee caches, een voor instructies en een voor data. De instruction cache mist 2 % van de keren en de data cache 4 %. Een miss kost 100 cycli, en 36 % van de instructies is een load of store. Per instructie komen er dan 0,02 · 100 = 2 cycli bij voor het ophalen en 0,36 · 0,04 · 100 = 1,44 cycli voor de data. De CPI is niet 2 maar 5,44. Met een cache die nooit mist, zou het programma 2,72 keer sneller lopen. Speel met de getallen:</p>`);
-    const d = demo(root, 'Stel de cache in', '<p>Eén miss rate voor alle toegangen, en een processor met CPI 1 zonder misses.</p>');
-    regelaars(d, [['m', 'Miss rate (%)', 0, 10, .5, 3], ['p', 'Miss penalty (cycli)', 10, 300, 10, 100], ['t', 'Toegangen per instructie', 1, 1.6, .1, 1.3]], v => { const s = v.t * v.m / 100 * v.p; let u = $('[data-u]', d); u ??= add(d, '<div data-u style="margin-top:12px"></div>'); u.innerHTML = `${kansbalken([['Rekenen', 1 / (1 + s), '1'], ['Wachten', s / (1 + s), komma(s, 2), 'te']])}<p style="margin-top:12px">CPI = 1 + ${komma(s, 2)} = <b>${komma(1 + s, 2)}</b>. De processor wacht ${komma(s / (1 + s) * 100, 0)} % van de tijd.</p>`; }, 1);
-    tekst(root, `<p>Maak je enkel de processor sneller, dan blijft het geheugen even traag en weegt het wachten nog zwaarder. Verlaag je in het voorbeeld de CPI van 2 naar 1, dan stijgt het deel van de tijd dat naar het geheugen gaat van 63 % naar 77 %. Dat is de wet van Amdahl uit module 1.</p>
-      <p>De formule blijft een vuistregel. Ze houdt bijvoorbeeld geen rekening met de hit time, die stijgt als je de cache groter of ingewikkelder maakt. Wie echt wil weten welk ontwerp beter is, laat er de programma’s op los die ertoe doen.</p>
-      <h2>Multilevel caches</h2>
-      <p>Om de miss rate te verlagen heb je nu grotere blocks, meer associativity en een grotere cache. Om de miss penalty te verlagen zet je een tweede cache, <b>L2</b>, tussen de eerste, <b>L1</b>, en het hoofdgeheugen. Mis je in L1, dan is de kans groot dat L2 het block wel heeft.</p>
-      <p>Neem een processor van 4 GHz met CPI 1 zonder misses en een hoofdgeheugen van 100 ns (400 cycli). De L1 mist bij 2 % van de instructies. Zonder L2 is de CPI 1 + 0,02 · 400 = <b>9</b>. Voeg een L2 toe die in 5 ns (20 cycli) antwoordt, zodat nog maar 0,5 % tot het hoofdgeheugen moet. Dan is de CPI 1 + 0,02 · 20 + 0,005 · 400 = <b>3,4</b>. De processor is 2,6 keer sneller.</p>
-      <p>Met twee niveaus kan elk zijn eigen doel krijgen. L1 wordt bij elke toegang gebruikt en moet vooral een lage <b>hit time</b> hebben, dus is ze klein en eenvoudig. L2 wordt enkel na een miss gebruikt en moet vooral een lage <b>miss rate</b> hebben, dus is ze veel groter, vaak met grotere blocks en meer ways. Moderne processors hebben ook nog een L3. De hardware is niet de enige die misses kan vermijden.</p>`);
-    check(root, 'Een programma met CPI 2 (zonder misses) heeft 1 toegang per instructie, 2 % misses en een penalty van 100. Hoeveel sneller loopt het met een perfecte cache?', [['1,5 keer', ''], ['2 keer', ''], ['4 keer', '']], 1, 'Met misses is de CPI 2 + 0,02 · 100 = 4. 4 / 2 = 2.');
+    const V = [26, 18, 26, 10, 26, 18], L = w => Cache.loop({ sets: 8 / w, ways: w, woorden: 1, perWoord: true }, V), r1 = L(1), r2 = L(2), r8 = L(8), M = Cache.missen, set = s => s.na[2].map(x => x.blok).join(' en ');
+    const B = w => Cache.bits({ blokken: 1024, ways: w, woorden: 1 });
+    tekst(root, `<p>Ja, door elk block de keuze te geven tussen meerdere plaatsen. Je verdeelt de cache dan in groepjes, de <b>sets</b>. De index kiest een set, en daarbinnen mag het block overal staan. De plaatsen in een set heten <b>ways</b>.</p>
+      <p>De figuur toont vier keer een cache met 8 plaatsen. Blauw zijn de plaatsen waar block 22 mag staan. Een block is hier weer één word.</p>
+      ${setfiguur()}
+      <p>Met 2 ways zijn er vier sets, en block 22 hoort in set 22 mod 4 = 2. Dat heet <b>2-way set-associative</b>. Is er maar één set, dan mag een block overal staan. Zo’n cache is <b>fully associative</b>.</p>
+      <p class="formule">set = blocknummer mod aantal sets</p>
+      <h2>Wie moet weg?</h2>
+      <p>Is een set vol, dan moet je bij een miss kiezen welk block plaatsmaakt. Een gebruikelijke regel is <b>least recently used</b>, kortweg <b>LRU</b>. Je gooit het block weg dat het langst niet gebruikt is. Door temporal locality is dat waarschijnlijk het minst nodig.</p>
+      <h2>Zes toegangen vergeleken</h2>
+      <p>We lezen blocks ${V.join(', ')}. Bij 2 ways horen ze alle drie in set 2. De derde kolom toont wat daar na elke toegang in staat.</p>
+      ${tabel(['Block', '1 way', 'Set 2 bij 2 ways', '2 ways', '8 ways'], V.map((v, i) => [v, uitkomst(r1[i]), set(r2[i]), uitkomst(r2[i]), uitkomst(r8[i])]).concat([['misses', M(r1), '', M(r2), M(r8)]]), { cls: 'waarheid smal' })}
+      <p>Met één way is alles een miss. Met 2 ways passen 26 en 18 naast elkaar. Bij block 10 is de set vol. Block 26 is net nog gebruikt, dus moet 18 weg. Daardoor is de laatste toegang weer een miss. Met 8 ways is er plaats voor alle drie, en mist enkel de eerste keer.</p>
+      <h2>De prijs</h2>
+      <p>Met meer ways moet je op meer plaatsen kijken. Na elkaar zoeken is te traag, dus vergelijkt de hardware alle ways tegelijk. Zo ziet dat eruit bij 2 ways.</p>
+      ${waysfiguur()}
+      <p>Elk vakje ‘klopt?’ vergelijkt de tag met die van het adres en kijkt naar de valid bit. Met 4 ways heb je er vier nodig, en een mux met vier ingangen. Dat kost hardware, en het maakt de hit time iets langer.</p>
+      <p>Ook de tags worden langer. Er zijn minder sets, dus minder indexbits, en wat niet in de index zit, hoort in de tag. Dit is de cache van 1024 words:</p>
+      ${tabel(['Ways', 1, 2, 4, 1024], [['Sets', ...[1, 2, 4, 1024].map(w => B(w).sets)], ['Index', ...[1, 2, 4, 1024].map(w => `${B(w).n} bits`)], ['Tag', ...[1, 2, 4, 1024].map(w => `${B(w).tag} bits`)]], { cls: 'waarheid smal' })}
+      <p>Ten slotte moet LRU onthouden wanneer elk block gebruikt werd. Bij 2 ways volstaat één bit per set. Bij meer ways wordt dat zo ingewikkeld dat men het benadert, of gewoon een willekeurig block kiest.</p>
+      <h2>Hoeveel ways zijn genoeg?</h2>
+      <p>Het boek geeft metingen voor een data cache van 64 KiB met blocks van 16 words.</p>
+      ${tabel(['Ways', 1, 2, 4, 8], [['Miss rate', '10,3%', '8,6%', '8,3%', '8,1%']], { cls: 'waarheid smal' })}
+      <p>De stap van 1 naar 2 ways levert het meeste op. Daarna wordt de winst klein. In de praktijk zie je 8 tot hoogstens 16 ways.</p>`);
+    kern(root, ['<b>Set-associative</b>: de index kiest een set, en in die set mag het block op elke <b>way</b> staan.', 'Direct-mapped heeft 1 way. <b>Fully associative</b> heeft maar één set.', '<b>LRU</b> vervangt het block dat het langst niet gebruikt is.', 'Meer ways geven een lagere miss rate, maar vragen meer vergelijkingen, langere tags en soms een langere hit time.']);
   },
 });
 
-deel(6, 'software', 'Software die de cache gebruikt', {
-  lead: 'Twee programma’s met evenveel bewerkingen kunnen sterk verschillen in <b>snelheid</b>, enkel door de volgorde van hun toegangen.',
-  bron: 'Slides 6 · les 6.1 · boek §5.4',
+deel(6, 'multilevel', 'Een cache achter de cache', {
+  lead: 'Een miss kost honderden cycli. Kan dat goedkoper?',
+  bron: 'Opname 06 Les 1, 58:21–1:00:21 · slides 6, p. 26 · boek §5.4',
   bouw(root) {
-    tekst(root, `<p>Locality is niet alleen iets dat programma’s vanzelf hebben. Als programmeur kan je ze verbeteren. C bewaart een matrix rij per rij: <code>a[0][0]</code>, <code>a[0][1]</code>, … staan naast elkaar. Loop je over een rij, dan gebruik je elk block helemaal. Loop je over een kolom, dan spring je telkens een hele rij verder.</p>`);
-    const N = 8, d = demo(root, 'Een matrix van 8 × 8', '<p>De cache is fully associative, met 4 blocks van 4 elementen. Rood is een miss, groen een hit.</p>'), k = add(d, '<div style="margin-bottom:12px"></div>'), v = add(d, '<div></div>');
-    keuze(k, 'Volgorde', [['rij', 'Rij per rij'], ['kol', 'Kolom per kolom']], 'rij', x => {
-      const V = Array.from({ length: N * N }, (_, i) => { const a = Math.floor(i / N), b = i % N; return x === 'rij' ? a * N + b : b * N + a; }), r = Cache.loop({ sets: 1, ways: 4, woorden: 4 }, V.map(e => e * 4), true), kl = []; V.forEach((e, i) => { kl[e] = r[i].raak; });
-      v.innerHTML = `<div class="naast"><div>${code(x === 'rij' ? 'for (int i = 0; i < 8; i++)\n  for (int j = 0; j < 8; j++)\n    som += a[i][j];' : 'for (int j = 0; j < 8; j++)\n  for (int i = 0; i < 8; i++)\n    som += a[i][j];')}<p style="margin-top:12px"><b>${Cache.missen(r)} misses</b> op 64 toegangen.</p></div><div class="matrix" style="--n:8">${kl.map(q => `<i class="${q ? 'raak' : 'mis'}"></i>`).join('')}</div></div>`;
-    });
-    tekst(root, `<p>Bij kolom per kolom raakt elke kolom 8 verschillende blocks, en de cache heeft er maar 4. Tegen dat je aan de volgende kolom begint, is het block dat je opnieuw nodig hebt al verdrongen.</p>
-      <h2>Blocking</h2>
-      <p>Bij het vermenigvuldigen van matrices heb je rijen van A én kolommen van B nodig, dus één van de twee ligt altijd slecht. De gewone versie ziet er zo uit; de matrices staan hier kolom per kolom in één lange array:</p>
-      ${code('for (int i = 0; i < n; ++i)\n  for (int j = 0; j < n; ++j) {\n    double cij = C[i+j*n];\n    for (int k = 0; k < n; k++)\n      cij += A[i+k*n] * B[k+j*n];\n    C[i+j*n] = cij;\n  }')}
-      <p>Voor elke <code>i</code> loopt ze de hele matrix B door. Past B niet in de cache, dan is elk element al verdrongen tegen dat het weer nodig is. Een <b>blocked algorithm</b> verdeelt de matrices daarom in kleine vierkante stukken. De drie stukken die je tegelijk gebruikt, passen samen in de cache. Het algoritme werkt een stuk volledig af voor het aan het volgende begint. De drie binnenste lussen verhuizen naar <code>do_block</code>, die enkel over zo’n stuk loopt:</p>
-      ${code('for (sj = 0; sj < n; sj += BLOCK)\n  for (si = 0; si < n; si += BLOCK)\n    for (sk = 0; sk < n; sk += BLOCK)\n      do_block(n, si, sj, sk, A, B, C);   // de 3 lussen, op een stuk')}
-      <p>Het aantal vermenigvuldigingen blijft gelijk. Alleen de volgorde verandert, en daarmee de locality.</p>`);
-    const n = 16, T = [[], []], raak = (l, i, j, q) => l.push((q + i + j * n) * 8), doe = (l, B) => { for (let sj = 0; sj < n; sj += B) for (let si = 0; si < n; si += B) for (let sk = 0; sk < n; sk += B) for (let i = si; i < si + B; i++) for (let j = sj; j < sj + B; j++) { raak(l, i, j, 512); for (let p = sk; p < sk + B; p++) { raak(l, i, p, 0); raak(l, p, j, 256); } raak(l, i, j, 512); } };
-    doe(T[0], n); doe(T[1], 4); const M = T.map(l => [l.length, Cache.missen(Cache.loop({ sets: 1, ways: 16, woorden: 8 }, l, true))]);
-    add(root, `<section class="vak"><h2>Nagerekend voor matrices van 16 × 16</h2>${tabel(['Versie', 'Toegangen', 'Misses', 'Miss rate'], [['Gewoon', ...M[0]], ['Blocked, stukken van 4 × 4', ...M[1]]].map(([a, b, c]) => [a, duizend(`${b}`), duizend(`${c}`), `${komma(c / b * 100, 1)} %`]))}<p class="zacht" style="margin-top:8px">Gesimuleerd op deze pagina met een fully associative cache van 16 blocks van 4 doubles en LRU.</p></section>`);
-    tekst(root, `<p>Op echte computers levert blocking een factor 2 tot meer dan 10 op, afhankelijk van de machine en de grootte van de matrices.</p>
-      <h2>Ook bij sorteren</h2>
-      <p>Radix sort voert voor grote arrays minder instructies uit dan quicksort, zoals je uit een analyse van de complexiteit verwacht. Op een echte processor is radix sort toch niet sneller, want het heeft veel meer cache misses, en die wegen zwaarder dan de uitgespaarde instructies. Instructies tellen volstaat dus niet om algoritmes te vergelijken. Na al deze technieken is het tijd om elk niveau van de hiërarchie op dezelfde manier te beschrijven.</p>`);
-    check(root, 'Wat maakt een blocked algorithm sneller?', [['Het doet minder vermenigvuldigingen', 'Het aantal bewerkingen blijft gelijk.'], ['Het gebruikt data opnieuw voor ze uit de cache verdwijnt', ''], ['Het maakt de cache groter', 'De cache is hardware en verandert niet.']], 1, 'Dat is betere temporal locality.');
+    const N = 1000, a = 20, b = 5, een = N + a * 400, twee = N + a * 20 + b * 400;
+    tekst(root, `<p>Ja, met een tweede cache tussen de eerste en het hoofdgeheugen. De eerste heet <b>L1</b> en de tweede <b>L2</b>, naar het Engelse <i>level</i>. L2 is trager dan L1, maar groter. Mis je in L1, dan is de kans groot dat L2 het block wel heeft.</p>
+      <h2>Een voorbeeld</h2>
+      <p>Een processor heeft een CPI van 1 als alles een hit is. Van ${N} instructies missen er ${a} in L1. Naar het hoofdgeheugen gaan kost 400 cycli.</p>
+      <p>Nu komt er een L2 bij, die in 20 cycli antwoordt. Van de ${a} misses vindt ze er ${a - b}. De overige ${b} moeten toch naar het hoofdgeheugen. Boven de pijlen staat hoeveel instructies er zo ver raken.</p>
+      ${niveaus([N, a, b])}
+      ${tabel(['Cycli voor 1000 instructies', 'Enkel L1', 'L1 en L2'], [['Uitvoeren', getal(N), getal(N)], ['Wachten op L2', '', `${a} × 20 = ${a * 20}`], ['Wachten op DRAM', `${a} × 400 = ${getal(a * 400)}`, `${b} × 400 = ${getal(b * 400)}`], ['<b>Samen</b>', `<b>${getal(een)}</b>`, `<b>${getal(twee)}</b>`], ['CPI', komma(een / N), komma(twee / N)]])}
+      <p>De processor is ${komma(een / N)} / ${komma(twee / N)} = ${komma(een / twee, 1)} keer sneller. De ${b} instructies die ver moeten gaan, wachten eerst op L2 en dan nog op DRAM. Daarom tellen ze in beide rijen mee.</p>
+      <h2>Elk een eigen taak</h2>
+      <p>Met twee niveaus moet geen van beide alles goed kunnen. L1 wordt bij elke toegang gebruikt, dus telt vooral haar <b>hit time</b>. Ze is klein en eenvoudig.</p>
+      <p>L2 komt enkel aan de beurt na een miss, dus mag ze trager zijn. Voor haar telt de <b>miss rate</b>, want wie ook daar mist, moet naar het trage geheugen. Ze is veel groter, met vaak grotere blocks en meer ways. Veel processors hebben daarachter nog een L3.</p>`);
+    kern(root, ['Een <b>multilevel cache</b> verlaagt de miss penalty: na een miss in L1 heeft L2 het block vaak wel.', '<b>L1</b> is klein en moet een korte hit time hebben.', '<b>L2</b> is groter en moet een lage miss rate hebben.', 'Een miss in beide niveaus kost de tijd van L2 én die van het hoofdgeheugen.']);
   },
 });
 
-deel(6, 'framework', 'Vier vragen en drie soorten misses', {
-  lead: 'Elk niveau van de hiërarchie kan je beschrijven met dezelfde <b>vier vragen</b>.',
-  bron: 'Slides 6 · les 6.1 · boek §5.8',
+deel(6, 'software', 'Code die de cache helpt', {
+  lead: 'Kan je als programmeur zelf voor minder misses zorgen?',
+  bron: 'Opname 06 Les 1, 1:00:21–1:06:09 · slides 6, p. 27–30 · boek §5.4',
   bouw(root) {
-    tekst(root, `<p>Een snel geheugen dat de plaats inneemt van een groter en trager geheugen kom je op veel plaatsen tegen. De registers zijn zo’n niveau, alleen beheert niet de hardware maar de compiler wat erin staat. Je browser bewaart pagina’s die je vaak bezoekt op je eigen computer. En bij <b>virtual memory</b> is het hoofdgeheugen een cache voor de schijf, met blocks die <b>pages</b> heten; dat komt terug in Besturingssystemen. Voor de niveaus in de hardware en bij virtual memory helpen vier vragen om de keuzes te ordenen. Ze dekken niet alles, maar je kent de antwoorden al.</p>
-      ${tabel(['Vraag', 'Mogelijke antwoorden'], [['<b>1. Waar mag een block staan?</b>', 'op één plaats (direct-mapped), in één set (set-associative) of overal (fully associative)'], ['<b>2. Hoe vind je een block?</b>', 'via de index (1 vergelijking), via de index en dan zoeken in de set (één per way), overal zoeken (één per block), of een aparte opzoektabel'], ['<b>3. Welk block vervang je?</b>', 'random of LRU; bij direct-mapped is er geen keuze'], ['<b>4. Wat gebeurt er bij schrijven?</b>', 'write-through of write-back']])}
-      <p>De opzoektabel uit vraag 2 is wat virtual memory doet. Een miss is daar zo duur dat volledige vrijheid loont, en zoeken in miljoenen plaatsen kan niet.</p>
-      <h2>Drie soorten misses</h2>
-      <p>Niet elke miss heeft dezelfde oorzaak, en dus helpt niet elke maatregel. Men onderscheidt de <b>drie C’s</b>. De allereerste toegang tot een block mist altijd: een <b>compulsory</b> of <b>cold-start miss</b>. Daar doe je weinig aan, al haal je met grotere blocks meer tegelijk binnen. Een <b>capacity miss</b> ontstaat doordat het programma meer blocks nodig heeft dan de cache kan bevatten. Dan helpt enkel een grotere cache, of software met een kleinere werkverzameling. Een <b>conflict miss</b> ontstaat doordat te veel blocks in dezelfde set willen, terwijl er elders plaats is; daar helpt meer associativity tegen.</p>
-      <p>Zo bepaal je de soort. Is het de eerste toegang tot het block, dan is de miss compulsory. Zou een even grote fully associative cache ook missen, dan is het capacity. Anders is het conflict.</p>
-      <p>In de metingen van het boek zijn compulsory misses verwaarloosbaar. Capacity misses dalen gestaag met een grotere cache, en het meeste conflict misses verdwijnen al bij de stap van 1 naar 2 ways. Elke verbetering heeft wel een keerzijde:</p>
-      ${tabel(['Verandering', 'Goed voor de miss rate', 'Mogelijk nadeel'], [['Grotere cache', 'minder capacity misses', 'hogere hit time'], ['Meer associativity', 'minder conflict misses', 'hogere hit time'], ['Grotere blocks', 'meer spatial locality', 'hogere miss penalty; bij zeer grote blocks zelfs meer misses']])}`);
-    quiz(root, 'Welke soort miss?', [
-      { v: 'Een direct-mapped cache met 4 blocks leest 0, 4, 0. De derde toegang is een …', juist: 2, uitleg: 'Fully associative zouden 0 en 4 naast elkaar passen.', opties: [['compulsory miss'], ['capacity miss'], ['conflict miss']] },
-      { v: 'Een fully associative cache (LRU) met 4 blocks leest 0, 1, 2, 3, 4, 0. De laatste toegang is een …', juist: 1, uitleg: 'Er zijn 5 blocks nodig en er is plaats voor 4.', opties: [['compulsory miss'], ['capacity miss'], ['conflict miss']] },
-    ]);
+    const n = 16, [t1, m1] = vermenigvuldig(n, n), [t2, m2] = vermenigvuldig(n, 4), pct = (a, b) => `${Math.round(a / b * 100)}%`;
+    tekst(root, `<p>Ja. Locality hangt af van de volgorde waarin je programma zijn data gebruikt, en die kies je zelf. Een matrix toont dat het best.</p>
+      <h2>Rij per rij of kolom per kolom</h2>
+      <p>C bewaart een matrix <code>a[8][8]</code> rij per rij. Na <code>a[0][7]</code> komt in het geheugen dus <code>a[1][0]</code>. Deze twee programma’s maken dezelfde som. Enkel de twee lussen zijn van plaats gewisseld.</p>
+      ${naast('for (i = 0; i < 8; i++)\n  for (j = 0; j < 8; j++)\n    som += a[i][j];', 'for (j = 0; j < 8; j++)\n  for (i = 0; i < 8; i++)\n    som += a[i][j];', 'Rij per rij', 'Kolom per kolom')}
+      <p>We volgen beide op een fully associative cache. Ze heeft plaats voor 4 blocks van 4 elementen. Blauw is een hit, en × is een miss.</p>
+      ${matrixfiguur()}
+      <p>Rij per rij gebruik je elk block helemaal: één miss, dan drie hits. Kolom per kolom spring je telkens naar een ander block. Eén kolom raakt er 8, en er passen er maar 4. Begin je aan de volgende kolom, dan is het block dat je nodig hebt al weg.</p>
+      <h2>Matrices vermenigvuldigen</h2>
+      <p>Bij C = A × B is elk element van C een rij van A maal een kolom van B. Een van de twee ligt dus altijd slecht in het geheugen. In deze code staan de matrices kolom per kolom in één lange array. Het element op rij <code>i</code> en kolom <code>j</code> is dan <code>C[i+j*n]</code>.</p>
+      ${code('for (i = 0; i < n; i++)\n  for (j = 0; j < n; j++) {\n    cij = C[i+j*n];\n    for (k = 0; k < n; k++)\n      cij += A[i+k*n] * B[k+j*n];\n    C[i+j*n] = cij;\n  }')}
+      <p>Voor elke rij <code>i</code> van A loopt de code door heel B. Past B niet in de cache, dan is elk element alweer weg voor je het opnieuw nodig hebt.</p>
+      <h2>In stukken werken</h2>
+      <p>De oplossing heet een <b>blocked algorithm</b>. Je verdeelt elke matrix in kleine vierkanten en werkt ze per drie af. Hieronder draagt een stuk van A keer een stuk van B bij tot een stuk van C.</p>
+      ${stukfiguur()}
+      <p>De drie blauwe stukken passen samen in de cache. Je gebruikt hun elementen meermaals na elkaar, en gaat dan pas naar het volgende drietal. In code komen er drie lussen bij, die over de stukken lopen. S is de zijde van een stuk.</p>
+      ${code('for (sj = 0; sj < n; sj += S)\n  for (si = 0; si < n; si += S)\n    for (sk = 0; sk < n; sk += S)\n      do_block(n, si, sj, sk, A, B, C);')}
+      <p>De functie <code>do_block</code> bevat dezelfde drie lussen als daarnet. Ze lopen nu enkel van <code>si</code> tot <code>si + S</code>, van <code>sj</code> tot <code>sj + S</code> en van <code>sk</code> tot <code>sk + S</code>.</p>
+      <p>Voor matrices van ${n} × ${n} rekenden we de misses na. De cache is fully associative, met 16 blocks van 4 getallen.</p>
+      ${tabel(['Versie', 'Toegangen', 'Misses', ''], [['Gewoon', getal(t1), getal(m1), pct(m1, t1)], ['Stukken van 4 × 4', getal(t2), getal(m2), pct(m2, t2)]])}
+      <p>Het aantal vermenigvuldigingen is gelijk. De tweede versie leest en schrijft C wel vaker, maar mist veel minder. Volgens het boek levert dit op echte computers een factor 2 tot meer dan 10 op.</p>
+      <h2>Minder instructies is niet altijd sneller</h2>
+      <p>Quicksort en radix sort zijn twee manieren om te sorteren. Voor grote arrays voert radix sort minder instructies uit. Toch is het op een echte processor trager, want het heeft veel meer cache misses. Instructies tellen volstaat dus niet om algoritmes te vergelijken.</p>`);
+    kern(root, ['Doorloop data in de volgorde waarin ze in het geheugen staat. In C is dat <b>rij per rij</b>.', 'Een <b>blocked algorithm</b> werkt in stukken die samen in de cache passen.', 'Het aantal bewerkingen blijft gelijk. Enkel de volgorde verandert, en dus de locality.', 'Een algoritme met minder instructies kan door cache misses toch trager zijn.']);
+  },
+});
+
+deel(6, 'framework', 'Vier vragen over elke cache', {
+  lead: 'Hoe beschrijf je een cache zonder iets te vergeten?',
+  bron: 'Opname 06 Les 1, 1:13:04–1:18:44 · slides 6, p. 32–36 · boek §5.8',
+  bouw(root) {
+    tekst(root, `<p>Met vier vragen uit het boek. De antwoorden ken je al, dus dit is meteen een samenvatting.</p>
+      <h2>1. Waar mag een block staan?</h2>
+      <p>Op één plaats (direct-mapped), op elke way van één set (set-associative), of overal (fully associative).</p>
+      <h2>2. Hoe vind je een block?</h2>
+      <p>Dat hangt af van het vorige antwoord. Hoe meer plaatsen, hoe meer tags je moet vergelijken.</p>
+      ${tabel(['Soort', 'Hoe zoeken?', 'Vergelijkingen'], [['Direct-mapped', 'via de index', '1'], ['Set-associative', 'index, dan in de set', '1 per way'], ['Fully associative', 'overal', '1 per block'], ['', 'aparte opzoektabel', '0']])}
+      <p>De laatste rij is een andere aanpak. Een aparte tabel onthoudt waar elk block staat. Een block mag dan overal staan, en toch moet je niet zoeken.</p>
+      <h2>3. Welk block moet weg?</h2>
+      <p>Het block dat het langst niet gebruikt is (LRU), of een willekeurig (<b>random</b>). Random is eenvoudiger om te bouwen en doet het soms even goed. Bij direct-mapped is er geen keuze.</p>
+      <h2>4. Wat gebeurt er bij een write?</h2>
+      <p>Write-through of write-back. Write-through is eenvoudiger, en een miss kost er minder. Bij write-back schrijft de processor zo snel als de cache kan, en spaar je writes naar het hoofdgeheugen uit.</p>
+      <h2>Caches zijn overal</h2>
+      <p>Het idee is breder dan de hardware tussen processor en geheugen. Je kan de registers zien als een cache voor het geheugen. Daar beslist de compiler wat erin zit. Je browser bewaart onderdelen van websites op je schijf, zodat je ze niet telkens moet downloaden.</p>
+      <p>Bij <b>virtual memory</b> is het hoofdgeheugen zelf een cache voor de schijf. De blocks heten daar <b>pages</b>, en men zoekt met zo’n aparte tabel. Dat leer je in het vak Besturingssystemen.</p>`);
+    kern(root, ['<b>Waar</b> mag een block staan: direct-mapped, set-associative of fully associative.', '<b>Hoe</b> vind je het: via de index, door te zoeken, of met een aparte tabel.', '<b>Welk</b> block moet weg: LRU of random.', '<b>Wat</b> bij een write: write-through of write-back.']);
+  },
+});
+
+deel(6, 'drie', 'Drie soorten misses', {
+  lead: 'Een cache mist te vaak. Moet ze groter worden, of anders ingedeeld?',
+  bron: 'Opname 06 Les 1, 1:18:44–1:24:30 · slides 6, p. 37 en 39 · boek §5.8',
+  bouw(root) {
+    const r = soorten({ sets: 4, ways: 1, woorden: 1, perWoord: true }, [0, 4, 0, 1, 2, 3, 4]);
+    tekst(root, `<p>Dat hangt af van de oorzaak van de misses. Er zijn er drie, en hun Engelse namen beginnen allemaal met een C.</p>
+      <ul><li>Een <b>compulsory miss</b> of <b>cold-start miss</b> is de allereerste toegang tot een block. Het kan nog niet in de cache zitten.</li><li>Een <b>capacity miss</b> komt doordat de cache te klein is. Het programma gebruikt meer blocks dan erin passen.</li><li>Een <b>conflict miss</b> komt doordat te veel blocks in dezelfde set horen, terwijl er elders nog plaats is.</li></ul>
+      <h2>Zo herken je ze</h2>
+      <p>Is het de eerste toegang tot het block, dan is de miss compulsory. Zo niet, vergelijk dan met een fully associative cache die even groot is en LRU gebruikt. Mist die ook, dan is het een capacity miss. Is het daar een hit, dan is het een conflict miss.</p>
+      <p>Hier leest een direct-mapped cache met 4 plaatsen zeven blocks. De derde kolom is die fully associative cache.</p>
+      ${tabel(['Block', 'Direct', 'Fully', 'Soort'], r.map(s => [s.blok, uitkomst(s), uitkomst({ raak: s.vol }), s.soort]), { cls: 'waarheid smal' })}
+      <p>Bij de derde toegang is block 0 net verdrongen door block 4, want ze horen allebei op plaats 0. De drie andere plaatsen waren nog leeg. Dat is een conflict. Bij de laatste toegang zijn er al vijf verschillende blocks gebruikt. Die passen nooit samen in vier plaatsen, dus is het capacity.</p>
+      <h2>Wat helpt?</h2>
+      ${tabel(['Verandering', 'Minder', 'Nadeel'], [['Grotere cache', 'capacity misses', 'langere hit time'], ['Meer ways', 'conflict misses', 'langere hit time'], ['Grotere blocks', 'compulsory misses', 'grotere miss penalty']])}
+      <p>Elke verbetering heeft dus een nadeel. Ook software kan helpen: een blocked algorithm heeft minder blocks tegelijk nodig, en dus minder capacity misses.</p>
+      <h2>Wat komt het vaakst voor?</h2>
+      <p>In de metingen van het boek zijn er zo weinig compulsory misses dat je ze op de grafiek niet ziet. Een miss op een instructie van een lus gebeurt één keer, en daarna volgen duizenden hits. Het aantal capacity misses daalt naarmate de cache groter wordt. Van de conflict misses verdwijnt het grootste deel al bij de stap van 1 naar 2 ways.</p>`);
+    kern(root, ['<b>Compulsory</b>: de eerste toegang tot een block.', '<b>Capacity</b>: ook een fully associative cache van dezelfde grootte mist.', '<b>Conflict</b>: enkel een miss omdat te veel blocks in dezelfde set horen.', 'Een grotere cache helpt tegen capacity, meer ways tegen conflict.']);
   },
 });

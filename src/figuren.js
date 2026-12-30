@@ -1,4 +1,4 @@
-/* Gedeelde figuren: golfvormen, poorten, stroken geheugen en lagen. */
+/* Gedeelde figuren: golfvormen, poorten, stroken geheugen en tekeningen. */
 
 /* Golfvorm. signalen: { naam, klok } | { naam, bit: [0, 1, …] } | { naam, bus: ['0', '1', …] }.
    Tijd in klokcycli; elke waarde geldt `per` cycli. Stijgende flanken liggen in het midden van een cyclus.
@@ -35,9 +35,6 @@ function strook(vakjes, { van = 0, U = 44, adres = a => a, aria = 'Geheugen' } =
   return `<div class="schuif"><svg class="beeld strook" style="max-width:${(tot + 30) * 1.1}px;--min:${Math.min(tot + 30, 460)}px" viewBox="-8 0 ${tot + 34} 76" role="img" aria-label="${aria}">${s}</svg></div>`;
 }
 
-/* De abstractielagen van de cursus, met de actieve laag gemarkeerd */
-const LAGEN = [['Structured programming language', 'C'], ['Compiler of interpreter', '', 1], ['Instruction Set Architecture', 'RISC-V'], ['Processor', '', 1], ['Hardware description language', 'SystemVerilog'], ['Technologie voor digitale circuits', '']];
-const lagen = nu => `<ol class="lagen">${LAGEN.map(([n, v, tussen], i) => `<li class="${tussen ? 'tussen' : ''} ${nu === i ? 'nu' : ''}">${n}${v ? `<small>${v}</small>` : ''}</li>`).join('')}</ol>`;
 /* Reeks blokken met pijlen ertussen */
 const keten = (l, nu = -1) => `<div class="keten">${l.map(([t, s, soort], i) => `<div class="${soort || ''} ${i === nu ? 'nu' : ''}"><b>${t}</b>${s ? `<small>${s}</small>` : ''}</div>`).join('')}</div>`;
 

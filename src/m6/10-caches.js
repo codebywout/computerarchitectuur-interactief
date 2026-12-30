@@ -1,89 +1,144 @@
 /* Module 6 · geheugenhiërarchie en caches */
-const bin6 = (v, n) => n ? v.toString(2).padStart(n, '0') : '';
-
-deel(6, 'locality', 'Locality en de hiërarchie', {
-  lead: 'Snel geheugen is duur en klein, groot geheugen is traag. Door ze te <b>combineren</b> lijkt het geheugen groot én snel.',
-  bron: 'Slides 6 · les 6.1 · boek §5.1–5.2',
+deel(6, 'locality', 'Een geheugen dat groot én snel lijkt', {
+  lead: 'Waarom bouw je niet gewoon één groot en snel geheugen?',
+  bron: 'Opname 06 Les 1, 2:06–9:37 en 16:34–19:53 · slides 6, p. 3–4 en 9–10 · boek §5.1–5.2',
   bouw(root) {
-    tekst(root, `<p>Van een geheugen wil je twee dingen. Het moet groot zijn, want dan kan je grotere problemen aan. En het moet snel zijn, want de processor uit module 5 leest er elke cyclus uit. Die twee wensen gaan slecht samen. Er bestaan verschillende technieken om een bit te bewaren, en de snelle zijn de dure:</p>
-      ${tabel(['Technologie', 'Toegangstijd', 'Prijs per GiB (2020)', 'Gebruik'], [['<b>SRAM</b>', '0,5–2,5 ns', '$500–1000', 'caches'], ['<b>DRAM</b>', '50–70 ns', '$3–6', 'hoofdgeheugen'], ['<b>Flash</b>', '5 000–50 000 ns', '$0,06–0,12', 'SSD'], ['<b>Magnetische schijf</b>', '5–20 miljoen ns', '$0,01–0,02', 'grote opslag']])}
-      <p>Een SSD is opslag met flash, zonder bewegende delen. Die afweging verdwijnt niet. Was één techniek tegelijk sneller én goedkoper dan een andere, dan werd die andere gewoon niet meer gebruikt. Alle technieken zijn door de jaren sneller geworden, maar de kloof ertussen bleef. Vooral de kloof tussen processor en hoofdgeheugen is een probleem. Bij een klokcyclus van 0,5 ns duurt één toegang tot DRAM al honderd cycli of meer. Een snellere processor die de hele tijd op het geheugen wacht, heeft weinig zin.</p>
-      <h2>Programma’s zijn voorspelbaar</h2>
-      <p>De uitweg is dat een processor zijn geheugen niet willekeurig aanspreekt. Bekijk je de adressen die een programma na elkaar gebruikt, dan zie je twee soorten regelmaat. De instructies van een lus die duizend keer loopt, worden duizend keer van dezelfde adressen gehaald. Een adres dat net gebruikt is, wordt dus waarschijnlijk binnenkort opnieuw gebruikt. Dat is <b>temporal locality</b>. En instructies worden meestal na elkaar uitgevoerd, op adres 1000, 1004, 1008, net zoals een lus over een array het ene element na het andere leest. Is een adres gebruikt, dan volgen waarschijnlijk adressen in de buurt. Dat is <b>spatial locality</b>.</p>
-      <p>Op elk moment werkt een programma dus in een klein stukje van zijn geheugen, en dat stukje verschuift maar langzaam. Het is zoals werken in een bibliotheek. Je legt de boeken die je nodig hebt op je bureau, samen met enkele die ernaast op het rek stonden. Zo loop je maar zelden terug.</p>
-      <h2>De hiërarchie</h2>
-      <p>Daarom zetten we tussen de processor en het grote geheugen een klein, snel geheugen dat een kopie bewaart van wat nu in gebruik is. Dat heet een <b>cache</b>. Slagen we erin daar bijna altijd het juiste in te hebben, dan lijkt het voor de processor alsof heel zijn geheugen snel is. Hetzelfde idee kan je herhalen, en zo krijg je een <b>memory hierarchy</b>:</p>
-      ${keten([['Registers'], ['Cache', 'SRAM'], ['Hoofdgeheugen', 'DRAM'], ['SSD of schijf']])}
-      <p>Van links naar rechts wordt elk niveau groter, trager en goedkoper per byte. Wat in een niveau zit, is meestal een deel van wat in het niveau erna staat, en data wordt enkel tussen twee buren gekopieerd. We kunnen het dus met twee niveaus bestuderen.</p>
-      <p>De kleinste hoeveelheid die je kopieert, heet een <b>block</b> of <b>cache line</b>. Vindt de processor wat hij zoekt in het bovenste niveau, dan is dat een <b>hit</b>, anders een <b>miss</b>. De <b>hit rate</b> is het deel van de toegangen dat een hit is, en de <b>miss rate</b> is de rest: 1 − hit rate. De <b>hit time</b> is de tijd van een toegang die lukt, en de <b>miss penalty</b> de extra tijd om na een miss het block van beneden te halen. De eenvoudigste manier om dat te doen, zie je hierna.</p>`);
-    quiz(root, 'Welke locality?', [
-      { v: 'som += a[i] in een lus: de toegangen tot som', juist: 0, uitleg: 'Telkens hetzelfde adres.', opties: [['Temporal'], ['Spatial']] },
-      { v: 'som += a[i] in een lus: de toegangen tot a', juist: 1, uitleg: 'Telkens het volgende adres.', opties: [['Temporal'], ['Spatial']] },
-    ]);
+    tekst(root, `<p>Omdat dat onbetaalbaar is. Er bestaan verschillende manieren om een bit te bewaren, en de snelle zijn de dure. Dit zijn de vier belangrijkste, met prijzen van 2020.</p>
+      ${tabel(['Technologie', 'Eén toegang', 'Prijs per GiB'], [['<b>SRAM</b>', '0,5–2,5 ns', '$500–1000'], ['<b>DRAM</b>', '50–70 ns', '$3–6'], ['<b>Flash</b>', '5–50 µs', '$0,06–0,12'], ['<b>Magnetische schijf</b>', '5–20 ms', '$0,01–0,02']])}
+      <p>SRAM (static RAM) bewaart elke bit in een klein circuit, zoals de flip-flops uit module 4. DRAM (dynamic RAM) bewaart een bit als een kleine elektrische lading. Het hoofdgeheugen van je computer is DRAM. Flash zit in een SSD, en een magnetische schijf is een klassieke harde schijf.</p>
+      <p>Die afweging verdwijnt niet. Was één techniek zowel sneller als goedkoper dan een andere, dan zou niemand die andere nog gebruiken. Wat overblijft, is dus altijd ofwel snel en duur, ofwel traag en goedkoop.</p>
+      <h2>De processor wacht</h2>
+      <p>In module 5 namen we aan dat een geheugen binnen één cyclus antwoordt. Bij een cyclus van 0,5 ns duurt één toegang tot DRAM in werkelijkheid ${50 / .5} cycli of meer. Een snelle processor heeft dan weinig zin, want hij staat meestal te wachten.</p>
+      <p>Toch is er een uitweg. Een processor gebruikt zijn geheugen namelijk niet willekeurig.</p>
+      <h2>Wat een lus met het geheugen doet</h2>
+      <p>Deze lus telt de elementen van een array op. In a0 staat het adres van het volgende element, en in a2 het adres net voorbij het laatste. Links staat het adres van elke instructie.</p>
+      ${code(LUS.instr.map((t, i) => `${LUS.code + 4 * i}  ${i ? '    ' : 'lus:'} ${t}`).join('\n'))}
+      <p>De array begint op adres ${LUS.data}. De figuur toont elk adres dat de processor aanspreekt, van links naar rechts in de tijd. Blauw is een instructie ophalen, grijs is een element lezen.</p>
+      ${toegangfiguur()}
+      <p>Je ziet twee soorten regelmaat. De instructies komen elke ronde van dezelfde vier adressen. Loopt de lus duizend keer, dan wordt adres ${LUS.code} duizend keer gelezen. Een adres dat net gebruikt is, wordt dus waarschijnlijk snel opnieuw gebruikt. Dat heet <b>temporal locality</b>, naar de tijd.</p>
+      <p>De data komt nooit twee keer van hetzelfde adres, maar wel telkens van het volgende. Een adres in de buurt van een gebruikt adres komt dus waarschijnlijk ook snel aan de beurt. Dat heet <b>spatial locality</b>, naar de ruimte. Ook instructies hebben ze, want na ${LUS.code} volgt meestal ${LUS.code + 4}.</p>
+      <p>Een programma werkt dus even in een klein stukje van zijn geheugen, en verhuist dan naar een ander stukje. Het is zoals studeren in een bibliotheek. De paar boeken die je nu nodig hebt, leg je op je bureau. Je loopt niet voor elke zin terug naar het rek.</p>`);
+    kern(root, ['Een geheugen is <b>snel en duur</b> (SRAM) of <b>traag en goedkoop</b> (DRAM, flash, schijf).', '<b>Temporal locality</b>: een adres dat net gebruikt is, komt waarschijnlijk snel terug.', '<b>Spatial locality</b>: adressen in de buurt komen waarschijnlijk ook snel.', 'Een lus over een array heeft beide.']);
+  },
+});
+
+deel(6, 'hierarchie', 'Een cache ertussen', {
+  lead: 'Hoe maak je van een klein snel en een groot traag geheugen één geheel?',
+  bron: 'Opname 06 Les 1, 9:37–16:34 · slides 6, p. 5–7 · boek §5.1',
+  bouw(root) {
+    tekst(root, `<p>Je zet het kleine geheugen tussen de processor en het grote. Het bewaart een kopie van wat het programma nu gebruikt. Zo’n tussengeheugen heet een <b>cache</b>.</p>
+      <p>In de figuur is elk vakje een stukje geheugen. De blauwe stukjes zijn nu in gebruik, en daarvan zit een kopie in de cache.</p>
+      ${cachefiguur()}
+      <p>De processor vraagt alles eerst aan de cache. Zit het erin, dan heeft hij het meteen. Zit het er niet in, dan komt het uit het hoofdgeheugen en gaat er een kopie in de cache. Zit bijna alles erin, dan lijkt heel het geheugen snel.</p>
+      <h2>De woorden die erbij horen</h2>
+      <p>De kleinste hoeveelheid die je kopieert, heet een <b>block</b> of <b>cache line</b>. Vindt de processor wat hij zoekt in de cache, dan is dat een <b>hit</b>. Anders is het een <b>miss</b>.</p>
+      <p>Stel dat van 1000 toegangen er 950 een hit zijn. De <b>hit rate</b> is dan 95%, en de <b>miss rate</b> is de rest, 5%.</p>
+      <p>Ook de tijden hebben een naam. De <b>hit time</b> is hoe lang een hit duurt. Daarin zit ook het nakijken of het wel een hit is. De <b>miss penalty</b> is de extra tijd van een miss: het block ophalen, en het in de cache zetten.</p>
+      <h2>Meer dan twee niveaus</h2>
+      <p>Hetzelfde idee kan je herhalen. Zo krijg je een <b>memory hierarchy</b>, een reeks geheugens die telkens groter en trager worden.</p>
+      ${niveaufiguur()}
+      <p>Elk niveau bevat meestal een deel van het niveau eronder. Data wordt altijd gekopieerd tussen twee buren. Daarom volstaat het om te begrijpen hoe twee niveaus samenwerken. Wij nemen de cache en het hoofdgeheugen.</p>`);
+    kern(root, ['Een <b>cache</b> is een klein, snel geheugen met kopieën uit een groter, trager geheugen.', 'Een <b>block</b> (cache line) is de kleinste hoeveelheid die gekopieerd wordt.', '<b>Hit</b>: gevonden in de cache. <b>Miss</b>: niet gevonden. De <b>miss rate</b> is 1 − de <b>hit rate</b>.', 'De <b>hit time</b> is de tijd van een hit. De <b>miss penalty</b> is de extra tijd van een miss.', 'Een <b>memory hierarchy</b> herhaalt dit idee over meerdere niveaus.']);
   },
 });
 
 deel(6, 'directmapped', 'Direct-mapped cache', {
-  lead: 'De eenvoudigste cache: elk block heeft precies <b>één</b> mogelijke plaats.',
-  bron: 'Slides 6 · les 6.1 · boek §5.3',
+  lead: 'De processor vraagt een word. Hoe weet de cache meteen of ze het heeft?',
+  bron: 'Opname 06 Les 1, 19:53–35:45 · slides 6, p. 12–14 · boek §5.3',
   bouw(root) {
-    tekst(root, `<p>De processor vraagt een adres aan de cache. Zit het erin, dan is hij meteen klaar. Zo niet, dan wordt de waarde uit het hoofdgeheugen gehaald en ook in de cache gezet. Door temporal locality is er straks waarschijnlijk weer om te doen. De vraag is waar je ze zet. Lang zoeken mag niet, want dan is de winst weg.</p>
-      <p>De eenvoudigste oplossing is elk block op voorhand een vaste plaats te geven. Neem een cache met 8 plaatsen, voorlopig elk voor één word. Nummer de words in het geheugen 0, 1, 2, … Word 22 hoort dan op plaats 22 mod 8 = 6. Mod is de rest na deling: 22 = 2 · 8 + 6. Zo’n cache heet <b>direct-mapped</b>.</p>
-      <p class="formule">index = blocknummer mod aantal blocks in de cache</p>
-      <p>Omdat 8 een macht van 2 is, hoef je niet eens te rekenen. De index is gewoon de laagste 3 bits. 22 is 10110, en de laatste drie bits, 110, zijn 6.</p>
-      <p>Alleen horen ook words 6, 14 en 30 op plaats 6. Vind je daar het getal 13, dan weet je niet van welk word het is. De cache bewaart daarom naast de data ook de bits van het adres die niet in de index zitten: de <b>tag</b>. Bij word 22 is dat 10. Verder staat er na het opstarten niets zinnigs in de cache. Een <b>valid bit</b> per plaats zegt of je de inhoud mag geloven. Een toegang is dus een hit als de valid bit 1 is én de tag klopt.</p>
-      <p>Volg hieronder negen toegangen in een lege cache, en voorspel telkens eerst zelf of het een hit of een miss wordt. Op het examen kan je precies dit gevraagd worden: voor een gegeven cache en een rij adressen tonen hoe de inhoud verandert.</p>`);
-    const d = demo(root, 'Negen toegangen', '<p>Groen is een hit, oranje een miss. De getallen zijn nummers van words.</p>');
-    const stop = Cache.demoVan(d, { sets: 8, ways: 1, woorden: 1, perWoord: true }, [22, 26, 22, 26, 16, 3, 16, 18, 16], { uitleg: s => `Word ${s.adres} = <code>${bin6(s.tag, 2)} ${bin6(s.index, 3)}</code>: tag ${s.tag}, index ${s.index}. ${s.raak ? '<b>Hit</b>: de valid bit is 1 en de tag klopt.' : s.verdrongen ? `<b>Miss</b>: op die plaats staat tag ${s.verdrongen.tag} (word ${s.verdrongen.blok}). Het nieuwe word vervangt het.` : '<b>Miss</b>: de plaats is nog leeg. Haal het word op.'}` });
-    tekst(root, '<p>Bij word 18 zie je het zwakke punt. Het hoort op dezelfde plaats als word 26 en gooit dat eruit (een <b>eviction</b>), ook al zijn er nog plaatsen vrij. Gebruikt een programma die twee om de beurt, dan verdringen ze elkaar voortdurend en helpt de cache niet. Hoe de cache uit een adres afleidt waar ze moet zoeken, is de volgende vraag.</p>');
-    check(root, 'Waarom slaat de cache de index niet op?', [['Die volgt uit de plaats in de cache', ''], ['Die is altijd 0', 'Enkel op de eerste plaats.'], ['Die staat in de valid bit', 'De valid bit is maar één bit en zegt enkel of er data staat.']], 0, 'Alles op plaats 6 heeft index 6.');
-    return stop;
+    const r = Cache.loop({ sets: 8, ways: 1, woorden: 1, perWoord: true }, [22, 26, 22, 26, 16, 3, 16, 18, 16]), w = s => `${bin6(s.tag, 2)} ${bin6(s.index, 3)}`;
+    tekst(root, `<p>Door elk word een vaste plaats te geven. Dan moet ze maar op één plaats kijken. Overal zoeken zou te lang duren, en dan is de winst weg.</p>
+      <p>We nemen een kleine cache met 8 plaatsen, en in elke plaats past één word. Het geheugen telt 32 words, met nummers 0 tot 31. Schrijf die nummers in rijen van 8, en de kolom is de plaats in de cache.</p>
+      ${plaatsfiguur()}
+      <p>Word 22 staat in kolom 6 en hoort dus op plaats 6. Je vindt die plaats met de rest van een deling: 22 = 2 × 8 + 6. In Python is dat <code>22 % 8</code>, en in de cursus schrijft men 22 mod 8. Een cache die zo werkt, heet <b>direct-mapped</b>.</p>
+      <p class="formule">plaats = nummer mod aantal plaatsen</p>
+      <p>De hardware hoeft niet te delen. In het binair is 22 gelijk aan 10110. De laatste drie bits, 110, zijn 6. Die bits heten de <b>index</b>.</p>
+      <h2>Welk word staat er?</h2>
+      <p>Op plaats 6 kan ook word 6, 14 of 30 staan. Vindt de processor daar een waarde, dan weet hij niet van welk word ze is. De cache onthoudt daarom ook de rij. Dat zijn de overige bits van het nummer, bij 22 de bits 10. Ze heten de <b>tag</b>. De index zelf moet ze niet bewaren, want die volgt uit de plaats.</p>
+      <p>Er is nog een probleem. Na het opstarten staan er willekeurige bits in de cache. Elke plaats heeft daarom een <b>valid bit</b>, die zegt of de inhoud iets betekent. Eerst zijn die allemaal 0.</p>
+      <p>Een toegang is dus een hit als de valid bit 1 is én de tag klopt.</p>
+      <h2>Negen toegangen</h2>
+      <p>De processor leest negen words, en de cache is eerst leeg. De spatie in het binaire nummer staat tussen de tag en de index. De derde kolom zegt wat er vóór de toegang op die plaats stond.</p>
+      ${tabel(['Word', 'Binair', 'Daar stond', ''], r.map((s, i) => { const v = i ? r[i - 1].na[s.index][0] : null; return [s.adres, `<code>${w(s)}</code>`, v ? `tag ${bin6(v.tag, 2)}` : 'niets', uitkomst(s)]; }), { cls: 'waarheid smal' })}
+      <p>De eerste twee zijn een miss, want hun plaats is nog leeg. Daarna komen dezelfde words terug, en dat zijn hits. Dat is temporal locality.</p>
+      <p>Kijk naar word 18. Zijn plaats, 010, is niet leeg. Er staat tag 11, en word 18 heeft tag 10. Het is dus een miss. Word 26 stond daar en moet plaatsmaken. Dat heet een <b>eviction</b>. Op het einde bevat de cache dit:</p>
+      ${tabel(['Index', 'V', 'Tag', 'Data'], r.at(-1).na.map(([x], i) => [`<code>${bin6(i, 3)}</code>`, x ? 1 : 0, x ? bin6(x.tag, 2) : '', x ? `word ${x.blok}` : '']), { cls: 'waarheid smal' })}
+      <h2>Het zwakke punt</h2>
+      <p>Word 18 gooide word 26 eruit, terwijl er nog vier plaatsen leeg waren. Gebruikt een programma die twee om de beurt, dan is elke toegang een miss. Verderop lossen we dat op.</p>`);
+    kern(root, ['<b>Direct-mapped</b>: elk block heeft precies één plaats, zijn nummer mod het aantal plaatsen.', 'De <b>index</b> kiest de plaats. De <b>tag</b> zegt welk block er staat. De <b>valid bit</b> zegt of de inhoud telt.', 'Een <b>hit</b>: de valid bit is 1 en de tag klopt.', 'Een <b>eviction</b>: een block moet weg om plaats te maken voor een ander.']);
   },
 });
 
 deel(6, 'adres', 'Een adres opsplitsen', {
-  lead: 'Voor de cache bestaat een adres uit drie stukken: <b>tag, index en offset</b>.',
-  bron: 'Slides 6 · les 6.1 · boek §5.3',
+  lead: 'Een echt adres telt 32 bits. Welke bits zijn de index en welke de tag?',
+  bron: 'Opname 06 Les 1, 35:45–39:22 · slides 6, p. 15 · boek §5.3',
   bouw(root) {
-    tekst(root, `<p>Een echt adres telt bytes, geen words. Neem een cache met 1024 plaatsen van één word, en een adres van 32 bits. De laagste 2 bits kiezen een byte binnen het word, en voor de cache maken ze niet uit: ze vormen de <b>offset</b>. De volgende 10 bits kiezen een van de 1024 plaatsen, de <b>index</b>. De 20 bits die overblijven, zijn de <b>tag</b>.</p>
-      <p>De hardware om te lezen is dan klein. De index kiest een rij, en die rij geeft haar valid bit, tag en data. Eén comparator (die twee waarden vergelijkt) en één AND-poort maken het hit-signaal:</p>
-      ${code('assign index = a[11:2];\nassign hit   = valid[index] && (tag[index] == a[31:12]);\nassign rd    = data[index];    // enkel geldig als hit 1 is')}
-      <p>Deze regels zijn een schets: de cursus werkt de hardware niet verder uit, en wat er bij een miss gebeurt, zit er niet in. Ze tonen wel waarom een direct-mapped cache zo snel kan zijn.</p>
-      <p>In het algemeen bevat een block meerdere words. De offset telt dan log₂(bytes per block) bits, de index log₂(aantal plaatsen) bits, en de tag alles wat overblijft. Bij 64 blocks van 16 bytes is dat 4 bits offset, 6 bits index en 22 bits tag. Byteadres 1200 ligt dan in block 1200 / 16 = 75. Dat block hoort op plaats 75 mod 64 = 11, en zijn tag is 1.</p>
-      <p>Reken hieronder andere caches na. Onderaan staat hoeveel bits de cache echt nodig heeft, want tags en valid bits nemen ook plaats in.</p>`);
-    const d = demo(root, 'Reken de cache na', '<p>Adressen zijn 32 bits. Een word is 4 bytes.</p><div class="velder"></div><div data-u></div>');
-    const sel = (n, l, o, w) => `<label>${l}<select data-k="${n}">${o.map(([v, t]) => `<option value="${v}"${v === w ? ' selected' : ''}>${t}</option>`).join('')}</select></label>`;
-    $('.velder', d).innerHTML = sel('blokken', 'Aantal blocks', [8, 16, 64, 256, 1024, 4096].map(x => [x, x]), 64) + sel('woorden', 'Words per block', [1, 2, 4, 8, 16].map(x => [x, x]), 4) + sel('ways', 'Associativity', [[1, 'direct-mapped'], [2, '2-way'], [4, '4-way'], [8, '8-way']], 1) + '<label>Byteadres<input type="number" min="0" max="4294967295" value="1200" data-k="adres" style="width:140px"></label>';
-    const vers = () => {
-      const o = Object.fromEntries([...d.querySelectorAll('[data-k]')].map(x => [x.dataset.k, +x.value])), b = Cache.bits({ ...o, adres: 32 }), adres = Math.max(0, Math.min(2 ** 32 - 1, Math.floor(o.adres) || 0)), B = o.woorden * 4, blok = Math.floor(adres / B), idx = blok % b.sets, tag = Math.floor(blok / b.sets), s = adres.toString(2).padStart(32, '0');
-      $('[data-u]', d).innerHTML = `<div class="schuif"><div class="velden" style="min-width:480px">${[['tag', 'v-rs1', b.tag, 0], ['index', 'v-rd', b.n, b.tag], ['offset', 'v-imm', b.off, b.tag + b.n]].filter(x => x[2]).map(([n, c, k, v]) => `<div class="${c}" style="--b:${Math.max(k, 3)}"><small>${k} bits</small><code>${s.slice(v, v + k)}</code><b>${n}</b></div>`).join('')}</div></div>
-      <p>Block ${blok}, tag ${tag}, ${o.ways > 1 ? 'set' : 'index'} ${idx}, offset ${adres % B}.</p>
-      <p><b>Grootte.</b> ${o.blokken} blocks × (${b.data} databits + ${b.tag} tagbits + 1 valid bit) = ${o.blokken} × ${b.perBlok} = <b>${b.tot.toLocaleString('nl-BE')} bits</b>. De data alleen is ${(o.blokken * b.data).toLocaleString('nl-BE')} bits, dus er is ${komma((b.tot / (o.blokken * b.data) - 1) * 100, 1)} % extra nodig.</p>`;
-    };
-    d.addEventListener('input', vers); vers();
-    tekst(root, `<p>Men noemt een cache naar zijn hoeveelheid <b>data</b>. Een ‘cache van 4 KiB’ bevat dus meer dan 4 KiB aan bits. Grotere blocks hebben relatief minder extra nodig, omdat ze één tag delen. Associativity komt <a href="#m6-associativity">verderop</a>. Eerst maken we de blocks groter.</p>`);
-    quiz(root, 'Even controleren', [
-      { v: 'Je verdubbelt het aantal blocks van een direct-mapped cache. Wat gebeurt er met de tag?', juist: 1, uitleg: 'De index krijgt een bit extra, dus de tag verliest er een.', opties: [['1 bit langer'], ['1 bit korter'], ['Blijft gelijk']] },
-      { v: 'Een cache heeft blocks van 32 bytes. Hoeveel bits telt de offset?', juist: 0, uitleg: '2⁵ = 32.', opties: [['5'], ['8'], ['32']] },
-    ]);
+    const b = Cache.bits({ blokken: 1024, woorden: 1 }), A = 8244, s = A.toString(2).padStart(32, '0');
+    tekst(root, `<p>Dat hangt af van de grootte van de cache. Neem er een met 1024 plaatsen van één word. We lezen adres ${getal(A)}.</p>
+      ${adresfiguur([['tag', b.tag, '', s.slice(0, 20)], ['index', b.n, 'blauw', s.slice(20, 30)], ['offset', b.off, '', s.slice(30)]], `Adres ${A}: 20 bits tag, 10 bits index en 2 bits offset.`)}
+      <p>Begin rechts. Een adres telt bytes, en een word heeft er 4. De laatste 2 bits zeggen welke byte van het word je bedoelt. Dat is de <b>offset</b>, en om te zoeken heeft de cache die niet nodig.</p>
+      <p>De volgende bits zijn de index. Om uit 1024 plaatsen te kiezen heb je 10 bits nodig, want 2<sup>10</sup> = 1024. Hier staat er ${parseInt(s.slice(20, 30), 2)}. De ${b.tag} bits die overblijven, zijn de tag. Die is hier ${parseInt(s.slice(0, 20), 2)}.</p>
+      <h2>Lezen in hardware</h2>
+      <p>De cache is een tabel met 1024 rijen. In elke rij staan een valid bit, een tag en een word. De figuur toont vier van die rijen.</p>
+      ${leesfiguur()}
+      <p>De index kiest één rij. Het vakje met = vergelijkt de tag uit die rij met de tag van het adres. De AND-poort geeft 1 als ze gelijk zijn en de valid bit ook 1 is. Dat is het signaal <code>hit</code>.</p>
+      <p>De data komt altijd naar buiten, ook als ze niet klopt. De processor gebruikt ze enkel als <code>hit</code> 1 is. In SystemVerilog zijn dat drie toekenningen:</p>
+      ${code('assign data = d[a[11:2]];\nassign tag  = t[a[11:2]];\nassign hit  = v[a[11:2]]\n              && (tag == a[31:12]);')}
+      <p>Hier zijn <code>v</code>, <code>t</code> en <code>d</code> de drie kolommen van de tabel, en <code>a</code> is het adres. Wat er bij een miss gebeurt, zit er niet in. De cursus werkt die hardware niet uit.</p>
+      <h2>Hoe groot is de cache echt?</h2>
+      <p>Men noemt dit een cache van 4 KiB, want er past 1024 × 4 bytes data in. De tags en valid bits telt men niet mee, maar ze nemen wel plaats in. Per rij zijn dat 32 + ${b.tag} + 1 = ${b.perBlok} bits.</p>
+      <p class="formule">1024 × ${b.perBlok} = ${getal(b.tot)} bits</p>
+      <p>De data alleen is ${getal(1024 * 32)} bits. Er is dus ${komma((b.tot / 32768 - 1) * 100, 0)}% extra nodig. Met grotere blocks wordt dat veel minder.</p>`);
+    kern(root, ['Een adres bestaat uit <b>tag</b>, <b>index</b> en <b>offset</b>, van links naar rechts.', 'De offset kiest een byte in het block, de index een plaats, en de tag is wat overblijft.', 'Een direct-mapped cache lezen vraagt één vergelijking en één AND-poort.', 'De grootte van een cache is haar hoeveelheid <b>data</b>. Tags en valid bits komen erbij.']);
   },
 });
 
-deel(6, 'misses', 'Block size, misses en schrijven', {
-  lead: 'Grotere blocks gebruiken <b>spatial locality</b>. Schrijven brengt een extra probleem mee.',
-  bron: 'Slides 6 · les 6.1 · boek §5.3',
+deel(6, 'blokken', 'Grotere blocks', {
+  lead: 'Een lus leest een array. Moet elk nieuw element dan een miss zijn?',
+  bron: 'Opname 06 Les 1, 39:22–42:21 · slides 6, p. 16 · boek §5.3',
   bouw(root) {
-    tekst(root, `<p>Tot nu was een block één word. Daarmee gebruik je enkel temporal locality. Haal je bij een miss meteen de buren mee, bijvoorbeeld 16 of 64 bytes in één keer, dan zijn de volgende toegangen in de buurt al hits. Kijk wat er gebeurt als een programma 16 words na elkaar leest:</p>`);
-    const d = demo(root, '16 words na elkaar', '<p>De cache heeft altijd plaats voor 16 words. Enkel de block size verandert.</p>'), k = add(d, '<div style="margin-bottom:12px"></div>'), v = add(d, '<div></div>');
-    keuze(k, 'Block size', [[1, '1 word'], [2, '2 words'], [4, '4 words'], [8, '8 words']], 1, w => { const r = Cache.loop({ sets: 16 / w, ways: 1, woorden: +w }, Array.from({ length: 16 }, (_, i) => i * 4), true); v.innerHTML = `<div class="reeks">${r.map(x => `<span class="${x.raak ? 'raak' : 'mis'}">${x.adres / 4}</span>`).join('')}</div><p><b>${Cache.missen(r)} misses</b> op 16 toegangen: miss rate ${komma(Cache.missen(r) / 16 * 100, 1)} %.</p>`; });
-    tekst(root, `<p>Toch mag een block niet willekeurig groot zijn. Bij dezelfde cachegrootte zijn er dan minder blocks, die elkaar sneller verdringen, soms nog voor hun words gebruikt zijn. Voorbij een optimum stijgt de miss rate dus weer, en dat optimum ligt lager bij een kleine cache. Bovendien kost een miss meer, want na de wachttijd op het eerste word moet ook de rest nog overgebracht worden. Een truc is de processor al te laten verdergaan zodra het gevraagde word er is (<b>early restart</b>).</p>
-      <h2>Wat gebeurt er bij een miss?</h2>
-      <p>De cache stuurt het adres naar het hoofdgeheugen en wacht. Ze zet het block met zijn tag in de juiste rij en zet de valid bit op 1. Dan voert ze de toegang opnieuw uit, en die is nu een hit. Dat wachten duurt al snel honderden cycli. Een eenvoudige pipeline staat intussen stil, met bubbles zoals bij een <a href="#m5-loaduse">load-use hazard</a>, maar veel langer. Dit is een belangrijke reden voor out-of-order execution. Die processor voert intussen andere instructies uit.</p>
+    const b = Cache.bits({ blokken: 64, woorden: 4 }), A = 1200, s = A.toString(2).padStart(32, '0'), blok = A / 16, maten = [1, 2, 4, 8, 16];
+    const T = Array.from({ length: 16 }, (_, i) => [i * 4, (68 + i) * 4]).flat(), twee = maten.map(w => Cache.missen(Cache.loop({ sets: 16 / w, ways: 1, woorden: w }, T, true)));
+    tekst(root, `<p>Nee, als je bij een miss meteen de buren meebrengt. Tot nu was een block één word, en dan helpt enkel temporal locality. Met blocks van meerdere words gebruik je ook spatial locality.</p>
+      <p>Hier leest een programma 16 words na elkaar uit een lege cache. In de cache passen telkens 16 words, en enkel de grootte van de blocks verschilt. Blauw is een hit, en × is een miss.</p>
+      ${blockfiguur()}
+      <p>Met blocks van 4 words haalt de eerste miss ook words 1, 2 en 3 binnen. De volgende drie toegangen zijn dan hits. In echte caches is een block vaak 16 tot 64 bytes groot.</p>
+      <h2>Het adres verandert mee</h2>
+      <p>De offset moet nu een byte kiezen in een heel block. Neem 64 plaatsen met blocks van 16 bytes, en adres ${A}.</p>
+      ${adresfiguur([['tag', b.tag, '', s.slice(0, 22)], ['index', b.n, 'blauw', s.slice(22, 28)], ['offset', b.off, '', s.slice(28)]], `Adres ${A}: ${b.tag} bits tag, ${b.n} bits index en ${b.off} bits offset.`)}
+      <p>Met 16 bytes per block telt de offset 4 bits, want 2<sup>4</sup> = 16. Met 64 plaatsen telt de index 6 bits. Er blijven 32 − 6 − 4 = ${b.tag} bits over voor de tag.</p>
+      <p>Je kan het ook uitrekenen zonder bits. Deel het adres eerst door de grootte van een block. Doe daarna hetzelfde als bij de kleine cache.</p>
+      ${tabel(['Wat', 'Berekening', ''], [['blocknummer', `${A} / 16`, blok], ['index', `${blok} mod 64`, blok % 64], ['tag', `${blok} / 64, naar beneden`, Math.floor(blok / 64)]])}
+      <p>De bits zeggen hetzelfde: de index is <code>${s.slice(22, 28)}</code>, en dat is ${blok % 64}.</p>
+      <h2>Te groot is ook niet goed</h2>
+      <p>De cache blijft even groot, dus met grotere blocks zijn er minder plaatsen. Stel dat een programma twee arrays optelt. Het leest om de beurt een element uit de ene en uit de andere. Beide arrays tellen 16 words, en de tweede begint bij word 68. De cache is weer 16 words groot.</p>
+      ${tabel(['Words per block', ...maten], [['Plaatsen', ...maten.map(w => 16 / w)], ['Misses op 32', ...twee]], { cls: 'waarheid smal' })}
+      <p>Eerst daalt het aantal misses. Bij 8 words zijn er nog maar twee plaatsen, en dan beginnen de twee arrays elkaar te verdringen. Bij 16 is de hele cache één block. Elke toegang gooit dan het block van de andere array eruit.</p>
+      <p>Er is nog een nadeel. Een groter block ophalen duurt langer, dus stijgt de miss penalty. De beste grootte hangt af van de cache: hoe groter ze is, hoe groter haar blocks mogen zijn.</p>`);
+    kern(root, ['Met blocks van meerdere words gebruikt een cache <b>spatial locality</b>.', 'Blocknummer = adres / bytes per block. Index = blocknummer mod aantal plaatsen.', 'De offset telt log<sub>2</sub>(bytes per block) bits.', 'Te grote blocks verdringen elkaar en maken de <b>miss penalty</b> groter.']);
+  },
+});
+
+deel(6, 'schrijven', 'Misses en writes', {
+  lead: 'Wat doet de processor bij een miss? En wat als hij schrijft in plaats van leest?',
+  bron: 'Opname 06 Les 1, 42:21–46:12 · slides 6, p. 17–18 en 36 · boek §5.3',
+  bouw(root) {
+    tekst(root, `<p>Bij een miss wacht hij. De cache doet ondertussen drie dingen:</p>
+      <ol><li>Ze stuurt het adres naar het hoofdgeheugen.</li><li>Ze wacht op het antwoord, al snel honderden cycli.</li><li>Ze zet het block op zijn plaats, met zijn tag, en zet de valid bit op 1.</li></ol>
+      <p>Daarna gebeurt de toegang opnieuw, en nu is het een hit. Onze pipeline staat al die tijd stil. Dat is een stall zoals bij een <a href="#m5-loaduse">load-use hazard</a>, maar veel langer. Een processor met out-of-order execution voert intussen andere instructies uit. Dat is een belangrijke reden om er zo een te bouwen.</p>
       <h2>Schrijven</h2>
-      <p>Een store schrijft in de cache. Het hoofdgeheugen heeft dan nog de oude waarde: de twee zijn <b>inconsistent</b>. Er zijn twee manieren om daarmee om te gaan.</p>
-      <p>Bij <b>write-through</b> gaat elke store meteen ook naar het hoofdgeheugen. Dat is eenvoudig en de twee blijven gelijk, maar het is traag. Zijn 10 % van de instructies stores en kost elke schrijfactie 100 cycli, dan stijgt de CPI van 1 naar 1 + 0,10 · 100 = 11. Daarom zet men er een <b>write buffer</b> tussen, een kleine wachtrij. De processor legt de write erin en werkt verder. Enkel als de buffer vol is, moet hij wachten, en schrijft een programma blijvend sneller dan het geheugen aankan, dan loopt elke buffer vol.</p>
-      <p>Bij <b>write-back</b> schrijft een store enkel in de cache. Het block gaat pas naar het hoofdgeheugen wanneer het uit de cache verdrongen wordt, en een <b>dirty bit</b> houdt bij of dat nodig is. Stel dat een teller in een lus 1000 keer verhoogd wordt en al die tijd in de cache blijft. Met write-through zijn dat 1000 writes naar het geheugen, met write-back enkel de eindwaarde. Daartegenover staat dat de cache ingewikkelder is.</p>
-      <p>Delen meerdere processoren één geheugen en heeft elk een eigen cache, dan wordt dit nog lastiger. De ene kan een oude waarde zien terwijl de andere al een nieuwe heeft. Daarna pakken we een ander probleem aan: blocks die elkaar verdringen.</p>`);
-    check(root, 'Een lus telt 1000 keer 1 op bij dezelfde variabele in het geheugen. Hoeveel writes naar het geheugen zijn er bij write-back (de variabele blijft in de cache)?', [['1000', 'Dat is write-through.'], ['1, wanneer het block vervangen wordt', ''], ['0, ze gaat verloren', 'Een gewijzigd block wordt teruggeschreven voor het verdwijnt.']], 1, 'Enkel de eindwaarde gaat naar het hoofdgeheugen.');
+      <p>Een store schrijft in de cache. Maar in het hoofdgeheugen staat dan nog de oude waarde. De twee zijn <b>inconsistent</b>: ze hebben een andere waarde voor hetzelfde adres. Er zijn twee manieren om daarmee om te gaan.</p>
+      <ul><li><b>Write-through</b>: elke store schrijft meteen ook naar het hoofdgeheugen.</li><li><b>Write-back</b>: een store schrijft enkel in de cache. Het hoofdgeheugen krijgt de waarde pas als het block uit de cache moet.</li></ul>
+      <p>Neem een lus die een teller in het geheugen verhoogt van 0 tot 1000. De teller blijft al die tijd in de cache. De twee laatste kolommen tonen wat er in het hoofdgeheugen staat.</p>
+      ${tabel(['Na', 'Cache', 'Write-through', 'Write-back'], [['het begin', 0, 0, 0], ['store 1', 1, 1, 0], ['store 2', 2, 2, 0], ['store 1000', 1000, 1000, 0], ['de eviction', '–', 1000, 1000]], { cls: 'waarheid smal' })}
+      <p>Beide eindigen met 1000. Met write-through schreef je daarvoor 1000 keer naar het trage geheugen, met write-back maar één keer.</p>
+      <h2>De prijs van write-through</h2>
+      <p>Stel dat 1 op 10 instructies een store is, en dat schrijven naar het hoofdgeheugen 100 cycli kost. Een processor met CPI 1 krijgt er dan per instructie gemiddeld 10 cycli bij.</p>
+      <p class="formule">CPI = 1 + 0,10 × 100 = ${1 + .1 * 100}</p>
+      <p>Daarom komt er een <b>write buffer</b> bij, een kleine wachtrij. De processor legt de waarde erin en werkt verder. Is de rij vol, dan moet hij toch wachten. Schrijft een programma voortdurend sneller dan het geheugen kan volgen, dan helpt geen enkele buffer.</p>
+      <h2>Welke is beter?</h2>
+      <p>Write-through is eenvoudiger. Bij een miss mag je het oude block gewoon weggooien, want het hoofdgeheugen heeft alles al. Write-back spaart writes uit, maar moet een gewijzigd block eerst terugschrijven. Een extra bit, de <b>dirty bit</b>, onthoudt of het block gewijzigd is.</p>
+      <p>Een computer heeft vandaag meerdere processors, die samen één hoofdgeheugen gebruiken. Heeft elk een eigen cache, dan kan de ene nog een oude waarde zien terwijl de andere al een nieuwe schreef. Dat oplossen is een vak apart.</p>`);
+    kern(root, ['Bij een miss haalt de cache het block op, en doet de processor een <b>stall</b> van vaak honderden cycli.', '<b>Write-through</b>: elke store gaat ook naar het hoofdgeheugen. Eenvoudig, en altijd consistent.', '<b>Write-back</b>: het block gaat pas terug bij een eviction. Veel minder writes, maar ingewikkelder.', 'Een <b>write buffer</b> laat de processor verder werken terwijl er geschreven wordt.']);
   },
 });
