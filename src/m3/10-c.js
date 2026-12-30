@@ -49,7 +49,7 @@ deel(3, 'types', 'Types in C', {
       <h2>Dezelfde byte, twee getallen</h2>
       <p>Dit programma zet dezelfde acht bits in twee variabelen van een verschillend type.</p>
       ${code('uint8_t u = 200;         // bits 1100 1000\nint8_t  s = u;           // dezelfde bits\nprintf("%u %d\\n", u, s); // toont 200 -56')}
-      <p>Unsigned gelezen is 1100 1000 gelijk aan 128 + 64 + 8 = 200. Signed telt de hoogste bit negatief, en krijg je −128 + 64 + 8 = −56. In RISC-V maakte je die keuze in de instructie, met <code>lb</code> of <code>lbu</code>. In C maak je ze in het type, en de compiler kiest daarna de juiste load.</p>
+      <p>Bij <code>printf</code> toont <code>%u</code> een unsigned getal en <code>%d</code> een signed getal. Unsigned gelezen is 1100 1000 gelijk aan 128 + 64 + 8 = 200. Signed telt de hoogste bit negatief, en krijg je −128 + 64 + 8 = −56. In RISC-V maakte je die keuze in de instructie, met <code>lb</code> of <code>lbu</code>. In C maak je ze in het type, en de compiler kiest daarna de juiste load.</p>
       <h2>Variabelen in het geheugen</h2>
       <p>In de les worden enkele globale variabelen met een debugger bekeken. Met <code>&amp;c1</code> vraag je daar het adres van <code>c1</code> op.</p>
       ${code('char  c1 = -1;\nchar  c2 = 1;\nshort s1 = -1;\nshort s2 = 1;\nint   i1 = -1;\nint   i2 = 1;')}
@@ -201,7 +201,7 @@ deel(3, 'modules', 'Een programma in meerdere bestanden', {
     tekst(root, `<p>Elk <code>.c</code>-bestand is een <b>compilation unit</b>: de compiler verwerkt het apart, zonder de andere te bekijken. Roep je een functie uit een ander bestand op, dan moet hij toch weten welke types ze verwacht en wat ze teruggeeft. C maakt daarom een onderscheid tussen twee dingen.</p>
       <p>Een <b>declaration</b> kondigt een naam en een type aan. Een <b>definition</b> maakt de functie of de variabele ook echt.</p>
       ${naast('int f(int);\nextern int g;', 'int f(int x) {\n    return x + 1;\n}\nint g = 5;', 'Declarations', 'Definitions')}
-      <p>De declaration van een functie heet een <b>prototype</b>. Ze mag in elk bestand staan dat de functie gebruikt. De definition staat in precies één bestand.</p>
+      <p>Bij een variabele zegt <code>extern</code> dat ze in een ander bestand gemaakt wordt. De declaration van een functie heet een <b>prototype</b>. Ze mag in elk bestand staan dat de functie gebruikt. De definition staat in precies één bestand.</p>
       <h2>Header files</h2>
       <p>Je wil een prototype niet in elk bestand opnieuw typen. Daarom zet je alle gedeelde declarations in een <b>header file</b>, met de extensie <code>.h</code>. Voor de lijst van daarnet is dat dit bestand.</p>
       ${code('struct ListNode {\n    unsigned int     value;\n    struct ListNode *next;\n};\n\nstruct ListNode *prepend(\n    struct ListNode *list,\n    unsigned int v);\nunsigned int sum(struct ListNode *list);\nvoid free_list(struct ListNode *list);', { titel: 'list.h' })}

@@ -1,6 +1,6 @@
 /* Module 2 · data voorstellen */
 deel(2, 'bits', 'Bits hebben geen betekenis', {
-  lead: 'In het geheugen staan de bits <code>0x004C4F4C</code>. Ze kunnen een getal, een woord of een opdracht voorstellen, en aan de bits zelf zie je niet welk van de drie het is.',
+  lead: 'Het geheugen van een computer bevat enkel nullen en enen. Een reeks van 32 kan een getal, een woord of een opdracht voorstellen, en aan de bits zelf zie je niet welk van de drie het is.',
   bron: 'Opname 02 Les 1, 0:00–19:00 · slides 2, p. 3–12 · boek §1.1, §2.1 en §2.3',
   bouw(root) {
     tekst(root, `<p>In module 1 volgde je <code>a + b</code> van Python tot transistors. Halverwege lag de grens tussen software en hardware, en die grens is het onderwerp van deze module. Ze heet de <b>Instruction Set Architecture</b>, kortweg ISA. Een ISA beschrijft uit welke toestand een computer bestaat, welke instructies je hem kan geven en wat elke instructie met die toestand doet. Een instructie is daarbij één kleine opdracht, zoals ‘tel deze twee getallen op’.</p>
@@ -13,7 +13,7 @@ deel(2, 'bits', 'Bits hebben geen betekenis', {
       <p>De hardware kent maar twee toestanden, een hoge en een lage spanning. We noemen ze 1 en 0, en één zo’n cijfer is een <b>bit</b>. Met n bits kan je 2ⁿ verschillende patronen maken, want elke extra bit verdubbelt het aantal. Voor de gebruikelijke groepen bestaan vaste namen.</p>
       ${tabel(['Naam', 'Bits', 'Bytes', 'Aantal patronen'], [['byte', 8, 1, `2${hoog(8)} = 256`], ['halfword', 16, 2, `2${hoog(16)} = 65 536`], ['word', 32, 4, `2${hoog(32)}, ruim 4 miljard`], ['doubleword', 64, 8, `2${hoog(64)}`]])}
       <h2>Wat betekent een patroon?</h2>
-      <p>Neem nu het word uit het begin. In bits is het <code>${perVier(tweeB(0x004C4F4C, 32))}</code>. Gebruikt een optelinstructie dit word, dan is het een getal, namelijk ${(0x4C4F4C).toString().replace(/\B(?=(\d{3})+$)/g, ' ')}. Stuur je het naar een scherm, dan zijn het vier bytes die elk een teken voorstellen, en verschijnt er ‘LOL’. Haalt de processor het op om het uit te voeren, dan probeert hij het als instructie te lezen.</p>
+      <p>Neem bijvoorbeeld het word <code>${perVier(tweeB(0x004C4F4C, 32))}</code>. Gebruikt een optelinstructie dit word, dan is het een getal, namelijk ${(0x4C4F4C).toString().replace(/\B(?=(\d{3})+$)/g, ' ')}. Stuur je het naar een scherm, dan zijn het vier bytes die elk een teken voorstellen, en verschijnt er ‘LOL’. Haalt de processor het op om het uit te voeren, dan probeert hij het als instructie te lezen.</p>
       <p>Bits hebben dus geen betekenis van zichzelf. <b>Hun betekenis volgt uit wat je ermee doet.</b> In het geheugen staat nergens genoteerd of iets een getal of een tekst is, enkel het programma weet dat. Daarom zie je vreemde tekens als je een foto opent in een tekstverwerker. Dit idee komt in de hele module terug.</p>
       <h2>Een lange rij bytes</h2>
       <p>Het geheugen is een lange rij bytes, en een schijf ziet er voor de software net zo uit. Elke byte heeft een volgnummer, haar <b>adres</b>. Staat de tekst ‘LOL’ vanaf adres 100, dan ziet dat stukje er zo uit.</p>

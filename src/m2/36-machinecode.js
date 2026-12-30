@@ -12,6 +12,7 @@ deel(2, 'machinecode', 'Instructies als bits', {
       <p>RISC-V maakt alle instructies 32 bits lang, op de C-uitbreiding na, die we niet bestuderen. Eén indeling voor alles lukt echter niet. In <code>addi</code> moet een constante, en in de 5 bits van rs2 past niet meer dan 31. Daarom zijn er enkele indelingen, de <b>instruction formats</b>, die zo veel mogelijk op elkaar lijken. Je telt er vier of zes, naargelang je de twee varianten uit het volgende deel meerekent. De optelling hierboven is een <b>R-type</b>, voor rekenen met drie registers.</p>
       <p>Het <b>I-type</b> dient voor rekenen met een constante en voor loads. De plaats van rs2 en funct7 gaat naar een immediate van 12 bits. Daarom loopt die van −2048 tot 2047.</p>
       ${velden('I')}
+      <p>Onder een veld zie je welke bits van de immediate erin zitten. Lees <code>imm[11:0]</code> als ‘bit 11 tot en met bit 0’, dus hier alle twaalf.</p>
       <p>Het <b>S-type</b> dient voor stores. Een store heeft twee bronnen, het adres en de data, maar geen bestemming. Er is dus geen rd nodig, en de immediate is in twee stukken geknipt.</p>
       ${velden('S')}
       <p>Dat knippen lijkt nodeloos ingewikkeld. Toch is er een reden: zo staan rs1 en rs2 in elk formaat op <b>dezelfde plaats</b>. De hardware kan de registers daardoor al lezen voor ze weet welke instructie het is, en dat wint tijd bij elke instructie. De twee stukken weer samenvoegen kost niets, want dat zijn enkel draden die anders lopen. In module 5 zie je die hardware.</p>
@@ -49,7 +50,9 @@ deel(2, 'sprongen', 'Grote constanten en verre sprongen', {
       <p>De eerste sprong gaat drie instructies vooruit, dus 3 · 4 = 12 bytes. De tweede gaat er twee terug, dus −8. Staat het programma op een andere plaats in het geheugen, dan blijven die afstanden kloppen.</p>
       <p>Instructies staan altijd op een even adres. De laatste bit van een afstand is dus altijd 0, en die hoef je niet te bewaren. Zo stellen 12 bits een afstand van 13 bits voor. Conditional branches gebruiken daarvoor het <b>B-type</b>, een variant van S. <code>jal</code> heeft maar één register nodig en gebruikt het <b>J-type</b>, een variant van U.</p>
       ${velden('B')}${velden('J')}
-      <p>De bits van de immediate staan door elkaar, opnieuw om de hardware eenvoudig te houden. Het boek noemt deze formaten SB en UJ.</p>
+      <p>De bits van de immediate staan door elkaar, opnieuw om de hardware eenvoudig te houden. De streep in <code>imm[12|10:5]</code> betekent ‘en dan’: eerst bit 12, dan bit 10 tot en met 5.</p>
+      <p>Neem <code>beq a0, zero, klaar</code>, met klaar 12 bytes verder. In dertien bits is 12 gelijk aan 0 0000 0000 1100, met bit 12 links en bit 0 rechts. Enkel bit 3 en bit 2 zijn 1. In het linkse veld komen dus zeven nullen. In <code>imm[4:1|11]</code> komen bit 4 tot en met 1, of 0110, en dan bit 11, een 0. Dat veld is 01100.</p>
+      <p> Het boek noemt deze formaten SB en UJ.</p>
       <h2>Verder springen</h2>
       ${tabel(['Instructie', 'Hoe ver vanaf de PC?'], [['conditional branch', 'ongeveer 4 KiB'], ['<code>jal</code>', 'ongeveer 1 MiB'], ['<code>auipc</code> + <code>jalr</code>', 'ongeveer 2 GiB']])}
       <p>Bij de laatste rij hoort een nieuwe instructie. <code>auipc rd, imm</code> (add upper immediate to PC) werkt zoals <code>lui</code>, maar telt er de PC bij op. Met <code>jalr</code> erachter bouw je zo een verre sprong in twee stappen.</p>

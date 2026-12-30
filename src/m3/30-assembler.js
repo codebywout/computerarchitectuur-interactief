@@ -84,64 +84,136 @@ deel(3, 'loader', 'De loader', {
   },
 });
 
-deel(3, 'didactisch', 'Binnenin een compiler', {
-  lead: 'Een compiler is zelf ook een programma: hij leest tekst en schrijft andere tekst. Hoe hij dat doet, bekijken we met de kleine compiler die bij de cursus hoort.',
-  bron: 'Opname 03 Les 3, 0:09–6:29, 34:45–49:47 en 1:08:13–1:28:53 · slides 3, p. 51 en 53–57',
+/* Boom van vakken. K: { naam: [x, y, tekst, breedte, kleur, bijschrift rechts] }, takken: [[ouder, kind]] */
+const boom = (b, h, aria, K, takken, extra = '') => tekening(b, h, aria, takken.map(([p, q]) => `<path d="M${K[p][0]} ${K[p][1] + 14}L${K[q][0]} ${K[q][1] - 14}"/>`).join('')
+  + Object.values(K).map(([x, y, t, w = 34, k = '', o = '']) => doos(x - w / 2, y - 14, w, 28, t, k, '', 'c') + (o ? label(x + w / 2 + 8, y, o, 'links as') : '')).join('') + extra);
+
+deel(3, 'didactisch', 'Binnenin een compiler: de lexer', {
+  lead: 'Voor een compiler is je programma eerst gewoon een lange reeks tekens. Hier zie je in welke stappen hij daar assembly van maakt, en hoe hij in de eerste stap de woorden herkent.',
+  bron: 'Opname 03 Les 3, 0:09–6:29, 34:45–39:26, 46:40–48:05 en 1:08:13–1:15:56 · slides 3, p. 51, 53 en 57',
   bouw(root) {
-    const K = { m: [150, 30, '*'], d: [70, 100, '3'], p: [230, 100, '+'], v: [170, 170, '4'], f: [290, 170, '5'] };
-    const boom = `<svg class="beeld" style="max-width:360px" viewBox="0 0 360 200" role="img" aria-label="Boom met * bovenaan, links 3 en rechts + met 4 en 5">${[['m', 'd'], ['m', 'p'], ['p', 'v'], ['p', 'f']].map(([a, b]) => `<path d="M${K[a][0]} ${K[a][1]}L${K[b][0]} ${K[b][1]}" style="stroke:var(--veld-sterk);stroke-width:1.5"/>`).join('')}${Object.values(K).map(([x, y, t]) => `<circle cx="${x}" cy="${y}" r="20" style="fill:var(--vlak);stroke:var(--veld-sterk);stroke-width:1.5"/><text x="${x}" y="${y}">${t}</text>`).join('')}</svg>`;
     tekst(root, `<p>Tot nu toe vertaalden we voorbeelden met de hand. Bij het vak hoort een volledige toolchain in Python, in de map <code>04-toolchain</code>. Ze is klein genoeg om te lezen: ongeveer 1600 lijnen voor de compiler, 900 voor de assembler en 250 voor de linker. Ze maakt code voor RV32, dus een int en een pointer zijn hier allebei 4 bytes groot.</p>
-      <p>De compiler krijgt een lange string binnen. Daar kan hij weinig mee, want de structuur van het programma zit verborgen tussen spaties en haakjes. Hij werkt daarom in drie fasen.</p>
-      ${keten([['lexer', '', 'prog'], ['parser', '', 'prog'], ['code generator', '', 'prog']])}
-      ${tabel(['Fase', 'Krijgt', 'Maakt'], [['<b>Lexer</b>', 'tekst', 'een lijst van tokens'], ['<b>Parser</b>', 'tokens', 'een boom, de AST'], ['<b>Code generator</b>', 'de boom', 'assembly']])}
-      <p>We volgen één regel door de eerste twee fasen.</p>
-      ${code('return 3 * (4 + 5);')}
-      <h2>De lexer</h2>
-      <p>De lexer knipt de tekst in <b>tokens</b>. Een token is een woord of teken met een soort erbij, zoals ‘een getal, namelijk 3’. Spaties, nieuwe regels en commentaar gooit hij weg. Van de regel blijven negen tokens over.</p>
-      <p class="formule"><code>return</code> &nbsp; <code>3</code> &nbsp; <code>*</code> &nbsp; <code>(</code> &nbsp; <code>4</code> &nbsp; <code>+</code> &nbsp; <code>5</code> &nbsp; <code>)</code> &nbsp; <code>;</code></p>
-      <p>Hij herkent ze met <b>regular expressions</b>, patronen die een stuk tekst beschrijven. Voor een getal is dat bijvoorbeeld ‘één of meer cijfers’. Bij een woord zoals <code>int</code> kijkt hij ook of het woord daar begint en eindigt. Anders zou hij in de naam <code>sprint</code> het type int vinden.</p>
-      <h2>De grammar</h2>
-      <p>Welke rijen tokens een geldig programma vormen, staat in een <b>grammar</b>. Die bestaat uit regels, en elke regel beschrijft één soort onderdeel. Dit zijn de regels voor rekenen, vereenvoudigd.</p>
-      ${code('add ::= mul { ("+" | "-") mul }\nmul ::= prim { ("*" | "/" | "%") prim }\nprim ::= NUMBER | IDENT | "(" add ")"')}
-      <p>Lees <code>::=</code> als ‘bestaat uit’ en <code>|</code> als ‘of’. Wat tussen accolades staat, mag nul of meer keer voorkomen. NUMBER is een getal en IDENT een naam. De eerste regel zegt dus dat een som bestaat uit één of meer producten met een plus of een min ertussen. Deze schrijfwijze heet <b>BNF</b>.</p>
-      <p>In zo’n regel zit ook de voorrang. Een som is opgebouwd uit producten, dus in <code style="white-space:nowrap">1 + 2 * 3</code> hoort <code>2 * 3</code> samen. Enkel met haakjes kan je een som binnen een product zetten.</p>
-      <h2>De parser</h2>
-      <p>De parser gaat na of de tokens bij de grammar passen, en bouwt intussen een boom. Voor bijna elke regel heeft hij een eigen functie, zoals <code>parse_program</code> of <code>parse_type</code>. Verwijst een regel naar een andere, dan roept de ene functie de andere op. Dat heet <b>recursive descent</b>.</p>
-      <p>Vaak zijn er meerdere mogelijkheden. Dan kijkt de parser naar het volgende token. Na een type en een naam volgt bijvoorbeeld een <code>(</code> bij een functie, een <code>[</code> bij een array en een <code>;</code> bij een gewone variabele. Past er niets, dan meldt hij een <b>syntaxfout</b>. Een vergeten haakje vindt dus de parser, niet de lexer.</p>
-      <p>Het resultaat is een <b>abstract syntax tree</b>, kortweg <b>AST</b>. Voor onze uitdrukking ziet die er zo uit.</p>
-      ${boom}
-      <p>De haakjes zijn verdwenen. Je hebt ze niet meer nodig, want de vorm van de boom zegt al dat 4 + 5 eerst komt. Een volledig programma is één grote boom, met daarin de globale variabelen, de functies en hun opdrachten.</p>
-      <h2>Een klein stuk C</h2>
-      <p>De compiler van de cursus kent maar een deel van C. Dat houdt hem leesbaar, maar je moet er wel rekening mee houden.</p>
-      ${tabel(['Onderdeel', 'Wat kan er?'], [['Types', '<code>int</code>, <code>char</code> en pointers, geen structs'], ['Arrays', 'enkel globaal, zonder beginwaarden'], ['Lokale variabelen', 'bovenaan de functie, zonder beginwaarde'], ['Vergelijken', 'enkel <code>&lt;</code>, dus geen <code>==</code> of <code>&gt;</code>'], ['Logisch', 'geen <code>&amp;&amp;</code> of <code>||</code>'], ['Verhogen', '<code>i = i + 1</code>, geen <code>i++</code>'], ['<code>if</code>, <code>while</code> en <code>for</code>', 'altijd met accolades']])}
-      <p>De tekst is nu een boom. In de derde fase wordt die boom assembly.</p>`);
-    kern(root, ['De <b>lexer</b> knipt tekst in <b>tokens</b>. De <b>parser</b> maakt er een boom van, de <b>AST</b>.', 'Een <b>grammar</b> beschrijft welke programma’s geldig zijn, en legt ook de voorrang vast.', '<b>Recursive descent</b>: een functie per regel van de grammar, en die functies roepen elkaar op.', 'In de AST zijn haakjes overbodig, want de vorm van de boom zegt wat eerst komt.']);
+      <p>We volgen één programma door die compiler, van de tekst tot de assembly.</p>
+      ${code('int main() {\n    return 3 * (4 + 5);  // 27\n}')}
+      <p>Jij ziet meteen een functie met een berekening erin. De compiler krijgt een string, zoals een string in Python. Hij ziet dus enkel tekens na elkaar: een i, een n, een t, een spatie, een m enzovoort. Nergens staat dat <code>main</code> een naam is, of dat 4 en 5 samen horen.</p>
+      <h2>Drie fasen</h2>
+      <p>Een compiler pakt dat aan zoals jij een zin in een vreemde taal vertaalt. Eerst herken je de woorden. Dan zoek je hoe ze samenhangen, bijvoorbeeld wat het onderwerp is. Pas daarna schrijf je de vertaling op. Bij een compiler heten die drie fasen zo.</p>
+      ${tabel(['Fase', 'Krijgt', 'Maakt', 'Vergelijk met'], [['<b>Lexer</b>', 'tekst', 'een lijst van tokens', 'woorden herkennen'], ['<b>Parser</b>', 'de tokens', 'een boom', 'de zin ontleden'], ['<b>Code generator</b>', 'de boom', 'assembly', 'de vertaling schrijven']])}
+      <p>Elke fase werkt verder met wat de vorige maakte. De lexer en de parser vind je in bijna elke compiler terug. In dit deel bekijken we de lexer.</p>
+      <h2>Van tekst naar tokens</h2>
+      <p>De <b>lexer</b> knipt de tekst in <b>tokens</b>. Een token is het kleinste stuk van een programma dat iets betekent, zoals een woord, een getal of een haakje. Bij elk token noteert hij twee dingen: de tekst zelf en de <b>soort</b>.</p>
+      ${tabel(['Soort', 'Wat is het?', 'In ons programma'], [['keyword', 'een woord met een vaste betekenis in C', '<code>int</code> <code>return</code>'], ['identifier', 'een naam die de programmeur koos', '<code>main</code>'], ['getal', 'een of meer cijfers', '<code>3</code> <code>4</code> <code>5</code>'], ['symbool', 'een teken zoals een haakje of een plus', '<code>(</code> <code>)</code> <code>{</code> <code>}</code> <code>*</code> <code>+</code> <code>;</code>']])}
+      <p>De soort is handig voor de volgende fase. Die wil vaak enkel weten of er een getal staat, en niet welk getal.</p>
+      <p>De lexer begint vooraan en herhaalt telkens dezelfde stap. Hij kijkt welk stuk er nu staat, knipt het af en gaat verder met de rest. Is het een token, dan zet hij het achteraan in een lijst. Spaties, nieuwe regels en commentaar gooit hij weg, want die zijn enkel nuttig voor wie de code leest. Zo beginnen de eerste stappen.</p>
+      ${tabel(['Stap', 'Vooraan staat', 'Wat is het?', 'De lijst wordt'], [[1, '<code>int</code>', 'keyword', '<code>int</code>'], [2, 'een spatie', 'niets nuttigs', '<code>int</code>'], [3, '<code>main</code>', 'identifier', '<code>int</code> <code>main</code>'], [4, '<code>(</code>', 'symbool', '<code>int</code> <code>main</code> <code>(</code>'], [5, '<code>)</code>', 'symbool', '<code>int</code> <code>main</code> <code>(</code> <code>)</code>']])}
+      <p>Op het einde staan er vijftien tokens in de lijst. De spaties en het commentaar <code>// 27</code> zijn weg.</p>
+      <p class="formule">${'int main ( ) { return 3 * ( 4 + 5 ) ; }'.split(' ').map(t => `<code>${t}</code>`).join(' &nbsp; ')}</p>
+      <p>Achteraan zet de lexer nog één speciaal token, <b>EOF</b> (end of file). Daaraan ziet de parser dat het programma gedaan is.</p>
+      <h2>Hoe herkent hij een token?</h2>
+      <p>Voor elke soort heeft de lexer een patroon dat zegt hoe zo’n token eruitziet. Zo’n patroon heet een <b>regular expression</b>. Dit zijn er drie, geschreven zoals in Python.</p>
+      ${tabel(['Patroon', 'Betekenis', 'Past op'], [['<code>\\d+</code>', 'een cijfer (<code>\\d</code>), een of meer keer (<code>+</code>)', '<code>3</code> en <code>345</code>'], ['<code>\\bint\\b</code>', 'de letters int, met aan beide kanten een woordgrens (<code>\\b</code>)', '<code>int</code>, maar niet in <code>sprint</code>'], ['<code>[A-Za-z_]<wbr>[A-Za-z0-9_]*</code>', 'een letter of _, en dan nul of meer letters, cijfers of _', '<code>main</code> en <code>f1</code>']])}
+      <p>Zonder woordgrens zou de lexer in de naam <code>sprint</code> het keyword int vinden. Het derde patroon past ook op <code>int</code> zelf. Daarom probeert hij eerst de keywords, en pas daarna de namen.</p>
+      <h2>Wat de lexer niet weet</h2>
+      <p>De lexer kijkt telkens naar één stukje, en niet naar het geheel. Schrijf je <code>return ) 3 + ;</code>, dan maakt hij daar zonder klagen vijf tokens van. Elk stukje apart is in orde, enkel de volgorde slaat nergens op. Hij stopt pas met een fout bij een teken dat in geen enkel patroon past, zoals <code>@</code>.</p>
+      <p>We hebben nu losse woorden. Of ze samen een geldig programma vormen, en wat bij wat hoort, zoekt de parser uit.</p>`);
+    kern(root, ['Een compiler werkt in drie fasen: de <b>lexer</b> maakt tokens, de <b>parser</b> een boom, de <b>code generator</b> assembly.', 'Een <b>token</b> is het kleinste stuk met een betekenis. Het heeft een soort (keyword, identifier, getal of symbool) en een tekst.', 'De lexer herkent tokens met <b>regular expressions</b>, en gooit spaties en commentaar weg.', 'Hij kijkt niet of de tokens in een zinvolle volgorde staan.']);
   },
 });
 
-deel(3, 'codegen', 'Code genereren', {
+deel(3, 'parser', 'De parser en de syntax tree', {
+  lead: 'De lexer geeft een platte lijst van tokens, en daarin zie je niet dat in <code>3 * (4 + 5)</code> de som eerst komt. De parser zoekt uit wat bij wat hoort, en legt dat vast in een boom.',
+  bron: 'Opname 03 Les 3, 36:29–38:36, 39:26–49:16 en 1:15:56–1:26:36 · slides 3, p. 53–57',
+  bouw(root) {
+    tekst(root, `<p>Het is het makkelijkst om te beginnen bij het resultaat. Daarna kijken we hoe de parser het maakt.</p>
+      <h2>Een programma als boom</h2>
+      <p>Links zie je de boom van <code>3 * (4 + 5)</code>. Rechts staat dezelfde berekening zonder haakjes. Elk vak heet een <b>knoop</b>. In een knoop met een bewerking hangen links en rechts de twee waarden waarmee je rekent.</p>
+      ${boom(430, 190, 'Links de boom van 3 * (4 + 5): bovenaan *, met links 3 en rechts +, en onder + de getallen 4 en 5. Rechts de boom van 3 * 4 + 5: bovenaan +, met links * en rechts 5, en onder * de getallen 3 en 4.', {
+        a: [90, 58, '*', 34, 'blauw', '= 27'], b: [45, 113, '3'], c: [135, 113, '+', 34, 'blauw', '= 9'], d: [95, 168, '4'], e: [175, 168, '5'],
+        f: [330, 58, '+', 34, 'blauw', '= 17'], g: [285, 113, '*', 34, 'blauw', '= 12'], h: [375, 113, '5'], i: [245, 168, '3'], j: [325, 168, '4'],
+      }, [['a', 'b'], ['a', 'c'], ['c', 'd'], ['c', 'e'], ['f', 'g'], ['f', 'h'], ['g', 'i'], ['g', 'j']], label(105, 16, '3 * (4 + 5)', 'c') + label(320, 16, '3 * 4 + 5', 'c'))}
+      <p>Je leest zo’n boom van onder naar boven. Links kan je <code>*</code> pas uitrekenen als je zijn rechterkant kent, en dat is een som. Dus komt 4 + 5 = 9 eerst, en dan 3 · 9 = 27. Rechts hangt het product onderaan, en krijg je 12 + 5 = 17.</p>
+      <p>In de linkse boom staan geen haakjes meer. Ze zijn ook niet meer nodig, want de vorm van de boom zegt al wat eerst komt. Omdat zulke details weggelaten zijn, heet hij een <b>abstract syntax tree</b>, kortweg <b>AST</b>. De syntax is de manier waarop je een programma opschrijft.</p>
+      <p>Niet enkel een berekening, maar een volledig programma is een boom. Dit is de AST van ons voorbeeld.</p>
+      ${boom(430, 318, 'Van boven naar onder: Program, FuncDef main, ReturnStmt, dan * met links 3 en rechts +, en onder + de getallen 4 en 5.', {
+        p: [120, 18, 'Program', 110, '', 'het volledige programma'], f: [120, 73, 'FuncDef', 110, '', 'functie main, geeft een int terug'], r: [120, 128, 'ReturnStmt', 110, '', 'de enige opdracht in de body'],
+        a: [120, 183, '*', 34, 'blauw', 'de waarde die main teruggeeft'], b: [75, 238, '3'], c: [165, 238, '+', 34, 'blauw'], d: [125, 293, '4'], e: [205, 293, '5'],
+      }, [['p', 'f'], ['f', 'r'], ['r', 'a'], ['a', 'b'], ['a', 'c'], ['c', 'd'], ['c', 'e']])}
+      <p>Had het programma een tweede functie, dan hing er onder <code>Program</code> nog een tak. Een functie met drie opdrachten in haar body heeft er drie knopen onder.</p>
+      <h2>De regels van de taal</h2>
+      <p>Om zo’n boom te maken, moet de parser weten hoe een geldig programma eruitziet. Dat staat in de <b>grammar</b>, een lijst regels. Elke regel zegt uit welke stukken één onderdeel van de taal bestaat. Een globale variabele heeft bijvoorbeeld deze regel.</p>
+      ${code('global ::= type IDENT [ "[" NUMBER "]" ] ";"')}
+      <p>Lees <code>::=</code> als ‘bestaat uit’. Een globale variabele bestaat dus uit een type, een naam, eventueel een getal tussen vierkante haakjes, en een puntkomma. Zowel <code>int v;</code> als <code>int a[10];</code> past daarop. Deze schrijfwijze heet <b>BNF</b> (Backus-Naur Form), en ze heeft maar enkele tekens.</p>
+      ${tabel(['Je ziet', 'Dat betekent'], [['<code>type</code>, in kleine letters', 'een onderdeel met een eigen regel'], ['<code>IDENT</code>, <code>NUMBER</code>', 'een token van die soort: een naam of een getal'], ['<code>";"</code>, tussen aanhalingstekens', 'precies dat token'], ['<code>[ … ]</code>', 'nul of één keer'], ['<code>{ … }</code>', 'nul of meer keer'], ['<code>A | B</code>', 'A of B']])}
+      <p>Voor berekeningen volstaan drie regels. In de echte grammar staat er meer, bijvoorbeeld voor <code>&lt;</code>, voor <code>%</code> en voor een oproep.</p>
+      ${code('add     ::= mul { ("+" | "-") mul }\nmul     ::= primary { ("*" | "/") primary }\nprimary ::= NUMBER | IDENT | "(" add ")"')}
+      ${tabel(['Regel', 'In woorden'], [['<code>add</code>', 'een som: een of meer producten, met een plus of een min ertussen'], ['<code>mul</code>', 'een product: een of meer kleine stukken, met <code>*</code> of <code>/</code> ertussen'], ['<code>primary</code>', 'een klein stuk: een getal, een naam, of een volledige som tussen haakjes']])}
+      <p>Neem <code>1 + 2 * 3</code>. Volgens <code>add</code> is dat een som van twee producten: <code>1</code> en <code>2 * 3</code>. Zo weet de parser dat het product samen hoort, en dus eerst komt. Die voorrang zit dus in de regels zelf. Wil je in een product toch een som zetten, dan kan dat enkel via <code>primary</code>, en daar horen haakjes bij.</p>
+      <h2>Van regels naar functies</h2>
+      <p>De parser van de cursus is rechtstreeks uit die regels opgebouwd: bij bijna elke regel hoort één functie. Vermeldt een regel een ander onderdeel, dan roept de functie de functie van dat onderdeel op. Dat heet <b>recursive descent</b>. Dit is een vereenvoudigde versie van twee ervan. <code>kijk()</code> geeft het volgende token maar laat het staan, en <code>neem()</code> haalt het uit de lijst.</p>
+      ${code("def parse_add():\n    e = parse_mul()\n    while kijk() in ('+', '-'):\n        op = neem()\n        e = (op, e, parse_mul())\n    return e\n\ndef parse_primary():\n    t = neem()\n    if t == '(':\n        e = parse_add()\n        verwacht(')')\n        return e\n    return t")}
+      <p>Leg <code>parse_add</code> naast de regel <code>add</code>, en je ziet dezelfde bouw. Eerst komt er een <code>mul</code>. De accolades, ‘nul of meer keer’, zijn een while-lus geworden. Een knoop is hier een tuple met de bewerking, de linkerkant en de rechterkant. <code>parse_mul</code> ziet er net zo uit, maar met <code>*</code> en <code>/</code>, en ze roept <code>parse_primary</code> op. De functie <code>verwacht</code> neemt een token en geeft een fout als het een ander is.</p>
+      <h2>Stap voor stap</h2>
+      <p>We parsen nu <code>3 * (4 + 5)</code>. De eerste oproep is <code>parse_add</code>, die meteen <code>parse_mul</code> oproept. Rechts staan de tokens die na elke stap nog overblijven.</p>
+      ${tabel(['', 'Wat gebeurt er?', 'Nog over'], [
+        [1, '<code>parse_primary</code>', 'neemt <code>3</code> en geeft het terug', '* ( 4 + 5 )'],
+        [2, '<code>parse_mul</code>', 'ziet <code>*</code>, neemt het, en heeft nog een rechterkant nodig', '( 4 + 5 )'],
+        [3, '<code>parse_primary</code>', 'neemt <code>(</code> en roept opnieuw <code>parse_add</code> op', '4 + 5 )'],
+        [4, 'de tweede <code>parse_add</code>', 'krijgt via <code>parse_mul</code> de <code>4</code>', '+ 5 )'],
+        [5, 'de tweede <code>parse_add</code>', 'ziet <code>+</code> en neemt het', '5 )'],
+        [6, 'de tweede <code>parse_add</code>', 'krijgt <code>5</code>, maakt de knoop <b>4 + 5</b> en is klaar', ')'],
+        [7, '<code>parse_primary</code> uit stap 3', 'neemt <code>)</code> en geeft de knoop door', 'niets'],
+        [8, '<code>parse_mul</code> uit stap 2', 'maakt de knoop <b>3 * (4 + 5)</b>', 'niets'],
+      ].map(r => [r[0], `${r[1][0].toUpperCase()}${r[1].slice(1)} ${r[2]}.`, r[3] === 'niets' ? r[3] : `<code style="white-space:nowrap">${r[3]}</code>`]))}
+      <p>In stap 3 is <code>parse_add</code> opnieuw begonnen, terwijl de eerste oproep nog bezig was. Dat is gewone recursie, zoals bij de faculteit. Zo kunnen haakjes ook binnen andere haakjes staan. Het resultaat is <code>('*', '3', ('+', '4', '5'))</code>, en dat is precies de linkse boom van daarnet.</p>
+      <h2>Kiezen met het volgende token</h2>
+      <p>Soms laat de grammar meerdere dingen toe. Dan beslist de parser door naar het volgende token te kijken. Een programma begint bijvoorbeeld altijd met een type en een naam, zoals <code>int main</code>. Of dat een functie of een variabele wordt, weet hij pas daarna.</p>
+      ${tabel(['Na <code>int x</code> komt', 'Dan is het'], [['<code>;</code>', 'een gewone globale variabele'], ['<code>[</code>', 'een globale array'], ['<code>(</code>', 'een functie. Na de parameters volgt een <code>;</code> bij een prototype, en een <code>{</code> bij een definition']])}
+      <p>Past het volgende token nergens bij, dan klopt het programma niet met de grammar. De parser stopt dan met een <b>syntaxfout</b>. Niet elke fout valt hier al op, want elke fase ziet andere dingen.</p>
+      ${tabel(['Fout', 'Wie merkt het?', 'Waarom?'], [['<code>return 3 @ 4;</code>', 'de lexer', '<code>@</code> is geen token'], ['<code>return 3 * (4 + 5;</code>', 'de parser', 'hij verwacht <code>)</code> en vindt <code>;</code>'], ['<code>return x;</code> zonder variabele x', 'de code generator', 'de vorm klopt, maar x bestaat niet']])}
+      <h2>Een klein stuk C</h2>
+      <p>De grammar van de cursus beschrijft maar een deel van C. Dat houdt de compiler leesbaar, maar je moet er wel rekening mee houden.</p>
+      ${tabel(['Onderdeel', 'Wat kan er?'], [['Types', '<code>int</code>, <code>char</code> en pointers, geen structs'], ['Arrays', 'enkel globaal, zonder beginwaarden'], ['Lokale variabelen', 'bovenaan de functie, zonder beginwaarde'], ['Vergelijken', 'enkel <code>&lt;</code>, dus geen <code>==</code> of <code>&gt;</code>'], ['Logisch', 'geen <code>&amp;&amp;</code> of <code>||</code>'], ['Verhogen', '<code>i = i + 1</code>, geen <code>i++</code>'], ['<code>if</code>, <code>while</code> en <code>for</code>', 'altijd met accolades']])}
+      <p>De tekst is nu een boom. In de derde fase wordt die boom assembly.</p>`);
+    kern(root, ['De <b>parser</b> gaat na of de tokens een geldig programma vormen, en maakt er een boom van, de <b>AST</b>.', 'In de AST zijn haakjes overbodig: wat onderaan hangt, komt eerst.', 'Een <b>grammar</b> beschrijft welke programma’s geldig zijn, en legt ook de voorrang vast.', '<b>Recursive descent</b>: ongeveer één functie per regel van de grammar, en die functies roepen elkaar op.', 'De parser kiest met het <b>volgende token</b>. Past dat nergens, dan is er een syntaxfout.']);
+  },
+});
+
+deel(3, 'codegen', 'De code generator', {
   lead: 'Een lange berekening kan honderd tussenresultaten hebben, terwijl er maar 32 registers zijn. De compiler van de cursus lost dat op met een vaste werkwijze die genoeg heeft aan twee registers.',
   bron: 'Opname 03 Les 3, 6:29–12:20, 49:47–56:52 en 1:28:53–1:39:27 · slides 3, p. 53 en 58–59',
   bouw(root) {
-    const T = Riscv.STAPEL, E = 'main:\n  li   t0, 3         # links van *\n  addi sp, sp, -4\n  sw   t0, 0(sp)     # push 3\n  li   t0, 4         # links van +\n  addi sp, sp, -4\n  sw   t0, 0(sp)     # push 4\n  li   t0, 5         # rechts van +\n  lw   t1, 0(sp)     # pop 4\n  addi sp, sp, 4\n  add  t0, t1, t0    # 4 + 5\n  lw   t1, 0(sp)     # pop 3\n  addi sp, sp, 4\n  mul  t0, t1, t0    # 3 * 9\n  mv   a0, t0        # het resultaat';
-    tekst(root, `<p>De <b>code generator</b> loopt door de boom en schrijft voor elke knoop enkele instructies. Voor uitdrukkingen gebruikt hij één afspraak: het resultaat van elke deeluitdrukking komt in <code>t0</code>. Bij een bewerking met een linker- en een rechterkant doet hij dan vijf stappen.</p>
+    tekst(root, `<p>De <b>code generator</b> krijgt de boom van de parser. Hij loopt langs alle knopen en schrijft voor elke knoop enkele instructies. We beginnen met de berekening <code>3 * (4 + 5)</code>, want daar zit het moeilijkste stuk.</p>
+      <h2>Eén afspraak voor elke knoop</h2>
+      <p>De generator houdt zich aan één afspraak: na de code van een knoop staat de waarde van die knoop in <code>t0</code>. Voor een getal is dat eenvoudig. Bij de knoop 3 schrijft hij <code>li t0, 3</code>.</p>
+      <p>Bij een bewerking zijn er twee kanten, en die komen allebei in <code>t0</code> terecht. De rechterkant zou de linkerkant dus overschrijven. Daarom gaat de linkerkant intussen op de stack. Dat geeft altijd dezelfde vijf stappen.</p>
       <ol><li>Bereken de linkerkant in <code>t0</code>.</li><li>Zet <code>t0</code> op de stack (push).</li><li>Bereken de rechterkant in <code>t0</code>.</li><li>Haal de linkerkant van de stack, in <code>t1</code> (pop).</li><li>Combineer <code>t1</code> en <code>t0</code>, en zet het resultaat in <code>t0</code>.</li></ol>
-      <p>De rechterkant kan zelf weer een bewerking zijn. Dan worden daar dezelfde vijf stappen gebruikt. Hoe diep dat ook gaat, de tussenresultaten staan veilig op de stack. Voor <code>3 * (4 + 5)</code> krijg je dit.</p>
-      ${code(E.replace('main:\n', ''))}
-      <p>Bij de vermenigvuldiging is 3 de linkerkant, dus die gaat eerst op de stack. De rechterkant is een som, en daarvoor komt ook 4 op de stack. In de tabel zie je wat er na elk stuk in de registers en op de stack staat.</p>
+      <p>Waarom niet meteen in <code>t1</code> bewaren? Omdat de rechterkant zelf weer een bewerking kan zijn, en die gebruikt <code>t1</code> ook. Op de stack is er altijd plaats voor nog een waarde.</p>
+      <p>In Python is dat een korte recursieve functie. Een knoop is weer een getal, of een tuple met een bewerking en twee kanten. Met <code>schrijf</code> komt er een regel assembly bij. Push en pop zijn elk twee instructies, maar staan hier als één regel.</p>
+      ${code("def gen(e):\n    if is_getal(e):\n        schrijf('li t0, ' + e)\n        return\n    op, links, rechts = e\n    gen(links)\n    schrijf('push t0')\n    gen(rechts)\n    schrijf('pop t1')\n    schrijf(op + ' t0, t1, t0')")}
+      <p>Onze boom heeft vijf knopen, dus <code>gen</code> wordt vijf keer opgeroepen. Wat verder inspringt, hoort bij een knoop die lager in de boom hangt.</p>
+      ${code('gen(*)\n    gen(3)       li t0, 3\n    push t0\n    gen(+)\n        gen(4)   li t0, 4\n        push t0\n        gen(5)   li t0, 5\n        pop t1\n        add      t0 = 4 + 5\n    pop t1\n    mul          t0 = 3 * 9')}
+      <p>Schrijf je elke push en pop voluit, dan krijg je deze assembly.</p>
+      ${code('  li   t0, 3         # links van *\n  addi sp, sp, -4\n  sw   t0, 0(sp)     # push 3\n  li   t0, 4         # links van +\n  addi sp, sp, -4\n  sw   t0, 0(sp)     # push 4\n  li   t0, 5         # rechts van +\n  lw   t1, 0(sp)     # pop 4\n  addi sp, sp, 4\n  add  t0, t1, t0    # 4 + 5\n  lw   t1, 0(sp)     # pop 3\n  addi sp, sp, 4\n  mul  t0, t1, t0    # 3 * 9')}
+      <p>In de tabel zie je wat er na elk stuk in de registers en op de stack staat. Bij de derde rij wachten er twee waarden: 3 voor het product en 4 voor de som.</p>
       ${tabel(['Na', '<code>t1</code>', '<code>t0</code>', 'Stack'], [['push 3', '', 3, '3'], ['push 4', '', 4, '3, 4'], ['<code>li t0, 5</code>', '', 5, '3, 4'], ['pop 4', 4, 5, '3'], ['<code>add</code>', 4, 9, '3'], ['pop 3', 3, 9, 'leeg'], ['<code>mul</code>', 3, 27, 'leeg']])}
-      <h2>Namen en types</h2>
-      <p>De generator moet ook weten wat elke naam betekent. Daarom houdt hij een lijst bij van alle namen die op dat moment gelden, met hun type en hun plaats. Vindt hij een naam niet, dan meldt hij een fout.</p>
-      <p>Met die lijst controleert hij meteen de types. Hij kijkt of een functie het juiste aantal argumenten krijgt, en of er links van een <code>=</code> een lvalue staat. Bij <code>p + 1</code> met een <code>int *</code> weet hij zo ook dat hij met 4 moet vermenigvuldigen.</p>
+      <h2>Namen</h2>
+      <p>In de meeste berekeningen staan ook variabelen. De generator moet dan weten waar elke variabele zit. Daarom houdt hij een lijst bij van alle namen die op dat moment gelden, met hun type en hun plaats. Dat is zijn <b>symbol table</b>, zoals de assembler er een heeft voor labels.</p>
+      <p>Een parameter of lokale variabele staat in het stack frame, op een vaste afstand van de frame pointer <code>s0</code>. Bovenaan het frame staan <code>ra</code> en de oude frame pointer, elk 4 bytes op RV32. De eerste variabele staat er vlak onder, op <code>-12(s0)</code>. De knoop <code>n</code> wordt dan één load, en daarna geldt de afspraak weer.</p>
+      ${tabel(['Knoop', 'Code'], [['getal 3', '<code>li t0, 3</code>'], ['parameter n', '<code>lw t0, -12(s0)</code>'], ['globale variabele g', '<code>la t0, g</code><br><code>lw t0, 0(t0)</code>'], ['bewerking', 'de vijf stappen']])}
+      <p>Bij een toekenning zoals <code>i = 5</code> is er links geen waarde nodig, maar een adres. De generator berekent dus eerst 5, dan het adres van i, en schrijft de waarde met <code>sw</code> naar dat adres.</p>
+      <p>Met zijn lijst controleert hij meteen of alles klopt. Staat een naam er niet in, dan meldt hij een fout. Hij kijkt ook of een functie het juiste aantal argumenten krijgt, en of er links van een <code>=</code> een lvalue staat. Bij <code>p + 1</code> met een <code>int *</code> weet hij door het type dat hij 1 eerst met 4 moet vermenigvuldigen.</p>
+      <h2>Opdrachten</h2>
+      <p>Een body is een reeks opdrachten. De generator overloopt ze een voor een en plakt de code achter elkaar. Bij <code>return</code> berekent hij eerst de uitdrukking. Dan kopieert hij <code>t0</code> naar <code>a0</code>, waar de caller het resultaat verwacht, en schrijft hij de epilogue.</p>
+      <p>Voor <code>if</code> en <code>while</code> gebruikt hij vaste sjablonen met labels en sprongen, zoals je die al kent. Elk label krijgt een eigen nummer, bijvoorbeeld <code>else_0</code>, zodat twee if’s elkaar niet storen.</p>
       <h2>Een volledige functie</h2>
-      <p>Voor een functie berekent hij eerst de grootte van het frame. Op RV32 zijn <code>ra</code> en de oude <code>fp</code> samen 8 bytes. Daar komen de parameters, de lokale variabelen en eventuele padding bij, en het geheel rondt hij af naar een veelvoud van 16. Dan schrijft hij de prologue, de code van elke opdracht en de epilogue.</p>
+      <p>Rond de body komen nog de prologue en de epilogue. Daarvoor moet hij eerst weten hoe groot het frame is. Op RV32 zijn <code>ra</code> en de oude <code>fp</code> samen 8 bytes. Daar komen de parameters, de lokale variabelen en eventuele padding bij, en het geheel rondt hij af naar een veelvoud van 16. In dit voorbeeld is dat 8 + 4 = 12, dus 16 bytes.</p>
       ${naast('int square(int n) {\n    return n * n;\n}', '.global square\nsquare:\n  addi sp, sp, -16   # prologue\n  sw   ra, 12(sp)\n  sw   s0, 8(sp)\n  addi s0, sp, 16\n  sw   a0, -12(s0)   # bewaar n\n\n  lw   t0, -12(s0)   # links: n\n  addi sp, sp, -4    # push\n  sw   t0, 0(sp)\n  lw   t0, -12(s0)   # rechts: n\n  lw   t1, 0(sp)     # pop\n  addi sp, sp, 4\n  mul  t0, t1, t0\n  mv   a0, t0        # return\n\n  lw   ra, 12(sp)    # epilogue\n  lw   s0, 8(sp)\n  addi sp, sp, 16\n  ret')}
-      <p>In de echte uitvoer van de compiler volgt er nog een tweede epilogue, die 0 teruggeeft. Hij zet die achter elke functie, voor het geval je een <code>return</code> vergeten bent. In square wordt dat stuk nooit uitgevoerd, en zulke code heet <b>dode code</b>.</p>
+      <p>In het midden herken je de vijf stappen, met n aan beide kanten. In de echte uitvoer van de compiler volgt er nog een tweede epilogue, die 0 teruggeeft. Hij zet die achter elke functie, voor het geval je een <code>return</code> vergeten bent. In square wordt dat stuk nooit uitgevoerd, en zulke code heet <b>dode code</b>.</p>
       <p>Zeventien instructies voor één vermenigvuldiging is veel. De compiler vertaalt elke knoop apart, zonder naar de rest te kijken. Net daardoor is hij kort en begrijpelijk.</p>
       <h2>Het volledige bestand</h2>
       <p>Rond de functies schrijft hij nog enkele directives. In <code>.data</code> krijgt elke globale variabele een label met genoeg nullen. In <code>.text</code> komt er een <code>.extern</code> voor elk prototype zonder functie, en een <code>.global</code> voor elke functie die er wel staat.</p>
       <p>Daarmee is de compiler klaar. Nu volgen we een klein programma tot het echt draait.</p>`);
-    kern(root, ['Elke deeluitdrukking zet haar resultaat in <code>t0</code>. De linkerkant wacht intussen op de stack.', 'Zo volstaan twee registers voor een uitdrukking van om het even welke diepte.', 'De generator kent van elke naam het type en de plaats, en controleert zo ook de types.', 'De code is juist, maar niet zuinig.']);
+    kern(root, ['De <b>code generator</b> loopt door de boom en schrijft voor elke knoop enkele instructies.', 'Na elke knoop staat de waarde in <code>t0</code>. De linkerkant wacht intussen op de stack, zodat twee registers altijd volstaan.', 'De <b>symbol table</b> zegt van elke naam het type en de plaats. Zo controleert de generator ook de types.', 'De code is juist, maar niet zuinig.']);
   },
 });
 
