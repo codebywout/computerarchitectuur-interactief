@@ -76,7 +76,6 @@ const meld = (el, soort, tekst, links = '', rechts = '') => {
   b.innerHTML = `<div>${tekst}</div>${links || rechts ? `<div class="rij zacht stand"><span>${links}</span><span>${rechts}</span></div>` : ''}`;
 };
 const aantal = (n, een, meer) => `${n} ${n === 1 ? een : meer}`;
-const opToets = (el, kiezer, f) => el.addEventListener('keydown', e => { const g = e.target.closest?.(kiezer); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); f(g); } });
 function keuze(root, label, opties, begin, kies) {
   const el = add(root, `<div class="seg" role="group" aria-label="${label}">${opties.map(([v, t]) => `<button type="button" data-v="${v}">${t}</button>`).join('')}</div>`);
   let nu = begin;

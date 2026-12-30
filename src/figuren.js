@@ -27,18 +27,6 @@ function poort(soort, x, y, aan = false) {
   return `<g class="poort ${aan ? 'aan' : ''}"><path d="M${x + e + (neg ? 8 : 0)} ${y}H${x + 52}" class="draad ${aan ? 'aan' : ''}"/><path d="${d}"/>${neg ? `<circle cx="${x + e + 4}" cy="${y}" r="4"/>` : ''}</g>`;
 }
 const draad = (d, aan) => `<path class="draad ${aan ? 'aan' : ''}" d="${d}"/>`;
-/* Klikbare ingang: een rondje met 0 of 1 */
-const ingang = (id, x, y, v, naam) => `<g class="ingang ${v ? 'aan' : ''}" role="button" tabindex="0" data-in="${id}" aria-label="${naam || id} is ${v}, klik om te wisselen"><circle cx="${x}" cy="${y}" r="14"/><text x="${x}" y="${y}">${v}</text>${naam === '' ? '' : `<text class="naam" x="${x - 22}" y="${y}">${naam || id}</text>`}</g>`;
-const uitgang = (x, y, v, naam) => `<g class="uitgang ${v ? 'aan' : ''}"><circle cx="${x}" cy="${y}" r="14"/><text x="${x}" y="${y}">${v}</text>${naam ? `<text class="naam rechts" x="${x + 22}" y="${y}">${naam}</text>` : ''}</g>`;
-/* Klikbare schakeling: teken(stand) geeft de svg-inhoud. stand = { A: 0 } */
-function schakeling(root, stand, breed, hoog, teken, na) {
-  const el = add(root, '<div></div>');
-  const vers = () => { el.innerHTML = `<div class="schuif"><svg class="beeld circuit" style="max-width:${breed * 1.15}px;--min:${Math.min(breed, 420)}px" viewBox="0 0 ${breed} ${hoog}" role="group" aria-label="Schakeling">${teken(stand)}</svg></div>${na ? na(stand) : ''}`; };
-  const wissel = g => { const k = g.dataset.in; stand[k] = 1 - stand[k]; vers(); $(`[data-in="${k}"]`, el)?.focus({ preventScroll: true }); };
-  el.addEventListener('click', e => { const g = e.target.closest('[data-in]'); if (g) wissel(g); }); opToets(el, '[data-in]', wissel);
-  vers(); return { el, vers, stand };
-}
-
 /* Strook bytes: vakjes [[tekst, breedte in bytes, klasse, onderschrift]], met adressen erboven */
 function strook(vakjes, { van = 0, U = 44, adres = a => a, aria = 'Geheugen' } = {}) {
   let x = 8, a = van, s = ''; const tot = vakjes.reduce((q, v) => q + v[1], 0) * U;
