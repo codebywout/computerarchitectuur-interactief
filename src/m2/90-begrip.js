@@ -31,13 +31,13 @@ deel(2, 'begrip', 'Begrip toetsen', {
       ['Welke bits heeft 0,375 in single precision?', '<p>0,375 is binair 0,011 = 1,1 · 2⁻². Dus s = 0, exp = −2 + 127 = 125 = 0111 1101 en frac = 100…0. Samen: 0 01111101 10000000000000000000000.</p>'],
       [`Kan je elk geheel getal van 32 bits precies als single bewaren? ${NIET}`, '<p>Nee. De significand heeft maar 24 bits, dus grote gehele getallen worden soms afgerond.</p>'],
       ['Zet <code>addi x5, x6, -1</code> om naar bits. De opcode is 0010011 en funct3 is 000.', `<p>Het is een I-type, en −1 in twaalf bits is enkel enen.</p>${velden('I', Riscv.codeer({ naam: 'addi', rd: 5, rs1: 6, imm: -1 }))}<p>Als word is dat ${Riscv.hex(Riscv.codeer({ naam: 'addi', rd: 5, rs1: 6, imm: -1 }))}.</p>`],
-      ['De velden zijn funct7 = 32, rs2 = 9, rs1 = 10, funct3 = 0, rd = 11 en opcode = 51. Welke instructie is dit?', '<p><code>sub x11, x10, x9</code>. De opcode 51 is 0110011, dus een R-type, en funct7 = 32 kiest sub.</p>'],
+      ['De velden zijn funct7 = 32, rs2 = 9, rs1 = 10, funct3 = 0, rd = 11 en opcode = 51. Welke instructie is dit?', '<p><code>sub x11, x10, x9</code>. De opcode 51 is 0110011, dus een R-type, en funct7 = 32 is 0100000. Bij add zou daar 0 staan, dus dit is sub.</p>'],
       ['Op adres 0x10020 staat een branch naar een label op 0x10010. Welke afstand bewaart de instructie?', '<p>0x10010 − 0x10020 = −16 bytes.</p>'],
     ]);
     vragen(root, 'Schrijf zelf assembly', [
       ['Zet de absolute waarde van a0 in a0.', code('  bge  a0, zero, klaar\n  neg  a0, a0\nklaar:')],
       ['a0 bevat het adres van een array van words, a1 een index i. Verwissel a[i] en a[i+1].', code('  slli t0, a1, 2\n  add  t0, a0, t0     # adres van a[i]\n  lw   t1, 0(t0)\n  lw   t2, 4(t0)\n  sw   t2, 0(t0)\n  sw   t1, 4(t0)')],
-      ['a0 bevat het adres van een array van words. Zoek de index van het eerste element dat verschilt van a1, dus <code>while a[i] == k: i = i + 1</code>.', `${code(Z)}<p>Na afloop staat de index in t0.</p>`],
+      ['a0 bevat het adres van een array van words. Zoek de index van het eerste element dat verschilt van a1, dus <code>while a[i] == k: i = i + 1</code>, met k in a1.', `${code(Z)}<p>Na afloop staat de index in t0.</p>`],
       ['Tel hoeveel bits in a0 op 1 staan.', code('  li   t0, 0\nlus:\n  beqz a0, klaar\n  andi t1, a0, 1      # de laatste bit\n  add  t0, t0, t1\n  srli a0, a0, 1\n  j    lus\nklaar:\n  mv   a0, t0')],
       ['a0 bevat het adres van een string. Kopieer hem naar het adres in a1, ook het NULL-teken.', code('lus:\n  lbu  t0, 0(a0)\n  sb   t0, 0(a1)\n  addi a0, a0, 1\n  addi a1, a1, 1\n  bnez t0, lus        # stop na het NULL-teken')],
     ], 'Probeer het eerst op papier. Je kan je antwoord testen in de <a href="#sim-riscv">RISC-V-simulator</a>.');
