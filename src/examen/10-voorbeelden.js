@@ -69,7 +69,7 @@ deel(7, 'kennen', 'Wat moet je wel en niet kennen?', {
         ['3', `Hoe <a href="#m3-didactisch">de compiler, assembler en linker van de cursus</a> werken. De docent raadt aan die code grondig te bestuderen, en er kunnen vragen over komen.${b('03 Les 2, 4:01 · 03 Les 3, 2:36–3:54')}`],
         ['4', `Synchrone schakelingen <a href="#m4-registers">beschrijven in SystemVerilog</a>${b('04 Les 2, 14:59')}`],
         ['4', `Uit een module en haar ingangen <a href="#examen-golfvorm">de waveform van de uitgangen</a> afleiden${b('06 Les 1, 1:39:14–1:39:44 · slides 7, p. 10')}`],
-        ['5', `De <a href="#m5-cpu">single-cycle processor</a> volgen in zijn code${b('06 Les 1, 1:34:58')}`],
+        ['5', `De <a href="#m5-cpu">single-cycle processor</a> volgen in zijn code (oefen met de <a href="#m5-speler">speler</a>)${b('06 Les 1, 1:34:58')}`],
         ['5', `<a href="#m5-pipelining">Pipelining</a> in detail, zodat je ze in principe zelf zou kunnen bouwen${b('05 Les 2, 53:13–53:38')}`],
         ['5', `De <a href="#examen-hazards">soorten hazards</a>, elk met een voorbeeld en een oplossing${b('06 Les 1, 1:41:15 · slides 7, p. 12')}`],
         ['6', `<a href="#examen-cache">De grootte van een cache berekenen</a>, en toegangen volgen met hits en misses${b('06 Les 1, 1:40:44 · slides 7, p. 11')}`]])}

@@ -16,25 +16,32 @@ const VOLG = (() => {
     beq: { t: 'beq x11, x12, -12', soort: 'beq', pc: 28, npc: 28 - 12, doel: 28 - 12, rs1: 'x11', rs2: 'x12', a: VOORAF.x11, b: VOORAF.x12, imm: -12, alu2: VOORAF.x12, alu: VOORAF.x11 - VOORAF.x12, op: '−' },
   };
 })();
-/* Datapath van 430 breed. w: de waarden van VOLG; draden met een waarde zijn dik en blauw. namen: toon de stuursignalen. */
-function padfiguur(w = {}, { namen = false } = {}) {
-  const S = Datapath.CTL[w.soort], leeg = !w.t, h = k => leeg ? 0 : +(w[k] !== undefined), v = (x, y, k, c = '') => h(k) ? label(x, y, min(w[k]), `c as b ${c}`) : '', bl = (x, y, b, hh, t, o = '') => `<rect class="vol" x="${x}" y="${y}" width="${b}" height="${hh}" rx="3"/>${label(x + b / 2, y + hh / 2 - (o ? 8 : 0), t)}${o ? label(x + b / 2, y + hh / 2 + 9, o, 'as') : ''}`;
-  const kies = (k, m) => S ? +(k === 'PCSrc' ? w.doel !== undefined : S[k]) === m ? 'as b vet' : 'as grijs' : 'as', nu = +!leeg;
+/* Datapath van 430 breed. w: de waarden van VOLG; draden met een waarde zijn dik en blauw. namen: toon de stuursignalen.
+   stap: 0 tot 7, voor de speler. Dan komen ook de control en de ALU control in beeld, en is enkel getekend wat tot die stap gebeurd is. */
+function padfiguur(w = {}, { namen = false, stap } = {}) {
+  const S0 = Datapath.CTL[w.soort], los = stap === undefined, bij = n => los || stap >= n; namen ||= !los;
+  const VAN = { pc: 0, rs1: 2, rs2: 2, rd: 5, a: 2, b: 2, imm: 2, alu2: 3, alu: 3, mem: 4, wb: 5, pc4: 6, doel: 6, npc: 6 };
+  const S = bij(1) ? S0 : undefined, leeg = !w.t, h = k => leeg ? 0 : +(w[k] !== undefined), v = (x, y, k, c = '') => h(k) && bij(VAN[k]) ? label(x, y, min(w[k]), `c as b ${c}`) : '', bl = (x, y, b, hh, t, o = '', k = 'vol') => `<rect class="${k}" x="${x}" y="${y}" width="${b}" height="${hh}" rx="3"/>${label(x + b / 2, y + hh / 2 - (o ? 8 : 0), t)}${o ? label(x + b / 2, y + hh / 2 + 9, o, 'as') : ''}`;
+  const wanneer = { PCSrc: 6, ALUSrc: 3, memToReg: 5 }, kies = (k, m) => S && bij(wanneer[k]) ? +(k === 'PCSrc' ? w.doel !== undefined : S[k]) === m ? 'as b vet' : 'as grijs' : 'as', nu = +!leeg;
   const muxL = (x, y, hh) => `<path class="vol" d="M${x + 26} ${y}l-26 14v${hh - 28}l26 14z"/>`, muxR = (x, y, hh) => `<path class="vol" d="M${x} ${y}l26 14v${hh - 28}l-26 14z"/>`;
   const uit = [
     /* grijze draden eerst, zodat de blauwe erbovenop liggen */
-    ['M58 90H272V37', h('doel')], ['M280 281H298V37', h('doel')], ['M262 22H78', h('doel')], ['M122 90V67M58 90H122', h('pc4')], ['M100 52H78', h('pc4')],
-    ['M52 37H26V150', nu], ['M44 175H72M58 175V90', nu], ['M148 175H160', nu],
-    ['M160 175V142H196', h('rs1')], ['M160 175V164H196', h('rs2')], ['M160 175V186H196', h('rd')], ['M160 175V281H196', h('imm')],
-    ['M280 146H352', h('a')], ['M280 194H306', +(S?.ALUSrc === 0)], ['M280 194H286V240H370V250', +(S?.MemWrite === 1)], ['M280 281H298V206H306', +(S?.ALUSrc === 1)], ['M332 193H356', h('alu2')],
-    ['M412 173H421V280H412', h('alu') & +(S?.memToReg === 1 || S?.MemWrite === 1)], ['M412 173H421V350H316', +(w.soort === 'R')], ['M350 310V324H316', h('mem')], ['M290 336H178V208H196', h('wb')],
-  ].sort((p, q) => p[1] - q[1]).map(([d, a]) => draad(d, a)).join('');
+    ['M58 90H272V37', h('doel'), 6], ['M280 281H298V37', h('doel'), 6], ['M262 22H78', h('doel'), 6], ['M122 90V67M58 90H122', h('pc4'), 6], ['M100 52H78', h('pc4'), 6],
+    ['M52 37H26V150', nu, 6], ['M58 175V90', nu, 6], ['M44 175H72', nu, 0], ['M148 175H160', nu, 0],
+    ['M160 175V142H196', h('rs1'), 2], ['M160 175V164H196', h('rs2'), 2], ['M160 175V186H196', h('rd'), 5], ['M160 175V281H196', h('imm'), 2],
+    ['M280 146H352', h('a'), 2], ['M280 194H306', +(S?.ALUSrc === 0), 2], ['M280 194H286V240H370V250', +(S?.MemWrite === 1), 4], ['M280 281H298V206H306', +(S?.ALUSrc === 1), 2], ['M332 193H356', h('alu2'), 3],
+    ['M412 173H421V280H412', h('alu') & +(S?.memToReg === 1 || S?.MemWrite === 1), 4], ['M412 173H421V350H316', +(w.soort === 'R'), 5], ['M350 310V324H316', h('mem'), 4], ['M290 336H178V208H196', h('wb'), 5],
+    ...(los ? [] : [['M160 175V292H146', 1, 1], ['M382 101V137', 1, 3]]),
+  ].map(([d, a, n]) => [d, +(a && bij(n)), n === stap]).sort((p, q) => p[1] - q[1] || p[2] - q[2]).map(([d, a, nieuw]) => draad(d, a).replace('draad aan', los || nieuw ? 'draad aan' : 'draad aan eerder')).join('');
+  /* Kleur van een onderdeel in de speler: blauw als het nu werkt, groen als het op de flank iets nieuws opslaat */
+  const kl = (n, schrijft) => los ? 'vol' : stap === 7 && schrijft ? 'groen' : n.includes(stap) ? 'blauw' : 'vol';
   return circuit(430, namen ? 384 : 372, leeg ? 'Het datapath: van de PC naar het instruction memory, de registers, de ALU en het data memory, en terug naar de registers. Bovenaan wordt de volgende PC berekend.' : `Het datapath tijdens ${w.t}. De draden met een waarde die telt, zijn dik en blauw.`,
-    uit + bl(8, 150, 36, 50, 'PC') + bl(72, 145, 76, 60, 'instruction', 'memory') + bl(196, 126, 84, 94, 'registers', namen && S ? `RegWrite ${S.RegWrite}` : '') + bl(196, 262, 84, 38, 'Imm Gen') + bl(328, 250, 84, 60, namen ? 'data mem.' : 'data', namen && S ? `MemWrite ${S.MemWrite}` : namen ? '' : 'memory')
-    + bl(100, 38, 44, 28, '+ 4') + bl(262, 8, 44, 28, '+') + `<path class="vol" d="M352 124L412 148V198L352 222V184L364 173L352 162Z"/>` + label(390, w.op ? 165 : 173, 'ALU') + (w.op ? label(390, 183, w.op, 'vet') : '')
+    uit + bl(8, 150, 36, 50, 'PC', '', kl([0], 1)) + bl(72, 145, 76, 60, 'instruction', 'memory', kl([0])) + bl(196, 126, 84, 94, 'registers', namen && S ? `RegWrite ${S.RegWrite}` : '', kl([2, ...(S0?.RegWrite ? [5] : [])], S0?.RegWrite)) + bl(196, 262, 84, 38, 'Imm Gen', '', kl(h('imm') ? [2] : [])) + bl(328, 250, 84, 60, namen ? 'data mem.' : 'data', namen && S ? `MemWrite ${S.MemWrite}` : namen ? '' : 'memory', kl(h('mem') || S0?.MemWrite ? [4] : [], S0?.MemWrite))
+    + (los ? '' : `<rect class="${kl([1])}" x="8" y="226" width="138" height="130" rx="3"/>` + label(77, 240, 'control') + [['opcode', w.opcode], ...['ALUOp', 'ALUSrc', 'memToReg', 'MemWrite', 'RegWrite', 'Branch'].map(k => [k, S?.[k]])].map(([n, x], i) => label(16, 257 + i * 15, n, 'c mini links') + (bij(1) ? label(138, 257 + i * 15, x, 'c mini rechts b vet') : '')).join('') + bl(322, 60, 102, 40, 'ALU control', bij(3) ? w.alucode : '', kl([3])))
+    + bl(100, 38, 44, 28, '+ 4', '', kl(h('pc4') ? [6] : [])) + bl(262, 8, 44, 28, '+', '', kl(h('doel') ? [6] : [])) + `<path class="${kl([3])} ${stap === 3 ? 'kleur' : ''}" d="M352 124L412 148V198L352 222V184L364 173L352 162Z"/>` + label(390, w.op && bij(3) ? 165 : 173, 'ALU') + (w.op && bij(3) ? label(390, 183, w.op, 'vet') : '')
     + muxL(52, 6, 62) + label(69, 22, '1', kies('PCSrc', 1)) + label(69, 52, '0', kies('PCSrc', 0)) + muxR(306, 168, 50) + label(315, 184, '0', kies('ALUSrc', 0)) + label(315, 204, '1', kies('ALUSrc', 1)) + muxL(290, 312, 50) + label(307, 326, '1', S && !S.RegWrite ? 'as grijs' : kies('memToReg', 1)) + label(307, 348, '0', S && !S.RegWrite ? 'as grijs' : kies('memToReg', 0))
-    + v(26, 210, 'pc') + v(30, 24, 'npc') + v(88, 42, 'pc4') + v(180, 12, 'doel') + v(178, 132, 'rs1') + v(178, 154, 'rs2') + v(178, 177, 'rd') + v(318, 136, 'a') + v(281, 184, 'b', 'links') + v(283, 292, 'imm', 'links') + v(341, 184, 'alu2') + v(428, 136, 'alu', 'rechts') + v(334, 338, 'mem', 'links') + v(236, 326, 'wb')
-    + (namen ? label(66, 78, `PCSrc${S ? ` ${+(w.doel !== undefined)}` : ''}`, 'as') + label(334, 232, `ALUSrc${S ? ` ${S.ALUSrc}` : ''}`, 'as') + label(303, 374, `memToReg${S ? ` ${S.memToReg}` : ''}`, 'as') : ''));
+    + (stap === 7 ? label(26, 210, w.npc, 'c as g vet') : v(26, 210, 'pc')) + v(30, 24, 'npc') + v(88, 42, 'pc4') + v(180, 12, 'doel') + v(178, 132, 'rs1') + v(178, 154, 'rs2') + v(178, 177, 'rd') + v(318, 136, 'a') + v(281, 184, 'b', 'links') + v(283, 292, 'imm', 'links') + v(341, 184, 'alu2') + v(428, 136, 'alu', 'rechts') + v(334, 338, 'mem', 'links') + v(236, 326, 'wb')
+    + (namen ? label(66, 78, `PCSrc${S && bij(6) ? ` ${+(w.doel !== undefined)}` : ''}`, 'as') + label(334, 232, `ALUSrc${S ? ` ${S.ALUSrc}` : ''}`, 'as') + label(303, 374, `memToReg${S ? ` ${S.memToReg}` : ''}`, 'as') : ''));
 }
 
 /* De 12 bits van een I-type immediate komen achteraan, en de linkse bit wordt herhaald */
