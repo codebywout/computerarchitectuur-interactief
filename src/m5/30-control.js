@@ -17,11 +17,12 @@ deel(5, 'branches', 'Wat komt er na een branch?', {
       <h2>Vroeger beslissen</h2>
       <p>Hoe vroeger de beslissing valt, hoe minder er weg moet. Daarom verhuist men ze naar ID. Het doel uitrekenen kan daar gemakkelijk, want de PC en de immediate staan al in IF/ID. Om de registers te vergelijken is er een extra circuitje nodig, met een XOR per bit, en een OR die kijkt of er ergens een verschil is.</p>
       ${rooster([b, [na[0], [...fase(2, ['IF']), ...weg(3, 4)]], doel(3)], 9, 'De beslissing valt in cyclus 2. Eén instructie wordt weggegooid, en het doel wordt opgehaald in cyclus 3.')}
-      <p>Enkel de <code>and</code> zat al in de pipeline, en wel in IF. De hardware maakt van de instructie in IF/ID een <code>nop</code>. Zo gaat er nog maar één cyclus verloren. Vanaf hier nemen we aan dat onze pipeline zo werkt.</p>
+      <p>Enkel de <code>and</code> zat al in de pipeline, en wel in IF. De hardware maakt van de instructie in IF/ID een <code>nop</code>. Het signaal daarvoor heet <code>IF.Flush</code>. Zo gaat er nog maar één cyclus verloren. Vanaf hier nemen we aan dat onze pipeline zo werkt.</p>
       <h2>De prijs</h2>
       <p>De branch heeft zijn registers nu een stage vroeger nodig. Berekent de instructie vlak ervoor zo’n register, dan komt zelfs forwarding te laat.</p>
       ${pijpfiguur('doel: add x1, x5, x6\nbeq x1, x3, doel', true, 'De beq wacht één cyclus op x1.', { n: 8, pijlen: false })}
-      <p>De <code>add</code> kent x1 pas op het einde van cyclus 3, en de <code>beq</code> vergelijkt daarom pas in cyclus 4. Is de instructie ervoor een load, dan zijn het twee cycli. Een load heeft zijn waarde immers pas op het einde van MEM, in cyclus 4, en dan kan de <code>beq</code> pas in cyclus 5 vergelijken. Toch is het de moeite, want de meeste branches worden er sneller door.</p>`);
+      <p>De <code>add</code> kent x1 pas op het einde van cyclus 3, en de <code>beq</code> vergelijkt daarom pas in cyclus 4. Is de instructie ervoor een load, dan zijn het twee cycli. Een load heeft zijn waarde immers pas op het einde van MEM, in cyclus 4, en dan kan de <code>beq</code> pas in cyclus 5 vergelijken. Toch is het de moeite, want de meeste branches worden er sneller door.</p>
+      <p>Er moet dus ook elders iets veranderen. Forwarding moet waarden nu ook naar ID kunnen brengen, waar de vergelijking gebeurt. En de hazard detection unit moet een branch herkennen die nog op een register wacht.</p>`);
     kern(root, ['Een <b>control hazard</b>: na een branch is nog niet bekend welke instructie volgt.', 'Voorspel ‘springt niet’ en ga door. Was dat fout, dan maakt een <b>flush</b> bubbles van de verkeerde instructies.', 'Een beslissing in MEM kost drie cycli, een beslissing in ID maar één.', 'Een branch in ID moet wel wachten op een register dat net ervoor berekend wordt.']);
   },
 });
@@ -32,24 +33,26 @@ deel(5, 'voorspellen', 'Beter gokken', {
   bouw(root) {
     /* Een lus van 5 rondes, twee keer na elkaar. De voorspellers starten in de toestand na een vorige uitvoering. */
     const echt = [1, 1, 1, 1, 0, 1, 1, 1, 1, 0], L = v => v ? 'T' : 'N', bits = soort => { let s = soort === 1 ? 0 : 2; return echt.map(e => { const p = soort === 1 ? s : +(s > 1); s = soort === 1 ? e : Math.max(0, Math.min(3, s + (e ? 1 : -1))); return p; }); };
-    const rij = (n, p) => [n, ...p.map((v, i) => v === echt[i] ? L(v) : `<b class="nee">${L(v)}</b>`), p.filter((v, i) => v !== echt[i]).length], N = p => p.filter((v, i) => v !== echt[i]).length, een = bits(1), twee = bits(2);
+    const rij = (n, p) => [n, ...p.map((v, i) => v === echt[i] ? L(v) : `<b class="nee">${L(v)}</b>`)], N = p => p.filter((v, i) => v !== echt[i]).length, een = bits(1), twee = bits(2);
     tekst(root, `<p>De processor kijkt dan naar wat de branch vroeger deed. Dat heet <b>dynamic branch prediction</b>. Altijd ‘springt niet’ zeggen is ook een voorspelling, maar onderaan een lus is ze bijna altijd fout.</p>
+      <p>De eenvoudigste voorspeller die iets onthoudt, is de <b>1-bit predictor</b>. Een andere telt hoe vaak de branch al sprong en hoe vaak niet, en kiest wat het vaakst voorkwam.</p>
       ${extra(`<p>Het geheugen daarvoor heet de <b>branch prediction buffer</b>. Je zoekt erin op met de laatste bits van het adres van de branch. Twee branches kunnen zo op dezelfde plaats uitkomen en elkaar in de war brengen. Dat geeft een slechtere gok, maar nooit een fout resultaat, want na een foute gok volgt een flush.</p>
       <h2>Eén bit</h2>
-      <p>Het eenvoudigst is één bit per branch. Je voorspelt dan wat hij de vorige keer deed. We schrijven T als een branch springt (taken) en N als hij dat niet doet (not taken).</p>
+      <p>Een 1-bit predictor bewaart één bit per branch. Je voorspelt dan wat hij de vorige keer deed. We schrijven T als een branch springt (taken) en N als hij dat niet doet (not taken).</p>
       <p>Neem een lus van vijf rondes, met onderaan een branch. Die springt vier keer terug en de vijfde keer niet. Het programma loopt twee keer door de lus, en deed dat vroeger ook al eens. In de rij ‘Echt’ staat wat de branch deed, en eronder wat elke voorspeller vooraf dacht. Een rode letter is een foute voorspelling. De rij met 2 bits leggen we na de tabel uit.</p>
-      ${tabel(['', ...echt.map((_, i) => i + 1), 'fout'], [['Echt', ...echt.map(L), ''], rij('1 bit', een), rij('2 bits', twee)], { cls: 'waarheid smal' })}
+      ${tabel(['', ...echt.map((_, i) => i + 1)], [['Echt', ...echt.map(L)], rij('1 bit', een), rij('2 bits', twee)], { cls: 'waarheid smal' })}
       <p>Met één bit gaat het twee keer per lus mis. De laatste ronde is onvermijdelijk, want alles wees erop dat hij weer zou springen. Maar daarna onthoudt de bit N, en gaat ook de eerste ronde van de volgende keer mis.</p>
       <h2>Twee bits</h2>
       <p>Eén uitzondering mag het geheugen niet meteen omgooien. Met twee bits zijn er vier toestanden, en elke uitkomst schuift er één op.</p>
       ${voorspelfiguur()}
-      <p>Uit ‘zeker T’ brengt één N je maar tot ‘misschien T’. De volgende voorspelling is dus nog altijd T, en de eerste ronde van de volgende lus klopt. In de tabel blijft enkel de laatste ronde fout. Dat is ${N(twee)} fout op ${echt.length}, tegenover ${N(een)} met één bit.</p>`, 'uit het boek; de les zegt enkel dat een predictor bijhoudt hoe vaak een branch sprong')}
+      <p>Uit ‘zeker T’ brengt één N je maar tot ‘misschien T’. De volgende voorspelling is dus nog altijd T, en de eerste ronde van de volgende lus klopt. In de tabel blijft enkel de laatste ronde fout. Dat is ${N(twee)} fout op ${echt.length}, tegenover ${N(een)} met één bit.</p>`, 'uit het boek; de slides noemen enkel de naam 1-bit predictor')}
       <h2>Nog beter</h2>
-      <p>Soms hangt een branch af van andere branches. Een <b>correlating predictor</b> kijkt daarom ook naar wat de laatst uitgevoerde branches deden. Een <b>tournament predictor</b> heeft er meerdere, en volgt per branch degene die tot nu toe het vaakst juist was. Zo halen processors vandaag meer dan 90% juist.</p>
+      <p>Tot nu toe keken we naar één branch apart. Dat is een <b>lokale</b> predictor. Een <b>globale</b> predictor kijkt naar alle branches van het programma samen. Dat helpt, want soms hangt een branch af van wat een andere net deed.</p>
+      <p>Een <b>correlating predictor</b> combineert beide. Een <b>tournament predictor</b> heeft er meerdere, en volgt per branch degene die tot nu toe het vaakst juist was. Zo halen processors vandaag meer dan 90% juist.</p>
       <p>Wat levert dat op? Stel dat 20% van de instructies een branch is, dat 10% daarvan fout voorspeld wordt, en dat een fout één cyclus kost.</p>
       <p class="formule">CPI = 1 + 0,20 × 0,10 × 1 = ${komma(1 + .2 * .1, 2)}</p>
       <p>Branches kosten dan nog bijna niets. In een lange pipeline kost een fout veel meer cycli, en telt elke procent.</p>`);
-    kern(root, ['<b>Dynamic branch prediction</b> voorspelt op basis van wat een branch vroeger deed.', `1 bit gaat bij een lus twee keer fout: bij de laatste ronde en bij de eerste van de volgende keer. ${NIET}`, `Met 2 bits moet de voorspelling twee keer na elkaar fout zijn voor ze omslaat. ${NIET}`, 'Een foute voorspelling kost tijd, maar geeft nooit een fout resultaat.']);
+    kern(root, ['<b>Dynamic branch prediction</b> voorspelt op basis van wat een branch vroeger deed.', `1 bit gaat bij een lus twee keer fout: bij de laatste ronde en bij de eerste van de volgende keer. ${NIET}`, `Met 2 bits moet de voorspelling twee keer na elkaar fout zijn voor ze omslaat. ${NIET}`, 'Een <b>lokale</b> predictor kijkt naar één branch, een <b>globale</b> naar alle branches samen.', 'Een foute voorspelling kost tijd, maar geeft nooit een fout resultaat.']);
   },
 });
 
@@ -71,7 +74,7 @@ deel(5, 'exceptions', 'Als er iets misgaat', {
       <p>Dit is ook een control hazard, want de volgende instructie is een andere dan verwacht. Stel dat de <code>add</code> hieronder in EX een exception geeft, in cyclus 5.</p>
       ${rooster([['and x12, x2, x5', fase(1, ALLES)], ['or x13, x2, x6', fase(2, ALLES)], ['add x1, x2, x1', [...fase(3, ['IF', 'ID']), [5, 'EX', 'geel'], ...weg(6, 2)]], ['sub x15, x6, x7', [...fase(4, ['IF', 'ID']), ...weg(6, 3)]], ['lw x16, 100(x7)', [...fase(5, ['IF']), ...weg(6, 4)]], ['handler', fase(6, ALLES)]], 10, 'De add geeft in cyclus 5 een exception. Hij en de twee jongere instructies worden weggegooid. In cyclus 6 begint de handler.', [], { L: 116 })}
       <p>De <code>and</code> en de <code>or</code> zijn ouder, en werken gewoon af. De <code>sub</code> en de <code>lw</code> zijn jonger, en worden geflusht. Dat ken je van een branch. Nieuw is dat ook de <code>add</code> zelf weg moet. Hij zou anders x1 overschrijven, terwijl het besturingssysteem de oude waarde nog wil kunnen zien.</p>
-      <p>In hardware vraagt dat weinig nieuws. Er komen signalen bij om ook ID en EX te flushen, en de mux voor de PC krijgt een derde ingang met het adres van de handler.</p>
+      <p>In hardware vraagt dat weinig nieuws. Naast <code>IF.Flush</code> komen er twee signalen bij. <code>ID.Flush</code> maakt een bubble van de instructie in ID, hier de <code>sub</code>. <code>EX.Flush</code> doet dat met de instructie in EX, de <code>add</code> zelf. En de mux voor de PC krijgt een derde ingang met het adres van de handler.</p>
       <h2>Precies weten wie het was</h2>
       <p>In cyclus 5 zitten er vijf instructies in de processor. Toch moet in SEPC exact het adres van de <code>add</code> komen. Alles ervoor is dan uitgevoerd, en van de rest is er niets te merken. Zo’n exception heet <b>precise</b>, en RISC-V eist dat voor synchronous exceptions.</p>
       ${extra(`<p>Geven twee instructies in dezelfde cyclus een exception, dan gaat de oudste voor. Zonder pipeline zou die ook de eerste geweest zijn.</p>`)}
@@ -92,6 +95,9 @@ deel(5, 'ilp', 'Meer dan één instructie per cyclus', {
       <h2>De compiler maakt paren</h2>
       <p>Bij <b>static multiple issue</b> kiest de compiler vooraf welke instructies samen starten. Zo’n groep heet een <b>issue packet</b>. Je kan het zien als één lange instructie die meerdere dingen doet. Daarom heet dit ook <b>VLIW</b>, voor very long instruction word.</p>
       <p>Niet elke combinatie mag. Neem een processor die telkens één rekeninstructie of branch start, samen met één load of store. Er zijn dan twee instructies per cyclus op te halen, en er komen extra poorten bij op de register file. Er is ook een tweede Imm Gen nodig, en een tweede optelling voor het adres. Maar het data memory krijgt nog altijd maar één adres. Hoe meer je toelaat, hoe meer hardware je moet verdubbelen.</p>
+      <p>In een diagram staan er dan twee instructies onder elkaar die samen door de stages gaan.</p>
+      ${rooster([['rekenen', fase(1, ALLES)], ['load of store', fase(1, ALLES)], ['rekenen', fase(2, ALLES)], ['load of store', fase(2, ALLES)], ['rekenen', fase(3, ALLES)], ['load of store', fase(3, ALLES)]], 7, 'Drie issue packets van twee instructies. Beide instructies van een packet zitten in elke cyclus in dezelfde stage.')}
+      <p>Er komen zo elke cyclus twee instructies klaar, en de CPI is in het beste geval 0,5.</p>
       <p>Vindt de compiler geen partner, dan vult hij de lege plaats met een <code>nop</code>.</p>
       <h2>Een lus op twee rijstroken</h2>
       <p>Deze lus telt a2 op bij elk element van een array, van achter naar voor. a0 wijst naar het element.</p>
@@ -99,7 +105,7 @@ deel(5, 'ilp', 'Meer dan één instructie per cyclus', {
       <p>De eerste drie instructies hangen van elkaar af, en de <code>blt</code> hangt af van de <code>addi</code>. Er valt dus weinig te combineren. Dit is het beste schema. Een streepje is een <code>nop</code>.</p>
       ${schema(S1)}
       <p>De <code>add</code> moet na de <code>lw</code> een cyclus wachten, zoals bij een load-use hazard. In dat gat past de <code>addi</code>. Daardoor is a0 al 4 kleiner wanneer de <code>sw</code> komt, en wordt zijn offset 4 in plaats van 0.</p>
-      <p>Er zijn ${aantalI(S1)} instructies in ${S1.length} cycli, dus is de CPI ${cpi(S1)}. Het beste wat deze processor kan, is 0,5.</p>
+      <p>Er zijn ${aantalI(S1)} instructies in ${S1.length} cycli, dus is de CPI ${cpi(S1)}. Dat is nog ver van 0,5.</p>
       <h2>De lus uitrollen</h2>
       <p>Met <b>loop unrolling</b> schrijft de compiler vier rondes na elkaar uit. Er is dan maar één <code>addi</code> en één <code>blt</code> nodig voor vier elementen. We nemen aan dat het aantal elementen een veelvoud van vier is. En instructies van verschillende rondes hebben niets met elkaar te maken, dus die kunnen samen.</p>
       ${schema(S4)}
@@ -116,6 +122,7 @@ deel(5, 'dynamisch', 'De processor kiest zelf', {
   bron: 'Opname 05 Les 2, 2:39:39–2:48:08 · slides 5, p. 94–96 · boek §4.11',
   bouw(root) {
     tekst(root, `<p>Dat heet <b>dynamic multiple issue</b>, en een processor die het doet is <b>superscalar</b>. De processors in je laptop en je telefoon werken zo. In elke cyclus kijkt de hardware hoeveel instructies er samen kunnen starten.</p>
+      <p>In de eenvoudigste vorm blijft de volgorde van het programma behouden. Er starten dan nul, één of meer instructies per cyclus. Moet de oudste wachten, dan wacht alles erachter mee. De compiler blijft hier erg belangrijk, want hij moet zorgen dat instructies die na elkaar staan, ook samen kunnen.</p>
       <h2>Voorbijsteken</h2>
       <p>Vaak gaat men een stap verder. Neem deze vier instructies.</p>
       ${code('lw   t0, 0(a0)\nadd  t1, t0, t2\nsub  t3, t3, t4\nandi t5, t3, 20')}
@@ -127,11 +134,12 @@ deel(5, 'dynamisch', 'De processor kiest zelf', {
       <p>De uitkomst gaat nog niet naar de registers. Ze wacht in de <b>commit unit</b>, in een lijst die de <b>reorder buffer</b> heet. Pas als alle oudere instructies klaar zijn, wordt ze echt weggeschreven. Dat heet <b>in-order commit</b>. In ons voorbeeld is de <code>sub</code> eerst uitgerekend, maar komt t3 pas in de register file na t0 en t1.</p>
       <p>Geeft de <code>lw</code> een exception, dan is er nog niets van de <code>sub</code> te zien. De exception blijft dus precise.</p>
       <h2>Verder kijken dan je weet</h2>
+      <p>Twee dingen beperken hoeveel instructies er samen kunnen. Bij een <b>data dependency</b> heeft een instructie het resultaat van een andere nodig. Bij een <b>control dependency</b> hangt het van een branch af of ze wel uitgevoerd moet worden. Voor beide kan een gok helpen.</p>
       <p>Om genoeg instructies te vinden, moet de processor ook voorbij een branch kijken. Hij voorspelt de uitkomst en rekent al verder. Werken op basis van een gok heet <b>speculation</b>. Hij kan ook gokken dat een load een ander adres leest dan de store ervoor.</p>
       <p>Was de gok fout, dan staat het resultaat nog in de reorder buffer, en gooit de processor het weg. Zo speculeren processors vandaag soms honderd instructies ver.</p>
       <p>Helemaal zonder sporen is dat niet. Een aanvaller kan soms meten wat het weggegooide werk deed. In 2018 bleek dat zo geheime data kunnen lekken. Die aanval kreeg de naam <b>Spectre</b>.</p>
       <h2>Blijft de compiler nuttig?</h2>
       <p>Ja. De processor geeft altijd het juiste resultaat, ook als de compiler niets van de pipeline weet. Maar een compiler die de processor kent, zet de instructies zo dat er minder gewacht moet worden. Zo krijg je de meeste snelheid uit dezelfde hardware.</p>`);
-    kern(root, ['Bij <b>dynamic multiple issue</b> beslist de processor zelf wat er samen start. Hij is <b>superscalar</b>.', '<b>Out-of-order</b> execution: een instructie die alles heeft, steekt een wachtende voorbij.', 'Een <b>reservation station</b> laat wachten op waarden. De <b>commit unit</b> schrijft weg in de volgorde van het programma.', '<b>Speculation</b> is verder rekenen op basis van een gok, die je ongedaan kan maken.']);
+    kern(root, ['Bij <b>dynamic multiple issue</b> beslist de processor zelf wat er samen start. Hij is <b>superscalar</b>.', '<b>Out-of-order</b> execution: een instructie die alles heeft, steekt een wachtende voorbij.', 'Een <b>reservation station</b> laat wachten op waarden. De <b>commit unit</b> schrijft weg in de volgorde van het programma.', '<b>Data en control dependencies</b> beperken hoeveel er tegelijk kan.', '<b>Speculation</b> is verder rekenen op basis van een gok, die je ongedaan kan maken.']);
   },
 });

@@ -2,7 +2,7 @@
 deel(5, 'aanvulling', 'Wachttijden, namen en energie', {
   lead: 'Je zou een processor kunnen bouwen die tien instructies per cyclus start, maar in de praktijk levert dat weinig op.',
   bron: 'Aanvulling uit het boek §4.6, §4.9 en §4.11',
-  nietles: 'Dit onderdeel staat enkel in het boek.',
+  nietles: 'Dit onderdeel komt uit het boek. Enkel dat afhankelijkheden het parallellisme beperken, staat ook op de slides (5, p. 96).',
   bouw(root) {
     tekst(root, `<p>Dat komt doordat instructies op elkaar moeten wachten. Bovendien kost al die hardware energie. Het boek geeft daar enkele begrippen bij die in de les niet aan bod kwamen.</p>
       <h2>Hoe lang duurt wachten?</h2>

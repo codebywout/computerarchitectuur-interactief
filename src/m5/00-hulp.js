@@ -60,6 +60,37 @@ function pijpfiguur(bron, forward, aria, { n = 0, pijlen = true } = {}) {
 }
 const pijpcycli = (bron, forward) => Pijp.cycli(Pijp.plan(instr5(bron), forward));
 
+/* Hetzelfde diagram met onderdelen in plaats van namen van stages. rijen: [[tekst, gebruikt data memory ('lees', 'schrijf' of ''), schrijft een register]] */
+const onderdelenfiguur = rijen => {
+  const L = 116, n = rijen.length + 4, U = (428 - L) / n, H = 46;
+  const vak = (x, y, t, kant) => `<rect x="${x}" y="${y}" width="28" height="24" rx="2"/>` + (kant ? `<rect class="blauw" x="${x + (kant === 'rechts' ? 14 : 0)}" y="${y}" width="14" height="24" style="stroke:none;fill:var(--stam);opacity:.35"/><rect class="kaal" x="${x}" y="${y}" width="28" height="24" rx="2"/>` : '') + label(x + 14, y + 12, t, 'mini');
+  return tekening(430, 24 + rijen.length * H, `Een pipeline-diagram met onderdelen. Elke instructie gaat door IM, Reg, ALU, DM en opnieuw Reg: ${rijen.map(r => r[0]).join('; ')}.`, Array.from({ length: n }, (_, c) => label(L + (c + .5) * U, 9, c + 1, 'as')).join('') + rijen.map(([t, dm, wb], i) => {
+    const y = 26 + i * H, x = k => L + (i + k) * U + (U - 28) / 2;
+    return label(2, y + 12, t, 'c as links') + `<path d="M${x(0) + 28} ${y + 12}H${x(4)}"/>` + vak(x(0), y, 'IM', 'rechts') + vak(x(1), y, 'Reg', 'rechts')
+      + `<path class="vol" style="fill:var(--stam-l);stroke:var(--stam)" d="M${x(2)} ${y - 4}l28 9v14l-28 9z"/>` + label(x(2) + 13, y + 12, 'ALU', 'mini') + vak(x(3), y, 'DM', { lees: 'rechts', schrijf: 'links' }[dm]) + vak(x(4), y, 'Reg', wb ? 'links' : '')
+      + [1, 2, 3, 4].map(k => `<rect x="${L + (i + k) * U - 2.5}" y="${y - 7}" width="5" height="38"/>`).join('');
+  }).join(''));
+};
+
+/* ---- De onderdelen apart, telkens met een voorbeeld. Links komt binnen, rechts gaat buiten. ---- */
+const poortin = (y, naam, w, tot, k = 'b') => label(4, y - 9, naam, 'c links as') + label(4, y + 9, w, `c links vet ${k}`) + pijl([[74, y], [tot, y]], k);
+const poortuit = (y, naam, w, van) => pijl([[van, y], [van + 34, y]], 'b') + label(van + 40, y - 9, naam, 'c links as') + label(van + 40, y + 9, w, 'c links vet b');
+/* Geheugen als tabel van words. rijen: [plaats, inhoud], i: de gekozen rij */
+const woordfiguur = (adres, rijen, i, naam, aria, { schrijf = '' } = {}) => {
+  const y = k => 26 + k * 32, my = y(i) + 16, uit = my - (schrijf ? 7 : 0), h = y(rijen.length) + (schrijf ? 40 : 8);
+  return tekening(424, h, aria, label(277, 10, naam, 'c as') + label(4, my - 9, 'a', 'c links as') + label(4, my + 9, adres, 'c links vet b') + pijl([[36, my], [60, my]], 'b') + doos(61, my - 18, 66, 36, 'a >> 2', '', '', 'c') + pijl([[128, my], [168, my]], 'b')
+    + rijen.map(([n, t], k) => label(196, y(k) + 16, n, `c rechts ${k === i ? 'b vet' : 'grijs'}`) + doos(204, y(k), 146, 30, t, k === i ? 'blauw' : '')).join('') + pijl([[351, uit], [384, uit]], 'b') + label(390, uit, 'rd', 'c links')
+    + (schrijf ? label(4, h - 28, 'wd', 'c links as') + label(4, h - 10, schrijf, 'c links vet g') + pijl([[36, h - 19], [394, h - 19], [394, my + 9], [351, my + 9]], 'g') + label(277, h - 31, 'MemWrite = 1', 'c as') : ''));
+};
+const registerfiguur = () => {
+  const rij = (y, h, n, w, k) => doos(150, y, 130, h, '', k) + label(162, y + h / 2, n, 'c links') + label(268, y + h / 2, w, 'c rechts vet');
+  return tekening(400, 236, 'De register file. ra1 is 7 en rd1 toont 100, de inhoud van x7. ra2 is 11 en rd2 toont 8, de inhoud van x11. wa3 is 3 en wd3 is 108, dus x3 wordt 108 op de flank.', `<rect class="kaal" x="138" y="24" width="154" height="206" rx="4"/>` + label(215, 11, 'RegWrite = 1', 'c as')
+    + poortin(56, 'ra1', 7, 149) + rij(38, 36, 'x7', VOORAF.x7, 'blauw') + poortuit(56, 'rd1', VOORAF.x7, 281) + poortin(104, 'ra2', 11, 149) + rij(86, 36, 'x11', VOORAF.x11, 'blauw') + poortuit(104, 'rd2', VOORAF.x11, 281)
+    + poortin(156, 'wa3', 3, 149, 'g') + poortin(200, 'wd3', VOLG.add.wb, 149, 'g') + rij(136, 84, 'x3', VOLG.add.wb, 'groen') + label(215, 208, 'vanaf de flank', 'as'));
+};
+const alufiguur = () => tekening(400, 190, 'De ALU trekt 8 af van 8. aluControl is 0110, aluOut is 0 en isZero is 1.', label(196, 10, 'aluControl', 'c as') + label(196, 28, '0110', 'c vet b') + pijl([[196, 38], [196, 61]], 'b') + '<path class="vol" d="M150 40L250 78V136L150 174V124L166 107L150 90Z"/>' + label(208, 107, 'ALU') + poortin(66, 'op1', VOORAF.x11, 149) + poortin(148, 'op2', VOORAF.x12, 149) + poortuit(87, 'aluOut', 0, 251) + poortuit(131, 'isZero', 1, 251));
+const pcfiguur = () => tekening(400, 120, 'De PC toont 8. De adder maakt er 12 van, en dat gaat terug naar de ingang van de PC.', doos(90, 14, 84, 50, 'PC', 'blauw') + doos(270, 14, 84, 50, '+ 4') + pijl([[175, 39], [269, 39]], 'b') + label(222, 24, 'outPC', 'c as') + label(222, 54, '8', 'c vet b') + pijl([[355, 39], [380, 39], [380, 100], [40, 100], [40, 39], [89, 39]], 'b') + label(222, 86, '12', 'c vet b') + label(60, 24, 'inPC', 'c as'));
+
 /* Vier manden was: na elkaar en overlappend */
 const wasfiguur = () => {
   const L = 54, rij = (y, s) => label(4, y + 10, `mand ${s + 1}`, 'as links');

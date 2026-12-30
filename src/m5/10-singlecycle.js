@@ -39,21 +39,35 @@ deel(5, 'bouwstenen', 'De onderdelen in SystemVerilog', {
       <p>De PC is een register van 32 bits met een reset. <code>outPC</code> is het adres van de instructie van nu, <code>inPC</code> dat van de volgende. Bij een reset begint het programma op adres 0.</p>
       ${code('module PC(\n  input  logic clk, rst,\n  input  logic [31:0] inPC,\n  output logic [31:0] outPC\n);\n  always_ff @(posedge clk)\n    if (rst) outPC <= 0;\n    else     outPC <= inPC;\nendmodule')}
       <h2>Het instruction memory en de adders</h2>
-      <p>Uit het <b>instruction memory</b> wordt enkel gelezen. Hetzelfde adres geeft dus altijd dezelfde instructie, en daarom is het combinational. Een <b>adder</b> telt twee getallen op. Daar gebruiken we er twee van, allebei om de volgende PC te berekenen.</p>
-      ${naast('module IMemory(\n  input  logic [31:0] a,\n  output logic [31:0] rd\n);\n  logic [31:0] ROM[0:31];\n  assign rd = ROM[a >> 2];\nendmodule', 'module Adder(\n  input  logic [31:0] a, b,\n  output logic [31:0] y\n);\n  assign y = a + b;\nendmodule', 'Instruction memory', 'Adder')}
+      <p>Uit het <b>instruction memory</b> wordt enkel gelezen. Hetzelfde adres geeft dus altijd dezelfde instructie, en daarom is het combinational. </p>
+      ${code('module IMemory(\n  input  logic [31:0] a,\n  output logic [31:0] rd\n);\n  logic [31:0] ROM[0:31];\n  assign rd = ROM[a >> 2];\nendmodule')}
       <p><code>ROM</code> is een tabel van 32 words. Een adres telt bytes, maar de tabel telt words van 4 bytes. Daarom deelt <code>a >> 2</code> het adres door 4. Adres 8 is dus <code>ROM[2]</code>, de derde instructie.</p>
+      ${woordfiguur(8, [[0, 'instructie op 0'], [1, 'instructie op 4'], [2, 'instructie op 8'], [3, 'instructie op 12']], 2, 'ROM', 'Het adres 8 gaat door a >> 2 en wordt 2. ROM[2] bevat de instructie op adres 8, en die komt op rd.')}
+      <p>Links van de tabel staat de plaats, erin het adres in bytes. De tabel gaat verder tot plaats 31. <code>rd</code> staat hier voor read data, dus voor wat er gelezen wordt.</p>
+      <p>Een <b>adder</b> telt twee getallen op. Daar gebruiken we er twee van, allebei om de volgende PC te berekenen.</p>
+      ${code('module Adder(\n  input  logic [31:0] a, b,\n  output logic [31:0] y\n);\n  assign y = a + b;\nendmodule')}
+      <p>Zolang er niet gesprongen wordt, vormen de PC en de eerste adder samen een teller.</p>
+      ${pcfiguur()}
+      <p>De PC toont nu 8, en de adder maakt er meteen 12 van. Toch blijft <code>outPC</code> 8 tot de volgende flank. Dan pas neemt de PC de 12 over, en wordt de volgende instructie opgehaald.</p>
       <h2>De register file</h2>
       <p>De register file leest twee registers en schrijft er hoogstens één. Je geeft hem drie nummers van 5 bits. <code>ra1</code> en <code>ra2</code> zeggen wat je wil lezen, en <code>rd1</code> en <code>rd2</code> tonen meteen de inhoud. <code>wa3</code> zegt waar <code>wd3</code> naartoe moet. In die namen staat r voor read, w voor write, a voor address en d voor data. <code>rd1</code> is dus een gelezen waarde, en heeft niets te maken met het veld rd van een instructie.</p>
       <p>Een <code>sw</code> of <code>beq</code> schrijft geen register. Daarom gebeurt het schrijven enkel als het signaal <code>RegWrite</code> 1 is.</p>
       ${code("module RegisterFile(\n  input  logic clk, rst, RegWrite,\n  input  logic [4:0] ra1, ra2, wa3,\n  input  logic [31:0] wd3,\n  output logic [31:0] rd1, rd2\n);\n  logic [31:0] rf[31:0];\n  always_ff @(posedge clk)\n    if (rst)\n      for (int v = 0; v < 32; v++)\n        rf[v] <= 0;\n    else if (RegWrite) rf[wa3] <= wd3;\n  assign rd1 = (ra1 != 5'b0) ? rf[ra1]\n                             : 32'b0;\n  assign rd2 = (ra2 != 5'b0) ? rf[ra2]\n                             : 32'b0;\nendmodule")}
       <p>De eerste helft beschrijft het schrijven, op de flank. Bij een reset worden alle 32 registers 0. De lus is hier enkel een korte manier om 32 toekenningen op te schrijven, en ze gebeuren allemaal op dezelfde flank. De laatste regels beschrijven het lezen, en dat hangt niet van de klok af. Vraag je register 0, dan krijg je altijd 0, wat er ook in geschreven werd.</p>
+      <p>Dit gebeurt er bij <code>add x3, x7, x11</code>. Blauw is lezen, groen is schrijven. De andere registers staan er niet bij.</p>
+      ${registerfiguur()}
       <h2>De ALU</h2>
       <p>De ALU kan vier bewerkingen. Welke het wordt, zegt <code>aluControl</code>, met dezelfde codes als in module 4. Er is één extra uitgang. <code>isZero</code> is 1 als het resultaat 0 is. Daarmee test <code>beq</code> of twee registers gelijk zijn. Trek ze af en kijk of er 0 uitkomt.</p>
+      ${alufiguur()}
+      <p>Hier zijn beide registers 8. De code 0110 betekent aftrekken, dus is het resultaat 0 en <code>isZero</code> 1.</p>
       ${code("module Alu(\n  input  logic [3:0] aluControl,\n  input  logic [31:0] op1, op2,\n  output logic [31:0] aluOut,\n  output logic isZero\n);\n  always_comb\n    case (aluControl)\n      4'b0000: aluOut = op1 & op2;\n      4'b0001: aluOut = op1 | op2;\n      4'b0010: aluOut = op1 + op2;\n      4'b0110: aluOut = op1 - op2;\n      default: aluOut = 32'b0;\n    endcase\n  assign isZero = aluOut == 0;\nendmodule")}
       <h2>Het data memory</h2>
       <p>Het data memory lijkt op de register file, maar heeft één adres voor lezen en schrijven. Het leest altijd, en schrijft enkel als <code>MemWrite</code> 1 is. Er is geen reset. Na het opstarten weet je dus niet wat erin zit.</p>
       ${code('module DataMemory(\n  input  logic clk, MemWrite,\n  input  logic [31:0] a, wd,\n  output logic [31:0] rd\n);\n  logic [31:0] RAM[0:255];\n  always_ff @(posedge clk)\n    if (MemWrite) RAM[a >> 2] <= wd;\n  assign rd = RAM[a >> 2];\nendmodule')}
       <p>Ook hier staat <code>a >> 2</code>, om dezelfde reden als bij het instruction memory. Een byte apart lezen kan dus niet, maar dat heeft enkel <code>lb</code> nodig en die ondersteunen we niet.</p>
+      <p>Stel dat een <code>sw</code> het getal ${VOLG.sw.b} bewaart op adres ${VOLG.sw.alu}.</p>
+      ${woordfiguur(VOLG.sw.alu, [-4, 0, 4].map(d => [(VOLG.sw.alu + d) / 4, `word op ${VOLG.sw.alu + d}`]), 1, 'RAM', `Adres ${VOLG.sw.alu} wordt plaats ${VOLG.sw.alu / 4}. Omdat MemWrite 1 is, komt ${VOLG.sw.b} daar op de flank terecht.`, { schrijf: VOLG.sw.b })}
+      <p>Het adres kiest plaats ${VOLG.sw.alu / 4}. Op de flank komt de ${VOLG.sw.b} daar terecht, volgens de groene pijl. Tot dan staat op <code>rd</code> nog de oude waarde.</p>
       <p>Eén blok uit de figuur ontbreekt nog, de Imm Gen.</p>`);
     kern(root, ['De <b>PC</b> is een register dat bij een reset 0 wordt.', 'De <b>register file</b> leest twee registers tegelijk en schrijft er één op de flank, als <code>RegWrite</code> 1 is.', 'Het <b>data memory</b> schrijft enkel als <code>MemWrite</code> 1 is.', '<code>a >> 2</code> maakt van een adres in bytes een plaats in een tabel van words.', '<code>isZero</code> is 1 als het resultaat van de ALU 0 is.']);
   },
@@ -80,7 +94,7 @@ deel(5, 'immgen', 'Getallen uit de instructie halen', {
       <p>Neem een <code>beq</code> die 12 bytes terugspringt. De tabel toont de bits uit die instructie, in de volgorde waarin de Imm Gen ze aan elkaar plakt.</p>
       ${tabel(['Stuk in de code', 'Bits', 'Wat is het?'], [['<code>{20{i[31]}}</code>', '20 keer 1', 'het teken'], ['<code>i[7]</code>', '1', 'bit 11'], ['<code>i[30:25]</code>', '111111', 'bit 10 tot 5'], ['<code>i[11:8]</code>', '1010', 'bit 4 tot 1'], ["<code>1'b0</code>", '0', 'bit 0']])}
       <p>Samen zijn dat 20 + 1 + 6 + 4 + 1 = 32 bits. Achteraan staat 11110100 en ervoor enkel enen, en dat is −12 in two’s complement.</p>
-      <p>De vreemde volgorde van dat formaat zorgt dat de meeste bits op dezelfde plaats staan als bij <code>sw</code>. Dat spaart muxen uit.</p>`);
+      <p>In module 2 heette dit formaat B-type. De slides en het boek noemen het <b>SB</b>, en vandaar komt de naam <code>SB_imm</code>. Door de vreemde volgorde staan de meeste bits op dezelfde plaats als bij <code>sw</code>. Dat spaart muxen uit. Het formaat van <code>jal</code>, dat <b>UJ</b> heet, is om dezelfde reden zo ingedeeld.</p>`);
     kern(root, ['rs1, rs2 en rd staan altijd op dezelfde bits, dus kan je registers lezen zonder de instructie te kennen.', 'De <b>Imm Gen</b> zoekt de bits van de immediate bij elkaar en maakt er 32 bits van met sign extension.', 'De opcode bepaalt het formaat, en dus welke bits hij neemt.']);
   },
 });
