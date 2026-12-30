@@ -8,17 +8,17 @@ deel(2, 'branches', 'Keuzes maken', {
   lead: 'Een rekenmachine doet altijd hetzelfde, een computer kan kiezen. Hoe slaat een programma een stuk code over?',
   bron: 'Opnames 02 Les 2, 44:37–48:09 en 1:17:00–1:19:32, en 02 Les 3, 41:16–43:20 · slides 2, p. 16, 29–30 en 41 · boek §2.7 en §2.20',
   bouw(root) {
-    const A = '  beq  a0, a1, klaar\n  addi a2, a2, 1\n  addi a2, a2, 1\nklaar:\n  addi a2, a2, 10', B = '  bne a3, a4, anders\n  add a0, a1, a2\n  j   einde\nanders:\n  sub a0, a1, a2\neinde:';
     tekst(root, `<p>De processor voert altijd de instructie uit waarvan het adres in de program counter staat. Elke instructie is 4 bytes groot, dus na een gewone instructie gaat de PC 4 vooruit. Zo loopt een programma van boven naar beneden.</p>
       <p>Om daarvan af te wijken, moet er een ander adres in de PC komen. Dat doet een <b>branch</b>. De eenvoudigste springt als twee registers gelijk zijn.</p>
       ${code('beq a0, a1, klaar    # als a0 == a1, ga naar klaar')}
       <p><code>klaar</code> is een label. In <code>.data</code> gaf een label een naam aan een plaats met data, hier aan een instructie. Je schrijft het ervoor, met een dubbele punt. De assembler zoekt zelf uit waar het ligt.</p>
-      <p>Zijn a0 en a1 gelijk, dan komt het adres van <code>klaar</code> in de PC. Zijn ze verschillend, dan gaat de PC gewoon 4 vooruit. Omdat de sprong van een voorwaarde afhangt, heet dit een <b>conditional branch</b>. Neem dit stukje programma.</p>
-      ${code(A)}
-      <p>Met a0 = 4 en a1 = 4 springt de branch over de twee eerste optellingen.</p>
-      ${verloop(A, ['PC', 'a2'], { start: { a0: 4, a1: 4 } })}
-      <p>Met a0 = 4 en a1 = 5 springt ze niet, en worden alle optellingen uitgevoerd.</p>
-      ${verloop(A, ['PC', 'a2'], { start: { a0: 4, a1: 5 } })}
+      <p>Zijn a0 en a1 gelijk, dan komt het adres van <code>klaar</code> in de PC. Zijn ze verschillend, dan gaat de PC gewoon 4 vooruit. Omdat de sprong van een voorwaarde afhangt, heet dit een <b>conditional branch</b>.</p>
+      <p>Neem dit stukje programma. Links staat het adres van elke instructie, telkens 4 verder dan het vorige. Het label <code>klaar</code> krijgt geen eigen adres, want het is enkel een naam voor 0x1000c.</p>
+      ${tabel(['Adres', 'Instructie'], [['0x10000', '<code>beq a0, a1, klaar</code>'], ['0x10004', '<code>addi a2, a2, 1</code>'], ['0x10008', '<code>addi a2, a2, 1</code>'], ['', '<code>klaar:</code>'], ['0x1000c', '<code>addi a2, a2, 10</code>']])}
+      <p>Stel dat a0 en a1 allebei 4 zijn, en dat a2 op 0 begint. De voorwaarde klopt, dus de branch zet 0x1000c in de PC. De twee instructies ertussen worden nooit uitgevoerd, en a2 eindigt op 10. In de tabel is de PC het adres van de instructie die op dat moment wordt uitgevoerd.</p>
+      ${tabel(['PC', 'Instructie', 'Wat gebeurt er?'], [['0x10000', '<code>beq a0, a1, klaar</code>', '4 = 4, dus <b>spring</b> naar 0x1000c'], ['0x1000c', '<code>addi a2, a2, 10</code>', 'a2 wordt 10']])}
+      <p>Is a1 gelijk aan 5, dan klopt de voorwaarde niet. De PC gaat telkens 4 vooruit, alle instructies worden uitgevoerd en a2 eindigt op 12.</p>
+      ${tabel(['PC', 'Instructie', 'Wat gebeurt er?'], [['0x10000', '<code>beq a0, a1, klaar</code>', '4 ≠ 5, dus <b>ga verder</b>'], ['0x10004', '<code>addi a2, a2, 1</code>', 'a2 wordt 1'], ['0x10008', '<code>addi a2, a2, 1</code>', 'a2 wordt 2'], ['0x1000c', '<code>addi a2, a2, 10</code>', 'a2 wordt 12']])}
       <h2>De zes voorwaarden</h2>
       ${tabel(['Instructie', 'Springt als', 'Afkorting van'], [['<code>beq a, b, L</code>', 'a = b', 'branch if equal'], ['<code>bne a, b, L</code>', 'a ≠ b', 'branch if not equal'], ['<code>blt a, b, L</code>', 'a &lt; b', 'branch if less than'], ['<code>bge a, b, L</code>', 'a ≥ b', 'branch if greater or equal'], ['<code>bltu a, b, L</code>', 'a &lt; b, unsigned', 'branch if less than, unsigned'], ['<code>bgeu a, b, L</code>', 'a ≥ b, unsigned', 'branch if greater or equal, unsigned']])}
       <p>‘Groter dan’ ontbreekt, omdat a &gt; b hetzelfde is als b &lt; a. Je wisselt gewoon de registers om.</p>
@@ -33,7 +33,9 @@ deel(2, 'branches', 'Keuzes maken', {
       <p>De <code>bne</code> slaat het eerste stuk over als i en j verschillen. Na het eerste stuk moet je nog voorbij het tweede, en dat doet <code>j einde</code> (jump). Die springt altijd, en heet daarom een <b>unconditional branch</b>. Vergeet je ze, dan loopt de processor gewoon door in het else-deel. Een label houdt hem niet tegen, want het is enkel een naam.</p>
       ${stroomIf()}
       <p>Met g = 7, h = 3 en i = j = 5 neemt de processor de linkse weg en wordt f gelijk aan 10.</p>
-      ${verloop(B, ['PC', 'a0'], { start: { a1: 7, a2: 3, a3: 5, a4: 5 } })}
+      ${tabel(['Instructie', 'Wat gebeurt er?'], [['<code>bne a3, a4, anders</code>', '5 = 5, dus ga verder'], ['<code>add a0, a1, a2</code>', 'f wordt 7 + 3 = 10'], ['<code>j einde</code>', 'spring over het else-deel']])}
+      <p>Met i = 5 en j = 6 neemt hij de rechtse weg en wordt f gelijk aan 4.</p>
+      ${tabel(['Instructie', 'Wat gebeurt er?'], [['<code>bne a3, a4, anders</code>', '5 ≠ 6, dus spring naar <code>anders</code>'], ['<code>sub a0, a1, a2</code>', 'f wordt 7 − 3 = 4']])}
       <h2>Signed of unsigned vergelijken</h2>
       <p>Voor optellen is er maar één <code>add</code>, omdat de bits van de som dezelfde zijn voor signed en unsigned. Bij vergelijken hangt het antwoord wel af van hoe je de bits leest. Stel dat a0 vol enen staat en a1 gelijk is aan 1. Signed is a0 dan −1, dus kleiner dan a1, en <code>blt a0, a1, L</code> springt. Unsigned is a0 het grootste getal dat er bestaat, en <code>bltu a0, a1, L</code> springt niet.</p>
       <p>Van dat verschil kan je gebruikmaken. Voor je a[i] leest in een array van n elementen, wil je weten of 0 ≤ i &lt; n. Dat zijn twee tests, maar met i in a0 en n in a1 volstaat er één.</p>
