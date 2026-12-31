@@ -70,7 +70,7 @@ deel(5, 'loaduse', 'Wachten op een load', {
       <p>Hier dient dus het signaal <code>MemRead</code>, want het is 1 bij een load.</p>
       <h2>Tegenhouden en opvullen</h2>
       <p>Dan moeten er twee dingen gebeuren. De instructies in IF en ID mogen niet verder. Daarvoor volstaat het dat de PC en IF/ID op de flank hun oude waarde houden. Beide stages doen dan de volgende cyclus hetzelfde nog eens.</p>
-      <p>Ook het gat in EX moet onschuldig zijn. Wat een instructie verandert, gebeurt altijd via een stuursignaal, namelijk <code>RegWrite</code>, <code>MemWrite</code> of <code>Branch</code>. Zet je die in ID/EX allemaal op 0, dan verandert ze niets meer. Zo maakt de hardware zelf een <code>nop</code>. De load en de instructies ervoor lopen ondertussen gewoon door.</p>
+      <p>Ook het gat in EX moet onschuldig zijn. Wat een instructie verandert, gebeurt altijd via een stuursignaal, namelijk <code>RegWrite</code>, <code>MemWrite</code> of <code>Branch</code>. Zet je die in ID/EX allemaal op 0, dan verandert ze niets meer. Zo maakt de hardware zelf een <code>nop</code>. De load en de instructies ervoor lopen ondertussen gewoon door. In het <a href="#m5-hazardspeler">volgende deel</a> zie je dat stap voor stap.</p>
       <h2>De compiler kan helpen</h2>
       <p>De processor geeft altijd het juiste resultaat. Maar een andere volgorde kan sneller zijn. Neem deze twee regels C.</p>
       ${code('a = b + e;\nc = b + f;')}
