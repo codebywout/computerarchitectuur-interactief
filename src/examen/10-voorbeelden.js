@@ -1,7 +1,7 @@
 /* Examen · opbouw, voorbeeldvragen uit de slides en begrippen */
 deel(7, 'opbouw', 'Hoe ziet het examen eruit?', {
   lead: 'Het examen is schriftelijk en met gesloten boek. Je krijgt <b>4 vragen</b>, en hier lees je wat je kan verwachten.',
-  bron: 'Slides 7 · les 6.1',
+  bron: 'Opname 06 Les 1 · slides 7',
   bouw(root) {
     tekst(root, `<p>Er is geen apart examen op de computer. De vier vragen hebben soms deelvragen, en ze zijn over verschillende delen van de cursus gespreid.</p>
       <p><b>Eén vraag</b> ziet er altijd hetzelfde uit. Je geeft korte definities van begrippen uit de cursus. Voorbeelden zijn calling conventions, throughput, pipelining, doubleword, activation record en object module. Per term krijg je beperkte plaats, volgens de les ongeveer zes regels. Beschrijf het begrip zo volledig als daarin past. Een voorbeeld mag erbij, maar een voorbeeld alleen is geen definitie. Kleiner schrijven om meer kwijt te kunnen, helpt niet.</p>

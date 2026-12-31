@@ -17,6 +17,11 @@ const notfiguur = () => circuit(420, 208, 'Is A 0, dan is de pMOS gesloten en ha
     + [44, 84, 124, 164].map(t => knoop([x, t])).join('') + label(x - 12, 56, 'pMOS', 'rechts as') + label(x - 12, 72, A ? 'open' : 'gesloten', 'rechts as') + label(x - 12, 136, 'nMOS', 'rechts as') + label(x - 12, 152, A ? 'gesloten' : 'open', 'rechts as')
     + label(x - 100, 104, `A = ${A}`, 'links c vet') + label(x + 42, 104, `Y = ${y}`, 'links c vet');
 }).join(''));
+/* De NAND-poort met vier transistoren, voor A = 1 en B = 0 */
+const nandtransistoren = () => { const S = (x, t, dicht, aan) => draad(dicht ? `M${x} ${t}V${t + 40}` : `M${x} ${t + 40}L${x + 20} ${t + 8}`, aan) + knoop([x, t], [x, t + 40]), T = (x, y, n, o, k) => label(x, y, n, `${k} as`) + label(x, y + 16, o, `${k} as`);
+  return circuit(420, 256, 'NAND met A = 1 en B = 0. Bovenaan staan twee pMOS naast elkaar. Die van B is gesloten en verbindt Y met de hoge spanning. Onderaan staan twee nMOS na elkaar. Die van B is open, dus is er geen weg naar de lage spanning.',
+    label(220, 10, 'hoog (1)', 'as') + draad('M220 20V32M150 44V32H290V44', 1) + S(150, 44, 0, 0) + S(290, 44, 1, 1) + draad('M150 84V104H290V84M220 104V124M290 104H346', 1) + S(220, 124, 1, 1) + draad('M220 164V178', 1) + S(220, 178, 0, 0) + draad('M220 218V234', 0) + label(220, 246, 'laag (0)', 'as')
+    + knoop([220, 104], [290, 104]) + T(138, 56, 'pMOS van A', 'open', 'rechts') + T(302, 56, 'pMOS van B', 'gesloten', 'links') + T(208, 136, 'nMOS van A', 'gesloten', 'rechts') + T(208, 190, 'nMOS van B', 'open', 'rechts') + label(4, 166, 'A = 1', 'links c vet') + label(4, 184, 'B = 0', 'links c vet') + label(352, 104, 'Y = 1', 'links c vet')); };
 /* De zes poorten met hun symbool */
 const poortfiguur = () => circuit(400, 150, 'De symbolen van AND, OR, XOR, NAND, NOR en NOT. NAND, NOR en NOT hebben een bolletje aan de uitgang.', ['AND', 'OR', 'XOR', 'NAND', 'NOR', 'NOT'].map((p, i) => {
   const x = 30 + i % 3 * 132, y = 24 + (i > 2) * 76, d = { OR: 5, NOR: 5, XOR: 5 }[p] || 0;
@@ -47,12 +52,13 @@ function muxfiguur(i0 = 1, i1 = 0, sel = 0) {
 const decoderfiguur = v => circuit(340, 236, `Decoder met ingang ${bin(v, 3)}. Enkel uitgang o${v} is 1.`, `<rect class="vol" x="104" y="4" width="96" height="228" rx="3"/>` + label(152, 118, 'decoder')
   + [2, 1, 0].map((k, i) => { const b = v >> k & 1, y = 68 + i * 50; return draad(`M70 ${y}H104`, b) + label(64, y, `i${k} = ${b}`, 'rechts c'); }).join('') + Array.from({ length: 8 }, (_, i) => { const y = 20 + i * 28, b = +(i === v); return draad(`M200 ${y}H240`, b) + label(248, y, `o${i} = ${b}`, `links c ${b ? 'naam' : ''}`); }).join(''));
 /* Optellen van twee getallen van vier bits, kolom per kolom */
-function optelfiguur(a, b) {
-  let c = 0, s = '', som = 0;
+/* c0 is de eerste CarryIn; acc komt achter de naam van b, bijvoorbeeld als b omgekeerd is */
+function optelfiguur(a, b, c0 = 0, acc = '') {
+  let c = c0, s = '', som = 0;
   for (let i = 0; i < 4; i++) { const x = 330 - i * 92, p = a >> i & 1, q = b >> i & 1, r = p ^ q ^ c, u = p & q | p & c | q & c; som |= r << i;
-    if (!i) s += pijl([[418, 82], [394, 82]]) + label(408, 68, '0', 'c');
-    s += doos(x, 58, 62, 46, '+', 'blauw') + label(x + 16, 10, `a${i}`, 'as c') + label(x + 46, 10, `b${i}`, 'as c') + label(x + 16, 28, p, 'c') + label(x + 46, 28, q, 'c') + pijl([[x + 16, 38], [x + 16, 57]]) + pijl([[x + 46, 38], [x + 46, 57]]) + pijl([[x + 31, 105], [x + 31, 126]]) + label(x + 31, 138, r, 'c vet') + label(x + 31, 156, `s${i}`, 'as c') + pijl([[x - 1, 82], [x - 28, 82]], u ? 'b' : '') + label(x - 14, 68, u, u ? 'c b' : 'c'); c = u; }
-  return tekening(420, 166, `${a} + ${b} in vier kolommen. De som is ${bin(som, 4)}, of ${som}.`, s);
+    if (!i) s += pijl([[418, 82], [394, 82]], c0 ? 'b' : '') + label(408, 68, c0, c0 ? 'c b' : 'c');
+    s += doos(x, 58, 62, 46, '+', 'blauw') + label(x + 16, 10, `a${i}`, 'as c') + label(x + 46, 10, `b${i}${acc}`, 'as c') + label(x + 16, 28, p, 'c') + label(x + 46, 28, q, 'c') + pijl([[x + 16, 38], [x + 16, 57]]) + pijl([[x + 46, 38], [x + 46, 57]]) + pijl([[x + 31, 105], [x + 31, 126]]) + label(x + 31, 138, r, 'c vet') + label(x + 31, 156, `s${i}`, 'as c') + pijl([[x - 1, 82], [x - 28, 82]], u ? 'b' : '') + label(x - 14, 68, u, u ? 'c b' : 'c'); c = u; }
+  return tekening(420, 166, `${bin(a, 4)} + ${bin(b, 4)}${c0 ? ' + 1' : ''} in vier kolommen. De som is ${bin(som, 4)}, of ${som}.`, s);
 }
 /* ALU van 1 bit: alles wordt berekend, de mux kiest */
 function alufiguur(a, b, c, op) {
@@ -61,6 +67,21 @@ function alufiguur(a, b, c, op) {
     + knoop([84, 27], [84, 83], [104, 45], [104, 101]) + poort('AND', 150, 36, R[0]) + poort('OR', 150, 92, R[1]) + `<rect class="vol" x="150" y="132" width="52" height="56" rx="3"/>` + label(176, 160, '+') + mux(262, 16, 164) + label(273, 36, '0', 'as') + label(273, 92, '1', 'as') + label(273, 160, '2', 'as')
     + label(52, 27, `a = ${a}`, 'rechts c') + label(52, 45, `b = ${b}`, 'rechts c') + label(4, 176, `CarryIn = ${c}`, 'links as') + label(170, 218, `CarryOut = ${u}`, 'as') + label(294, 206, `Operation = ${op}`, 'as') + label(332, 98, `Result = ${R[op]}`, 'links as vet'));
 }
+/* ALU van 1 bit die a en b ook kan omkeren */
+function alufiguur2(a, b, c, op, ai, bn) {
+  const p = a ^ ai, q = b ^ bn, R = [p & q, p | q, p ^ q ^ c], u = p & q | p & c | q & c;
+  const keer = (y, n, v, k, s, uit) => label(4, y, `${n} = ${v}`, 'links c') + draad(`M46 ${y}H112M56 ${y}V${y + 30}H62`, v) + knoop([56, y]) + poort('NOT', 60, y + 30, 1 - v) + mux(112, y - 14, 58) + label(121, y, '0', 'as') + label(121, y + 30, '1', 'as') + draad(`M125 ${y + 37}V${y + 48}`, k) + label(125, y + 58, `${s} = ${k}`, 'as');
+  return circuit(430, 240, `ALU van 1 bit met a = ${a}, b = ${b}, Ainvert = ${ai}, Bnegate = ${bn} en CarryIn = ${c}. De som is ${R[2]} en CarryOut is ${u}.`, keer(40, 'a', a, ai, 'Ainvert') + keer(140, 'b', b, bn, 'Bnegate') + draad('M138 55H172M216 27H172V144H216M172 83H221', p) + draad('M138 155H190M216 45H190V160H216M190 101H221', q)
+    + draad('M226 188V206', c) + draad('M256 188V220', u) + draad('M268 36H312', R[0]) + draad('M268 92H312', R[1]) + draad('M268 160H312', R[2]) + draad('M325 173V192', 0) + draad('M338 98H352', R[op]) + knoop([172, 55], [172, 83], [190, 101], [190, 155]) + poort('AND', 216, 36, R[0]) + poort('OR', 216, 92, R[1]) + `<rect class="vol" x="216" y="132" width="52" height="56" rx="3"/>` + label(242, 160, '+') + mux(312, 16, 164)
+    + label(323, 36, '0', 'as') + label(323, 92, '1', 'as') + label(323, 160, '2', 'as') + label(232, 216, `CarryIn = ${c}`, 'rechts as') + label(246, 232, `CarryOut = ${u}`, 'links as') + label(336, 204, `Operation = ${op}`, 'links as') + label(356, 98, `Result = ${R[op]}`, 'links as vet'));
+}
+/* Een PLA: links de termen, rechts de uitgangen. Een stip is een aansluiting. termen: [[naam, ingangen, uitgangen]] */
+const plafiguur = (IN, termen, UIT) => { const X = i => 40 + i * 40, U = i => 300 + i * 60, Y = i => 46 + i * 40, onder = Y(termen.length - 1) + 24;
+  return tekening(420, onder + 56, `Rooster met de termen ${termen.map(t => t[0]).join(', ')}. ${UIT.map((n, i) => `${n} is ${termen.filter(t => t[2].includes(i)).map(t => t[0]).join(' of ')}`).join('. ')}.`, IN.map((n, i) => label(X(i), 10, n, 'c') + `<path d="M${X(i)} 20V${onder}"/>`).join('') + UIT.map((n, i) => `<path d="M${U(i)} 28V${onder}"/>` + doos(U(i) - 22, onder, 44, 24, 'OR', 'groen') + pijl([[U(i), onder + 25], [U(i), onder + 40]]) + label(U(i), onder + 49, n, 'c')).join('')
+    + termen.map(([n, p, q], i) => `<path d="M24 ${Y(i)}H150M250 ${Y(i)}H${U(UIT.length - 1) + 20}"/>` + doos(150, Y(i) - 14, 100, 28, n, 'blauw', '', 'c') + [...p.map(X), ...q.map(U)].map(x => `<circle class="stipje" cx="${x}" cy="${Y(i)}" r="4.5"/>`).join('')).join('') + label(80, onder + 12, 'ingangen', 'as') + label(200, onder + 12, 'AND-termen', 'as')); };
+/* Rond de flank moet d stilstaan */
+const setupfiguur = () => tekening(420, 150, 'De ingang d verandert ruim voor de flank en pas een tijd erna. Tijdens de setup time voor de flank en de hold time erna staat d stil.', doos(150, 66, 80, 56, '', 'geel') + doos(230, 66, 36, 56, '', 'groen') + `<path class="stip" d="M230 16V126"/>` + label(230, 8, 'flank', 'as')
+  + label(50, 38, 'clk', 'rechts c') + `<path class="b" d="M60 50H230V26H350V50H410"/>` + label(50, 94, 'd', 'rechts c') + `<path class="b" d="M60 82H104L112 108H308L316 82H410"/>` + label(190, 138, 'setup time', 'as') + label(232, 138, 'hold time', 'links as') + label(108, 138, 'd wisselt', 'as') + label(330, 138, 'd wisselt', 'as'));
 /* Het symbool van de volledige ALU */
 const alusymbool = () => tekening(400, 158, 'Symbool van de ALU: ingangen A en B van 32 bits, stuursignaal ALUControl van 2 bits en uitgang Result van 32 bits', `<path class="vol" d="M150 6L236 36V96L150 126V80L166 66L150 52Z"/>` + label(204, 66, 'ALU', 'vet')
   + [[90, 28, 150, 'A'], [90, 104, 150, 'B'], [236, 66, 296, '']].map(([x, y, z, n]) => `<path d="M${x} ${y}H${z}M${x + 26} ${y + 6}l8 -12"/>` + label(x + 30, y - 14, '32', 'as') + (n ? label(x - 8, y, n, 'rechts c') : '')).join('') + label(302, 66, 'Result', 'links c') + `<path d="M196 142V110M190 130l12 -7"/>` + label(212, 128, '2', 'as') + label(196, 150, 'ALUControl', 'c as'));

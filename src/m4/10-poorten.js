@@ -14,7 +14,9 @@ deel(4, 'poorten', 'Schakelaars en poorten', {
       ${notfiguur()}
       <p>Links is A gelijk aan 0. De pMOS is gesloten en verbindt Y met de hoge spanning, dus Y is 1. Rechts is A gelijk aan 1. Nu verbindt de nMOS Y met de lage spanning, en is Y 0. Y is dus altijd het omgekeerde van A.</p>
       <h2>Poorten</h2>
-      <p>Een klein circuit dat één logische bewerking uitvoert, heet een <b>logic gate</b> of poort. Wat je net zag, is de NOT-poort. Een <b>NAND</b> heeft twee ingangen en geeft enkel 0 als ze allebei 1 zijn. Je maakt hem met vier transistoren. Onderaan staan twee nMOS na elkaar, zodat Y enkel aan de lage spanning hangt als ze allebei gesloten zijn. Bovenaan staan twee pMOS naast elkaar. Is minstens één ingang 0, dan verbindt een van die twee Y met de hoge spanning.</p>
+      <p>Een klein circuit dat één logische bewerking uitvoert, heet een <b>logic gate</b> of poort. Wat je net zag, is de NOT-poort. Een <b>NAND</b> heeft twee ingangen en geeft enkel 0 als ze allebei 1 zijn. Je maakt hem met vier transistoren. Onderaan staan twee nMOS na elkaar, zodat Y enkel aan de lage spanning hangt als ze allebei gesloten zijn. Bovenaan staan twee pMOS naast elkaar. Is minstens één ingang 0, dan verbindt een van die twee Y met de hoge spanning. Hieronder is A gelijk aan 1 en B gelijk aan 0.</p>
+      ${nandtransistoren()}
+      <p>De pMOS van B krijgt een 0 en is gesloten, dus hangt Y aan de hoge spanning. De nMOS van B is open, en daardoor is de weg naar beneden onderbroken. Pas als A en B allebei 1 zijn, gaan de twee pMOS open en de twee nMOS dicht. Dan is Y 0.</p>
       <p>Een gewone AND geeft enkel 1 als beide ingangen 1 zijn, en is dus het omgekeerde. Je maakt hem met een NAND en een NOT erachter. Dat kost zes transistoren in plaats van vier.</p>
       <p>Vanaf nu vergeten we de transistoren. Ze zijn er nog, maar we tekenen enkel een symbool. De ingangen staan links, de uitgang rechts. Een bolletje betekent dat de uitkomst omgekeerd wordt.</p>
       ${poortfiguur()}
@@ -115,7 +117,9 @@ deel(4, 'alu', 'Optellen en de ALU', {
       <h2>Van 1 naar 32 bits</h2>
       <p>Voor 32 bits zet je 32 van die ALU’s naast elkaar, met overal hetzelfde stuursignaal. AND en OR werken bit per bit en zijn dan meteen juist. Voor de optelling verbind je de carries, zoals daarnet. De volledige ALU krijgt een eigen symbool. Het schuine streepje met 32 betekent dat er 32 draden naast elkaar lopen.</p>
       ${alusymbool()}
-      <p>Aftrekken kan met dezelfde adder. In two’s complement is a − b gelijk aan a + (b met alle bits omgekeerd) + 1. Je keert dus b om en begint rechts met CarryIn 1 in plaats van 0.</p>`);
-    kern(root, ['Een <b>1-bit adder</b> telt a, b en CarryIn op en geeft Sum en CarryOut.', 'Verbind je n adders met hun carries, dan tel je n bits op.', 'Een <b>ALU</b> berekent alles tegelijk, en een mux kiest de uitkomst.']);
+      <p>Aftrekken kan met dezelfde adder. In two’s complement is a − b gelijk aan a + (b met alle bits omgekeerd) + 1. Je keert dus b om en begint rechts met CarryIn 1 in plaats van 0. Neem 6 − 3 in 4 bits. De bits van 3 zijn ${bin(3, 4)}, en omgekeerd is dat ${bin(~3 & 15, 4)}. Boven de kolommen staan die omgekeerde bits als b′.</p>
+      ${optelfiguur(6, ~3 & 15, 1, '′')}
+      <p>De som is ${bin(6 + (~3 & 15) + 1, 5)}. De voorste 1 is de laatste CarryOut en valt weg. Er blijft ${bin(3, 4)} over, en dat is 3.</p>`);
+    kern(root, ['Een <b>1-bit adder</b> telt a, b en CarryIn op en geeft Sum en CarryOut.', 'Verbind je n adders met hun carries, dan tel je n bits op.', 'Aftrekken doe je met dezelfde adders, met b omgekeerd en een eerste CarryIn van 1.', 'Een <b>ALU</b> berekent alles tegelijk, en een mux kiest de uitkomst.']);
   },
 });

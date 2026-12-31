@@ -14,6 +14,8 @@ deel(4, 'delen', 'Delen in stappen', {
     for (let i = 1; i <= N + 1; i++) { const v = r - d; R.push([i, d, `${r} − ${d} = ${komma(v)}`, v < 0 ? 0 : 1]); if (v >= 0) r = v; R.at(-1).push(r); q = q << 1 | (v >= 0); d >>= 1; }
     tekst(root, `<p>Je kent het van de staartdeling. Je kijkt telkens of de deler erin past, en als dat zo is, trek je hem af. Het getal dat je deelt heet het <b>dividend</b>, de deler de <b>divisor</b>. Je krijgt een <b>quotient</b> en een rest, de <b>remainder</b>.</p>
       <p class="formule">dividend = quotient × divisor + remainder</p>
+      <p>Op papier gaat 7 gedeeld door 2 binair zo. Per kolom past de divisor er één keer in of niet, dus elk cijfer van het quotient is 0 of 1.</p>
+      ${code('      0 1 1   // quotient: 3\n    -------\n10 /  1 1 1   // dividend: 7\n    - 1 0     // 10 past in 11\n      ---\n        1 1   // 1 over, volgende 1\n      - 1 0   // 10 past opnieuw\n        ---\n          1   // remainder: 1')}
       <p>Een circuit ziet niet in één oogopslag of de divisor past. Het probeert gewoon. Het trekt hem af, en kijkt of het resultaat negatief is. Zo ja, dan paste hij niet, en telt het hem er weer bij op. De volgende bit van het quotient is dan 0. Anders is die bit 1. Daarna schuift de divisor een plaats naar rechts.</p>
       <p>We delen ${A} door ${B} met getallen van 4 bits. De divisor begint 4 plaatsen naar links, dus als ${B} × 16 = ${B << N}. De remainder begint als ${A}.</p>
       ${tabel(['Ronde', 'Divisor', 'Probeer', 'Bit', 'Rest'], R)}
@@ -46,7 +48,10 @@ deel(4, 'structuur', 'Vaste structuren en een volledige ALU', {
     const a = 7, b = 6;
     tekst(root, `<p>De formule met mintermen heeft altijd dezelfde vorm, met een aantal AND-termen, verbonden met OR. Dat heet een <b>sum of products</b>. Er zijn dus maar twee lagen poorten nodig, buiten het omkeren van de ingangen. Zoiets kan je als een vast rooster op een chip zetten.</p>
       <p>Een <b>PLA</b> (programmable logic array) is zo’n rooster. De eerste laag maakt de termen, de tweede combineert ze per uitgang. Enkel rijen met een 1 kosten iets, en een term die twee uitgangen nodig hebben, maak je maar één keer.</p>
-      <p>Een <b>ROM</b> (read-only memory) pakt het anders aan. Ze bewaart gewoon de hele truth table. De ingangen vormen het adres, en op dat adres staan de uitgangen. Met 10 ingangen en 4 uitgangen zijn dat 2¹⁰ × 4 = ${duizend(`${2 ** 10 * 4}`)} bits. Elke ingang erbij verdubbelt dat. Een ROM is dus vaak groter, maar bij een andere functie verander je enkel de inhoud.</p>
+      <p>Neem opnieuw het lampje uit <a href="#m4-combinational">Van truth table naar circuit</a>, met Y = A&nbsp;·&nbsp;B + A&nbsp;·&nbsp;C. We voegen een tweede uitgang toe, Z = A&nbsp;·&nbsp;C + B&nbsp;·&nbsp;C. Elke stip in de figuur is een aansluiting.</p>
+      ${plafiguur(['A', 'B', 'C'], [['A · B', [0, 1], [0]], ['A · C', [0, 2], [0, 1]], ['B · C', [1, 2], [1]]], ['Y', 'Z'])}
+      <p>Lees de middelste rij. Links zijn A en C aangesloten, dus is dat de term A&nbsp;·&nbsp;C. Rechts gaat hij naar Y en ook naar Z. In de twee formules staan samen vier termen, maar drie rijen volstaan.</p>
+      <p>Een <b>ROM</b> (read-only memory) pakt het anders aan. Ze bewaart gewoon de hele truth table. De ingangen vormen het adres, en op dat adres staan de uitgangen. Met 10 ingangen en 4 uitgangen zijn dat 2¹⁰ × 4 = ${duizend(`${2 ** 10 * 4}`)} bits. Elke ingang erbij verdubbelt dat. Voor Y en Z van daarnet zijn het 2³ × 2 = 16 bits. Op adres 101 staan bijvoorbeeld een 1 voor Y en een 1 voor Z. Een ROM is dus vaak groter, maar bij een andere functie verander je enkel de inhoud.</p>
       <h2>Als het niet uitmaakt</h2>
       <p>Soms maakt een waarde in de truth table niet uit. Je schrijft dan een X, een <b>don’t care</b>. Bij een uitgang mag je dan zelf 0 of 1 kiezen. Bij een ingang betekent het dat de uitgang er niet van afhangt, en vervangt één rij er twee. Bij een mux met sel = 0 doet i1 er bijvoorbeeld niet toe.</p>
       ${waarheid(['sel', 'i1', 'i0', 'o'], [[0, 'X', 0, 0], [0, 'X', 1, 1], [1, 0, 'X', 0], [1, 1, 'X', 1]])}
@@ -54,11 +59,14 @@ deel(4, 'structuur', 'Vaste structuren en een volledige ALU', {
       <h2>De ALU afwerken</h2>
       <p>Onze ALU kende AND, OR en optellen. Voor aftrekken komt er één stuursignaal bij, <b>Bnegate</b>. Is het 1, dan worden alle bits van b omgekeerd en is de eerste CarryIn 1. Zo wordt ${a} − ${b} in 4 bits:</p>
       <p class="formule">${bin(a, 4)} + ${bin(~b & 15, 4)} + 1 = ${bin(a + (~b & 15) + 1, 5)}</p>
-      <p>De bits van ${b} zijn ${bin(b, 4)}, en omgekeerd is dat ${bin(~b & 15, 4)}. De vijfde bit van de som valt weg, en er blijft ${bin(a - b, 4)} over, dus ${a - b}. Met diezelfde aftrekking kan je ook vergelijken:</p>
+      <p>De bits van ${b} zijn ${bin(b, 4)}, en omgekeerd is dat ${bin(~b & 15, 4)}. De vijfde bit van de som valt weg, en er blijft ${bin(a - b, 4)} over, dus ${a - b}. De figuur toont wat er bij bit 0 van die aftrekking gebeurt. Daar is a gelijk aan ${a & 1} en b gelijk aan ${b & 1}. Voor a en voor b staat er nu een mux, die de bit zelf of het omgekeerde doorlaat.</p>
+      ${alufiguur2(a & 1, b & 1, 1, 2, 0, 1)}
+      <p>Bnegate is 1, dus gaat het omgekeerde van b naar de poorten. De adder telt 1 + 1 + 1 op. Dat geeft Result 1 en CarryOut 1, en die laatste gaat naar bit 1. Met diezelfde aftrekking kan je ook vergelijken:</p>
       <ul><li>Voor <code>beq</code> kijk je of a − b gelijk is aan 0. De ALU krijgt een uitgang <b>Zero</b>, een NOR van alle bits van het resultaat. Die is enkel 1 als alle bits 0 zijn.</li><li>De instructie <code>slt</code> (set less than) zet een register op 1 als a kleiner is dan b, en anders op 0. De ALU kijkt daarvoor naar de tekenbit van a − b. Is die 1, dan is het verschil negatief, en is a dus kleiner. Bij een overflow is de tekenbit fout, en is een correctie nodig.</li></ul>
-      <p>Een laatste signaal, <b>Ainvert</b>, keert a om. Samen met Bnegate krijg je NOR, want a′&nbsp;·&nbsp;b′ is (a + b)′. Dat is weer De Morgan. De vier stuurbits samen vormen de ALU control.</p>
+      <p>Neem <code>slt</code> met a = 5 en b = 7. De ALU berekent ${bin(5, 4)} + ${bin(~7 & 15, 4)} + 1 = ${bin(5 + (~7 & 15) + 1, 4)}. De tekenbit is 1, dus komt er 1 in het register. Met a = −7 en b = 2 loopt het in 4 bits fout. Het verschil −9 past er niet in en wordt ${bin(-9 & 15, 4)}. De tekenbit is dan 0, hoewel −7 kleiner is dan 2.</p>
+      <p>Het laatste signaal, <b>Ainvert</b>, keert a om. Samen met Bnegate krijg je NOR, want a′&nbsp;·&nbsp;b′ is (a + b)′. Dat is weer De Morgan. De vier stuurbits samen vormen de ALU control.</p>
       ${tabel(['Code', 'Ainvert', 'Bnegate', 'Operation', 'Doet'], [['0000', 0, 0, '00', 'AND'], ['0001', 0, 0, '01', 'OR'], ['0010', 0, 0, '10', 'optellen'], ['0110', 0, 1, '10', 'aftrekken'], ['0111', 0, 1, '11', 'slt'], ['1100', 1, 1, '00', 'NOR']], { cls: 'smal' })}
-      <p>De eerste vier codes staan in een tabel van het boek, en kom je in module 5 weer tegen. De laatste twee volgen uit de figuur van de ALU.</p>
+      <p>De eerste vier codes staan in een tabel van het boek, en kom je in module 5 weer tegen. De laatste twee volgen uit de opbouw van de ALU. Bij <code>slt</code> is Operation 11, en dat kiest een vierde ingang van de mux, waar het antwoord van de vergelijking binnenkomt. Die ingang staat niet in onze figuur.</p>
       <p>Eén zwakte blijft. De carry moet van bit 0 door alle 32 adders tot bij bit 31. Dat heet <b>ripple carry</b>, en het maakt dit het traagste pad van de ALU. Snellere optellers berekenen de carries vooraf.</p>`);
     kern(root, ['Een <b>PLA</b> maakt enkel de termen die nodig zijn, een <b>ROM</b> bewaart alle rijen.', 'Een <b>don’t care</b> geeft de tool vrijheid om het circuit kleiner te maken.', 'Met <b>Bnegate</b> trekt de ALU af. <b>Zero</b> zegt of het resultaat 0 is.']);
   },
@@ -70,6 +78,8 @@ deel(4, 'timing', 'Setup time en de register file', {
   nietles: 'Dit onderdeel staat enkel in het boek.',
   bouw(root) {
     tekst(root, `<p>Bij zo’n verandering vlak op de flank ligt niet vast of hij de oude of de nieuwe waarde bewaart. Hij kan zelfs even tussen 0 en 1 blijven hangen, en dat heet metastable. De ingang moet daarom al even stilstaan voor de flank. Die tijd heet de <b>setup time</b>. Ook net na de flank moet hij nog even stil blijven. Dat is de <b>hold time</b>, die meestal 0 of heel klein is.</p>
+      ${setupfiguur()}
+      <p>In het gele en het groene stuk mag <code>d</code> niet veranderen. Hier wisselt hij ruim ervoor en ruim erna, dus neemt de flip-flop zeker een 0 over.</p>
       <p>De klokcyclus moet dus iets langer zijn dan het traagste pad. Stel dat dat pad 900 ps duurt, en de setup time 100 ps is. Een picoseconde (ps) is een duizendste van een nanoseconde. Een cyclus duurt dan minstens 900 + 100 = 1000 ps, of 1 ns. De klok tikt hoogstens een miljard keer per seconde, en dat is 1 GHz.</p>
       <h2>Alles samen: de register file</h2>
       <p>Met de onderdelen van deze module bouw je de registers van een processor. Bij RISC-V moet je per cyclus twee registers kunnen lezen en één schrijven. In de figuur staan er maar vier registers en één uitgang. We schrijven in register 2 en lezen register 1.</p>

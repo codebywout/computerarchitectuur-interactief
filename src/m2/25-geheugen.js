@@ -62,7 +62,7 @@ deel(2, 'arrays', 'Arrays', {
   lead: 'In Python vraag je met <code>a[2]</code> het derde element van een lijst. Het geheugen kent enkel adressen, dus in assembly moet je zelf uitrekenen waar dat element staat.',
   bron: 'Opname 02 Les 2, 39:25–44:37 · slides 2, p. 27–28 · boek §2.3',
   bouw(root) {
-    const P = '.data\na: .word 10, 20, 30, 40\n.text\nmain:\n  la   a0, a\n  li   a1, 3        # i = 3\n  slli t0, a1, 2    # t0 = i * 4\n  add  t0, a0, t0   # t0 = adres van a[i]\n  lw   t1, 0(t0)    # t1 = a[i]';
+    const P = '.data\na: .word 10, 20, 30, 40\n.text\nmain:\n  la   a0, a\n  li   a1, 3        # i = 3\n  slli t0, a1, 2    # t0 = i * 4\n  add  t0, a0, t0   # t0 = adres van a[i]\n  lw   t1, 0(t0)    # t1 = a[i]', M = '.data\nm: .word 1, 2, 3, 4\n   .word 5, 6, 7, 8\n.text\nmain:\n  la   a0, m\n  li   a1, 1        # i = 1\n  li   a2, 2        # j = 2\n  slli t0, a1, 4    # i * 16: naar rij i\n  add  t0, a0, t0   # het begin van rij i\n  slli t1, a2, 2    # j * 4\n  add  t0, t0, t1   # adres van m[i][j]\n  lw   t2, 0(t0)    # m[i][j]';
     tekst(root, `<p>Een <b>array</b> is een rij elementen van dezelfde soort. In het geheugen staan ze vlak na elkaar, zonder gaten. Voor vier words ziet dat er zo uit, met bovenaan de afstand tot het begin.</p>
       ${strook([['10', 4, '', 'a[0]'], ['20', 4, '', 'a[1]'], ['30', 4, 'groen', 'a[2]'], ['40', 4, '', 'a[3]']], { U: 24, adres: a => `+${a}`, aria: 'Array van vier words' })}
       <p>Elk word is 4 bytes groot, dus element 2 begint 2 · 4 = 8 bytes na het begin. Voor elke array geldt dezelfde formule.</p>
@@ -77,9 +77,15 @@ deel(2, 'arrays', 'Arrays', {
       ${code(P)}
       ${verloop(P, ['a0', 'a1', 't0', 't1'])}
       <p>Met <code>.word 10, 20, 30, 40</code> zet je vier words na elkaar klaar. Wil je enkel plaats reserveren, dan schrijf je <code>.zero 16</code>. Dat zijn 16 bytes met waarde 0, genoeg voor vier words.</p>
-      <p>De formule werkt voor elementen van elke grootte. Is een element zelf een array, dan heb je een tabel. Bij een matrix met rijen van 10 words is elke rij 40 bytes groot, en m[i][j] staat dus 40 · i + 4 · j bytes na het begin.</p>
+      <h2>Rijen en kolommen</h2>
+      <p>De formule werkt voor elementen van elke grootte. Is een element zelf een array, dan heb je een matrix. Meestal staan haar rijen na elkaar in het geheugen, zoals je bij <a href="#m2-bits">row-major order</a> zag. Hier is m een matrix van 2 rijen en 4 kolommen, met words als elementen.</p>
+      ${matrixfiguur([[1, 2, 3, 4], [5, 6, 7, 8]], [1, 2])}
+      <p>Een rij telt 4 words, dus 16 bytes. Om bij m[1][2] te komen, sla je eerst één rij over en dan twee words. Dat is 1 · 16 + 2 · 4 = 24 bytes na het begin. In assembly doe je de formule twee keer, een keer voor de rij en een keer voor de kolom.</p>
+      ${code(M)}
+      ${verloop(M, ['t0', 't1', 't2'])}
+      <p>Vermenigvuldigen met 16 is vier plaatsen naar links schuiven, want 2⁴ = 16.</p>
       <p>Sommige computers eisen dat een word op een veelvoud van 4 begint, een <b>alignment restriction</b>. RISC-V eist dat niet, al is uitgelijnde data meestal wel sneller.</p>
       <p>Om alle elementen te doorlopen, wil je dezelfde instructies telkens opnieuw uitvoeren. Daarvoor moet het programma kunnen springen.</p>`);
-    kern(root, ['De elementen van een array staan vlak na elkaar. Het beginadres stelt de array voor.', 'Adres van a[i] = beginadres + i · <b>grootte van een element</b>.', 'Vaste index: zet de offset in de instructie. Index in een register: <code>slli</code>, <code>add</code>, dan <code>lw</code>.']);
+    kern(root, ['De elementen van een array staan vlak na elkaar. Het beginadres stelt de array voor.', 'Adres van a[i] = beginadres + i · <b>grootte van een element</b>.', 'Vaste index: zet de offset in de instructie. Index in een register: <code>slli</code>, <code>add</code>, dan <code>lw</code>.', 'Adres van m[i][j] = beginadres + i · <b>grootte van een rij</b> + j · grootte van een element.']);
   },
 });

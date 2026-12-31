@@ -29,7 +29,7 @@ deel(4, 'svcombi', 'Valkuilen in combinational code', {
       <p>Een <code>if</code> met een <code>else</code> wordt een mux. Maar wat wordt een <code>if</code> zonder <code>else</code>?</p>
       ${naast('always_comb\n  if (add) z = x + y;', 'always_comb begin\n  z = x - y;\n  if (add) z = x + y;\nend', 'Fout', 'Juist')}
       <p>Links staat niet wat z is als add 0 is. Het circuit moet dan de vorige waarde van z onthouden, en zo krijg je ongewild een latch. Rechts krijgt z eerst een standaardwaarde. Omdat <code>=</code> regel per regel werkt, kan de <code>if</code> die daarna nog vervangen. Begin elk <code>always_comb</code>-blok met zulke standaardwaarden, en je vergeet nooit een geval.</p>
-      <p>Bij een reeks <code>else if</code> wint de eerste voorwaarde die waar is. Dat worden muxen na elkaar, en een lang pad.</p>
+      <p>Bij een reeks <code>else if</code> wint de eerste voorwaarde die waar is. Dat worden muxen na elkaar, zoals bij de <a href="#m4-registers">flip-flop met enable en reset</a>, en dus een lang pad.</p>
       ${extra(`<p>Weet je dat er altijd precies één geval past, schrijf dan <code>unique case</code>. De tool mag dan één grote mux maken, en de simulator waarschuwt als het toch niet klopt. De gids raadt ook <code>casez</code> af, en gebruikt <code>case (x) inside</code> voor hetzelfde.</p>`, 'uit de gids over SystemVerilog')}
       <h2>Eén module voor elke breedte</h2>
       ${extra(`<p>Soms wil je dezelfde module met 8 en met 32 bits. Geef ze dan een <b>parameter</b>, een getal dat je pas kiest als je de module plaatst.</p>

@@ -126,6 +126,10 @@ deel(6, 'framework', 'Vier vragen over elke cache', {
       <p>Het block dat het langst niet gebruikt is (LRU), of een willekeurig (<b>random</b>). Random is eenvoudiger om te bouwen en doet het soms even goed. Bij direct-mapped is er geen keuze.</p>
       <h2>4. Wat gebeurt er bij een write?</h2>
       <p>Write-through of write-back. Write-through is eenvoudiger, en een miss kost er minder, want het oude block moet nooit eerst teruggeschreven worden. Bij write-back schrijft de processor zo snel als de cache kan, en spaar je writes naar het hoofdgeheugen uit.</p>
+      <h2>Een cache beschrijven</h2>
+      <p>Met die vier antwoorden ligt een cache vast. Neem een 2-way cache met 8 blocks van 16 bytes, die LRU en write-back gebruikt. Er zijn 8 / 2 = 4 sets.</p>
+      ${tabel(['Vraag', 'Antwoord'], [['Waar?', 'in een van de 2 ways van set (blocknummer mod 4)'], ['Hoe vinden?', '2 indexbits kiezen de set, en dan vergelijk je 2 tags'], ['Welk weg?', 'het block van die set dat het langst niet gebruikt is'], ['Een write?', 'enkel in de cache, en pas bij een eviction in het hoofdgeheugen']])}
+      <p>Block 13 hoort bijvoorbeeld in set 13 mod 4 = 1. Zitten daar al block 5 en block 9, en is block 5 het langst niet gebruikt, dan moet block 5 weg. Is het gewijzigd, dan wordt het eerst teruggeschreven.</p>
       <h2>Caches zijn overal</h2>
       <p>Het idee is breder dan de hardware tussen processor en geheugen. Je kan de registers zien als een cache voor het geheugen. Daar beslist de compiler wat erin zit. Je browser bewaart onderdelen van websites op je schijf, zodat je ze niet telkens moet downloaden.</p>
       <p>Bij <b>virtual memory</b> is het hoofdgeheugen zelf een cache voor de schijf. De blocks heten daar <b>pages</b>, en men zoekt met zo’n aparte tabel. Dat leer je in het vak Besturingssystemen.</p>`);

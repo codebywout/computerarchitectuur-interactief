@@ -36,6 +36,7 @@ deel(2, 'sprongen', 'Grote constanten en verre sprongen', {
   bron: 'Opname 02 Les 4, 1:17:37–1:24:00 en 1:27:00–1:31:00 · slides 2, p. 41 en 68–69 · boek §2.10 en §2.20',
   bouw(root) {
     const P = Riscv.assembleer('lus:\n  bge  t0, t1, klaar\n  addi t0, t0, 1\n  j    lus\nklaar:\n  mv   a0, t0'), laag = 4096 - 0x9A0;
+    const VAN = 0x10008, NAAR = 0x412344, H = v => `0x${v.toString(16).toUpperCase()}`;
     tekst(root, `<p>In een instructie moeten namelijk ook nog een opcode en een registernummer staan. Een grote constante zet je daarom in twee keer in een register. <code>lui rd, imm</code> (load upper immediate) zet een getal van 20 bits in de bovenste 20 bits van een word en maakt de onderste 12 bits 0. Die vul je daarna in met <code>addi</code>. Voor <code>lui</code> bestaat het <b>U-type</b>, met veel plaats voor de constante.</p>
       ${velden('U')}
       <p>Vijf hexadecimale cijfers zijn 20 bits en drie cijfers zijn er 12. Je knipt het getal dus na het vijfde cijfer.</p>
@@ -56,6 +57,9 @@ deel(2, 'sprongen', 'Grote constanten en verre sprongen', {
       <h2>Verder springen</h2>
       ${tabel(['Instructie', 'Hoe ver vanaf de PC?'], [['conditional branch', 'ongeveer 4 KiB'], ['<code>jal</code>', 'ongeveer 1 MiB'], ['<code>auipc</code> + <code>jalr</code>', 'ongeveer 2 GiB']])}
       <p>Bij de laatste rij hoort een nieuwe instructie. <code>auipc rd, imm</code> (add upper immediate to PC) werkt zoals <code>lui</code>, maar telt er de PC bij op. Met <code>jalr</code> erachter bouw je zo een verre sprong in twee stappen.</p>
+      <p>Stel dat je op adres ${H(VAN)} een functie wil oproepen die op ${H(NAAR)} begint. De afstand is ${H(NAAR - VAN)}, en dat is te ver voor <code>jal</code>. De laatste drie cijfers, ${H((NAAR - VAN) & 4095)}, zijn voor <code>jalr</code>. Wat ervoor staat, ${H((NAAR - VAN) >> 12)}, is voor <code>auipc</code>. De voorste bit van ${H((NAAR - VAN) & 4095)} is 0, dus is dat getal positief en hoef je hier niets te verbeteren.</p>
+      ${code(`auipc t0, ${H((NAAR - VAN) >> 12)}     # t0 = ${H(VAN + ((NAAR - VAN) >> 12 << 12))}\njalr  ra, ${H((NAAR - VAN) & 4095)}(t0) # naar ${H(NAAR)}`)}
+      <p>De eerste instructie telt ${H((NAAR - VAN) >> 12 << 12)} bij de PC op, en in t0 komt dus ${H(VAN + ((NAAR - VAN) >> 12 << 12))}. De tweede telt er ${H((NAAR - VAN) & 4095)} bij op, en springt dus naar ${H(NAAR)}.</p>
       ${extra(`<p>Ligt het doel van een branch verder dan 4 KiB, dan lost de assembler dat op. Hij keert de voorwaarde om en springt over een <code>jal</code>, die wel ver genoeg komt.</p>
       ${naast('  beq t0, zero, L', '  bne t0, zero, verder\n  jal zero, L\nverder:', 'Jij schrijft', 'De assembler maakt')}`)}
       <h2>Core instructions en pseudo-instructions</h2>
