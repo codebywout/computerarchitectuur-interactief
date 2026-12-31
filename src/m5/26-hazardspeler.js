@@ -40,7 +40,7 @@ function hazardpad({ in: v, stall }, aria) {
     + knoop5([200, 120], [192, 206], [237, 190], [314, 155], [192, 244])
     + balk(78, vast(D)) + balk(176, kl(E), 1) + balk(298, kl(M), 1) + balk(370, kl(W), 1)
     + [[40, 'IF'], [133, 'ID'], [245, 'EX'], [339, 'MEM'], [404, 'WB']].map(([x, n], i) => label(x, 9, n, 'as vet') + (v[i] === 'bubble' ? wolk(x, 27, 48) + label(x, 28, 'bubble', 'mini') : label(x, 27, v[i] ? v[i].kort : '–', `c mini ${v[i] ? 'b vet' : 'grijs'}`))).join('')
-    + vlak(92, 40, 80, 18, 'hazard detection', '', stall ? 'geel' : 'vol') + vlak(4, 130, 20, 50, 'PC', '', vast(F)) + vlak(34, 118, 34, 74, 'instr.', 'mem.', kl(F)) + vlak(106, 90, 54, 114, 'registers', '', kl(D || schrijft(W)))
+    + vlak(89, 40, 86, 18, 'hazard detection', '', stall ? 'geel' : 'vol') + vlak(4, 130, 20, 50, 'PC', '', vast(F)) + vlak(34, 118, 34, 74, 'instr.', 'mem.', kl(F)) + vlak(106, 90, 54, 114, 'registers', '', kl(D || schrijft(W)))
     + mux(214, 90, 60, 16, a) + kies(104, a) + mux(214, 160, 60, 16, b) + kies(174, b) + `<path class="vol ${E ? 'kleur' : ''}" d="M244 102L284 132V178L244 208V168L254 155L244 142Z"/>` + label(268, 155, 'ALU', 'mini')
     + vlak(322, 135, 36, 63, 'data', 'mem.', kl(load(M) || store(M))) + mux(392, 148, 80, 14, schrijft(W)) + label(398, 165, 1, `mini ${load(W) ? 'b vet' : ''}`) + label(398, 212, 0, `mini ${schrijft(W) && !load(W) ? 'b vet' : ''}`)
     + `<rect class="${kl(E)}" x="212" y="252" width="78" height="48" rx="3"/>` + label(251, 262, 'forwarding unit', 'mini') + ['A', 'B'].map((n, i) => label(251, 276 + i * 14, `Forward${n}${[a, b][i] ? ` <tspan class="b vet">${[a, b][i]}</tspan>` : ''}`, 'mini')).join('')

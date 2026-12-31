@@ -20,11 +20,12 @@ deel(5, 'pipelining', 'Instructies overlappen', {
       ${tabel(['', 'IF', 'ID', 'EX', 'MEM', 'WB', 'samen'], T, { cls: 'waarheid smal' })}
       <p>De single-cycle processor moet wachten op de traagste, dus tikt zijn klok om de 800 ps. Met een pipeline tikt de klok om de 200 ps, en doet elke instructie per tik één stage. Hier zijn drie loads na elkaar, op beide manieren.</p>
       ${tijdfiguur()}
+      <p>De gestippelde stukken zijn wachttijd. ID en WB zijn na 100 ps klaar, maar de klok tikt maar om de 200 ps.</p>
       <h2>Hoeveel wint dat?</h2>
       <p>In de pipeline is de eerste instructie na 5 cycli klaar. Daarna komt er elke cyclus een bij. Voor n instructies zijn dat 5 cycli voor de eerste en één voor elk van de n − 1 andere, samen n + 4.</p>
       <p class="formule">tijd = (n + 4) × 200&nbsp;ps</p>
       ${tabel(['Instructies', 'Single-cycle', 'Pipeline', 'Sneller'], [3, 100, 1000000].map(n => [n < 1e6 ? n : '1 miljoen', `${n < 1e6 ? psT(een(n)) + ' ps' : `${een(n) / 1e6} µs`}`, `${n < 1e6 ? psT(pijp(n)) + ' ps' : `${pijp(n) / 1e6 | 0} µs`}`, `${komma(een(n) / pijp(n), 1)} keer`]))}
-      <p>In de laatste rij staan microseconden (µs), en dat zijn miljoensten van een seconde. Met veel instructies wordt het 4 keer. Je zou 5 verwachten, want er zijn vijf stages. Maar ID en WB hebben maar 100 ps nodig en krijgen toch een cyclus van 200 ps. Enkel met stages die precies even lang duren, is de winst gelijk aan hun aantal.</p>
+      <p>In de laatste rij staan microseconden (µs), en dat zijn miljoensten van een seconde. Met veel instructies wordt het 4 keer. Je zou 5 verwachten, want er zijn vijf stages. Maar ID en WB gebruiken hun cyclus maar half. Enkel met stages die precies even lang duren, is de winst gelijk aan hun aantal.</p>
       <p>Eén losse <code>lw</code> wordt zelfs trager, want 5 × 200 = 1000 ps in plaats van 800. Pipelining verbetert dus niet de tijd per instructie, maar de <b>throughput</b>. Dat is het aantal instructies dat per seconde klaarkomt, een begrip uit module 1.</p>
       <h2>RISC-V is hiervoor ontworpen</h2>
       <p>Alle instructies zijn even lang, dus ophalen lukt altijd in één stage. De registernummers staan altijd op dezelfde plaats, dus kan ID meteen lezen. Enkel loads en stores gebruiken het data memory, dus volstaat één stage daarvoor.</p>

@@ -20,7 +20,7 @@ function pijppad(v, aria) {
   ].map(([d, a]) => [d, +!!a]).sort((p, q) => p[1] - q[1]).map(([d, a]) => draad(d, a)).join('');
   const kl = a => a ? 'blauw' : 'vol', vlak = (x, y, b, h, t, o, a) => `<rect class="${kl(a)}" x="${x}" y="${y}" width="${b}" height="${h}" rx="3"/>` + label(x + b / 2, y + h / 2 - (o ? 6 : 0), t, 'mini') + (o ? label(x + b / 2, y + h / 2 + 7, o, 'mini') : '');
   const mux5 = (x, y, h, b, a) => `<path class="vol ${a ? 'kleur' : ''}" d="M${x} ${y}l${b} 8v${h - 16}l-${b} 8z"/>`, cijfer = (x, y, n, k) => label(x, y, n, `mini ${k ? 'b vet' : ''}`);
-  const signalen = (x, w, s, l) => l.map((n, i) => label(x, 293 + i * 15, n === 'MemRead' || s?.[n] !== undefined || !w ? `${n}${w ? ` <tspan class="b vet">${n === 'MemRead' ? is(w, 'lw') : s[n]}</tspan>` : ''}` : n, `mini links ${w ? '' : 'grijs'}`)).join('');
+  const signalen = (x, w, s, l) => l.map((n, i) => label(x, 293 + i * 15, n === 'MemRead' || s?.[n] !== undefined || !w ? `${n}${w ? ` <tspan class="b vet">${n === 'MemRead' ? is(w, 'lw') : s[n]}</tspan>` : ''}` : n, `mini nauw links ${w ? '' : 'grijs'}`)).join('');
   return circuit(430, 334, aria, draden5 + knoop5([50, 138], [107, 138], [200, 160], [205, 222], [301, 154])
     + [[92, D, 'IF/ID'], [186, E, 'ID/EX'], [286, M, 'EX/MEM'], [359, W, 'MEM/WB']].map(([x, w], i) => `<rect class="${kl(w)}" x="${x}" y="62" width="10" height="194" rx="2"/>` + (i ? `<rect class="${kl(w)}" x="${x}" y="284" width="10" height="46" rx="2"/>` : '')).join('')
     + [[47, 'IF'], [144, 'ID'], [241, 'EX'], [329, 'MEM'], [401, 'WB']].map(([x, n], i) => label(x, 9, n, 'as vet') + label(x, 27, v[i] ? v[i].kort : '–', `c mini ${v[i] ? 'b vet' : 'grijs'}`)).join('')

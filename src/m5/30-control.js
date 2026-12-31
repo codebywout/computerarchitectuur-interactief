@@ -44,7 +44,7 @@ deel(5, 'voorspellen', 'Beter gokken', {
       <p>Elke gok is gewoon wat er één kolom eerder echt gebeurde.</p>
       <p>Met één bit gaat het twee keer per lus mis. De laatste ronde is onvermijdelijk, want alles wees erop dat hij weer zou springen. Maar daarna onthoudt de bit N, en gaat ook de eerste ronde van de volgende keer mis.</p>
       <h2>Twee bits</h2>
-      <p>Eén uitzondering mag het geheugen niet meteen omgooien. Met twee bits zijn er vier toestanden, en elke uitkomst schuift er één op. De linkse bit is de voorspelling, en de rechtse zegt hoe zeker ze is.</p>
+      <p>Eén uitzondering mag het geheugen niet meteen omgooien. Met twee bits zijn er vier toestanden, en elke uitkomst schuift er één op. Aan de uiteinden kan het niet verder, en blijft de toestand gelijk. De linkse bit is de voorspelling, en de rechtse zegt hoe zeker ze is.</p>
       ${voorspelfiguur()}
       <p>Hier is dezelfde lus opnieuw, nu met de toestand voor elke uitvoering. De rij begint bij 10, want de vorige keer eindigde de lus met een N.</p>
       ${tabel(kop, [['Bits', ...stand.map(q => bit5(q.vooraf, 2))], rij('Gok', twee), ['Echt', ...echt.map(L)]], { cls: 'waarheid smal' })}
@@ -76,7 +76,7 @@ deel(5, 'exceptions', 'Als er iets misgaat', {
       <p>De handler beslist wat er volgt. Bij een onbestaande instructie stopt hij meestal het programma. Na een toetsaanslag keert hij terug via het adres in SEPC. Het programma mag dan niets gemerkt hebben.</p>
       <h2>In een pipeline</h2>
       <p>Dit is ook een control hazard, want de volgende instructie is een andere dan verwacht. Stel dat de <code>add</code> hieronder in EX een exception geeft, in cyclus 5.</p>
-      ${rooster([['and x12, x2, x5', fase(1, ALLES)], ['or x13, x2, x6', fase(2, ALLES)], ['add x1, x2, x1', [...fase(3, ['IF', 'ID']), [5, 'EX', 'geel'], ...weg(6, 2)]], ['sub x15, x6, x7', [...fase(4, ['IF', 'ID']), ...weg(6, 3)]], ['lw x16, 100(x7)', [...fase(5, ['IF']), ...weg(6, 4)]], ['handler', fase(6, ALLES)]], 10, 'De add geeft in cyclus 5 een exception. Hij en de twee jongere instructies worden weggegooid. In cyclus 6 begint de handler.', [], { L: 70 })}
+      ${rooster([['and x12, x2, x5', fase(1, ALLES)], ['or x13, x2, x6', fase(2, ALLES)], ['add x1, x2, x1', [...fase(3, ['IF', 'ID']), [5, 'EX', 'geel'], ...weg(6, 2)]], ['sub x15, x6, x7', [...fase(4, ['IF', 'ID']), ...weg(6, 3)]], ['lw x16, 100(x7)', [...fase(5, ['IF']), ...weg(6, 4)]], ['handler', fase(6, ALLES)]], 10, 'De add geeft in cyclus 5 een exception. Hij en de twee jongere instructies worden weggegooid. In cyclus 6 begint de handler.', [], { L: 112 })}
       <p>De <code>and</code> en de <code>or</code> zijn ouder, en werken gewoon af. De <code>sub</code> en de <code>lw</code> zijn jonger, en worden geflusht. Dat ken je van een branch. Nieuw is dat ook de <code>add</code> zelf weg moet. Hij zou anders x1 overschrijven, terwijl het besturingssysteem de oude waarde nog wil kunnen zien.</p>
       <p>In hardware vraagt dat weinig nieuws. Naast <code>IF.Flush</code> komen er twee signalen bij. <code>ID.Flush</code> maakt een bubble van de instructie in ID, hier de <code>sub</code>. <code>EX.Flush</code> doet dat met de instructie in EX, de <code>add</code> zelf. En de mux voor de PC krijgt een derde ingang met het adres van de handler. In het <a href="#m5-flushspeler">volgende deel</a> zie je dat cyclus per cyclus.</p>
       <h2>Precies weten wie het was</h2>

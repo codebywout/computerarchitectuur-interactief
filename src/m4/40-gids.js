@@ -89,7 +89,7 @@ deel(4, 'fsm', 'Finite state machines', {
       ${mealyfiguur()}
       <p>Hieronder krijgen ze allebei dezelfde <code>in</code>.</p>
       ${golf([{ naam: 'clk', klok: true }, { naam: 'in', bit: w }, { naam: 'toestand', bus: mo.map(x => `S${x}`), na: true }, { naam: 'Moore', bit: mo.map(x => +(x === 2)), na: true, cls: 'uit' }, { naam: 'Mealy', bit: u, per: .5, cls: 'uit' }], { n: 6, B: 55, aria: 'De Mealy-uitgang wordt vroeger 1 dan de Moore-uitgang' })}
-      <p>In cyclus 2 wordt <code>in</code> 1. De Mealy-uitgang volgt meteen, en valt weer op flank 2. De Moore-uitgang wacht op die flank, en blijft dan precies één cyclus 1. Mealy is dus sneller en heeft vaak minder toestanden. Moore is makkelijker te volgen en wordt vaker gebruikt.</p>
+      <p>In cyclus 1 wordt <code>in</code> 1, halfweg tussen flank 1 en 2. De Mealy-uitgang volgt meteen, en valt weer op flank 2. De Moore-uitgang wacht op die flank, en blijft dan precies één cyclus 1. Mealy is dus sneller en heeft vaak minder toestanden. Moore is makkelijker te volgen en wordt vaker gebruikt.</p>
       <p>Een FSM dient vaak als control. De vermenigvuldiger bijvoorbeeld moet weten of hij aan het optellen of aan het schuiven is.</p>
       ${GIDS('FSM’s als apart onderwerp en <code>enum</code> staan')}`);
     kern(root, ['Een <b>FSM</b> zit altijd in één van een vast aantal toestanden.', 'Bij <b>Moore</b> hangt de uitgang enkel af van de toestand, bij <b>Mealy</b> ook van de ingang.', 'Je tekent eerst het state diagram. Elke pijl wordt een regel in de next-state logic.']);
@@ -110,7 +110,7 @@ deel(4, 'svgeheugen', 'Geheugen beschrijven', {
       ${naast('always_ff @(posedge clk)\n  if (we) mem[addr] <= wd;\n\nassign rd = mem[addr];', 'always_ff @(posedge clk)\nbegin\n  if (we) mem[addr] <= wd;\n  rd <= mem[addr];\nend', 'Lezen zonder klok', 'Lezen op de flank')}
       <p>Stel dat 10 op adres 0 staat en 20 op adres 1. We lezen enkel, en veranderen het adres.</p>
       ${golf([{ naam: 'clk', klok: true }, { naam: 'addr', bus: w.map(String) }, { naam: 'zonder', bus: r, cls: 'uit' }, { naam: 'op flank', bus: ['X', ...r], na: true, cls: 'uit' }], { n: 5, B: 66, aria: 'Zonder klok volgt de waarde meteen op het adres, anders pas na de flank' })}
-      <p>Zonder klok staat de waarde er zodra het adres verandert. Op de flank komt ze pas later. In cyclus 2 vraag je adres 1, en 20 verschijnt na flank 2.</p>
+      <p>Zonder klok staat de waarde er zodra het adres verandert. Op de flank komt ze pas later. In cyclus 1 verandert het adres in 1, en pas na flank 2 verschijnt 20.</p>
       <p>De registers van een processor lees je zonder klok, want je hebt hun waarde nodig in dezelfde cyclus. Zo’n groep registers heet een <b>register file</b>. Grote geheugens op een chip (<b>RAM</b>) werken op de flank. Ze nemen veel minder plaats in dan flip-flops. Om er een te krijgen, volg je precies de code met lezen op de flank, in een aparte module.</p>
       <h2>Register x0</h2>
       <p>In RISC-V geeft x0 altijd 0. Dat los je op bij het lezen. Is het registernummer 0, dan geef je 0 in plaats van de inhoud. In de code is <code>rf</code> de array met de 32 registers. <code>ra1</code> (read address) is het nummer van het register dat je leest, en <code>rd1</code> de waarde die eruit komt.</p>

@@ -12,7 +12,7 @@ deel(5, 'onderdelen', 'Van instructie naar circuit', {
       <h2>Waar zit de toestand?</h2>
       <p>Een RISC-V-programma heeft drie dingen die het onthoudt. Dat zijn de registers x0 tot x31, de program counter en het geheugen. In het circuit zijn dat drie onderdelen met een klok: de <b>register file</b>, de <b>PC</b> en het <b>data memory</b>. De rest is combinational logic.</p>
       ${tekening(420, 130, 'De PC, de registers en het data memory geven de toestand van nu aan de combinational logic. Die berekent de volgende toestand, en die gaat op de flank terug.', doos(10, 10, 160, 50, 'PC, registers', 'blauw', 'en data memory') + doos(240, 10, 170, 50, 'combinational logic', '', 'voer één instructie uit') + pijl([[172, 35], [238, 35]]) + label(204, 23, 'nu', 'as') + pijl([[325, 62], [325, 96], [120, 96], [120, 62]]) + label(222, 112, 'na de flank', 'as'))}
-      <p>De onderdelen en de draden ertussen vormen samen het <b>datapath</b>, de weg die de data aflegt. Hieronder staat dat van onze processor. Elke lijn is een bundel draden, meestal 32. De blokken met schuine zijden en de cijfers 0 en 1 zijn muxen.</p>
+      <p>De onderdelen en de draden ertussen vormen samen het <b>datapath</b>, de weg die de data aflegt. Hieronder staat dat van onze processor. Elke lijn is een bundel draden, meestal 32. Een stip toont waar draden verbonden zijn. Kruisen ze zonder stip, dan hebben ze niets met elkaar te maken. De blokken met schuine zijden en de cijfers 0 en 1 zijn muxen.</p>
       ${padfiguur()}
       <p>Je hoeft dit nog niet te overzien. We volgen eerst twee instructies.</p>
       <h2>Een optelling</h2>

@@ -16,7 +16,7 @@ function toegangfiguur(rondes = 4) {
     s += label(X + (r + .5) * (n + 1) * W - 2, 10, `ronde ${r + 1}`, 'as') + (r ? `<path class="stip" d="M${X + r * (n + 1) * W - 2.5} 20V${onder}"/>` : '');
     for (let i = 0; i < n; i++) { punt(rij.code(i), 'blauw'); if (!i) punt(rij.data(r), 'vol'); }
   }
-  return tekening(410, onder + 26, `De adressen van ${rondes} rondes. De instructies komen telkens van dezelfde vier adressen, de data telkens van het volgende adres.`, s + pijl([[X, onder + 6], [X + t * W, onder + 6]]) + label(X + t * W / 2, onder + 19, 'tijd', 'as'));
+  return tekening(410, onder + 30, `De adressen van ${rondes} rondes. De instructies komen telkens van dezelfde vier adressen, de data telkens van het volgende adres.`, s + pijl([[X, onder + 6], [X + t * W, onder + 6]]) + label(X + t * W / 2, onder + 19, 'tijd', 'as'));
 }
 /* Processor, cache en hoofdgeheugen. De blauwe vakjes zijn de blocks die nu in gebruik zijn. */
 function cachefiguur() {

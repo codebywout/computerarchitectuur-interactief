@@ -12,8 +12,8 @@ deel(5, 'hazards', 'Als instructies van elkaar afhangen', {
       <p>Bij een <b>structural hazard</b> hebben twee instructies in dezelfde cyclus hetzelfde onderdeel nodig. Met één geheugen voor instructies en data zou dat gebeuren, want IF haalt een instructie op terwijl MEM data leest. Daarom hebben wij er twee.</p>
       <p>Bij een <b>data hazard</b> is een waarde nog niet klaar, zoals hierboven. Bij een <b>control hazard</b> weet de processor na een branch nog niet welke instructie volgt. Hoe hij dat oplost, lees je in ‘<a href="#m5-branches">Wat komt er na een branch?</a>’. Hier bekijken we eerst de data hazards.</p>
       <h2>Hoe ver reikt een data hazard?</h2>
-      <p>We zetten er nog drie instructies bij die allemaal x2 lezen. In elke rij telt enkel de cyclus van ID.</p>
-      ${pijpfiguur(KETEN, true, 'Vijf instructies zonder maatregelen. De eerste schrijft x2 in cyclus 5, de andere lezen x2 in cyclus 3, 4, 5 en 6.', { pijlen: false })}
+      <p>We zetten er nog drie instructies bij die allemaal x2 lezen. In elke rij telt enkel de cyclus van ID. Rood leest te vroeg, groen op tijd.</p>
+      ${pijpfiguur(KETEN, true, 'Vijf instructies zonder maatregelen. De eerste schrijft x2 in cyclus 5, de andere lezen x2 in cyclus 3, 4, 5 en 6.', { pijlen: false, kleur: { '0 WB': 'blauw', '1 ID': 'rood', '2 ID': 'rood', '3 ID': 'groen', '4 ID': 'groen' } })}
       ${tabel(['Instructie', 'Leest x2 in cyclus', 'Krijgt'], [['<code>and</code>', 3, '10, fout'], ['<code>or</code>', 4, '10, fout'], ['<code>add</code>', 5, '−20, juist'], ['<code>sw</code>', 6, '−20, juist']])}
       <p>De <code>add</code> is net op tijd. In cyclus 5 schrijft de register file in het begin en leest ze daarna. Enkel de twee instructies vlak na de <code>sub</code> hebben dus een probleem.</p>
       <h2>Afstand houden</h2>

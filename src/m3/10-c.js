@@ -54,7 +54,7 @@ deel(3, 'types', 'Types in C', {
       <p>In de les worden enkele globale variabelen met een debugger bekeken. Met <code>&amp;c1</code> vraag je daar het adres van <code>c1</code> op.</p>
       ${code('char  c1 = -1;\nchar  c2 = 1;\nshort s1 = -1;\nshort s2 = 1;\nint   i1 = -1;\nint   i2 = 1;')}
       <p>De eerste staat op adres 0x12050. Dit zijn de bytes vanaf daar, met bovenaan de laatste twee cijfers van het adres.</p>
-      ${strook([['ff', 1, '', 'c1'], ['01', 1, '', 'c2'], ['ff ff', 2, '', 's1'], ['01 00', 2, '', 's2'], ['00 00', 2, 'leeg', 'leeg'], ['ff ff ff ff', 4, '', 'i1'], ['01 00 00 00', 4, '', 'i2']], { U: 30, adres: a => (0x50 + a).toString(16), aria: 'Zes variabelen na elkaar, met twee ongebruikte bytes voor i1' })}
+      ${strook([['ff', 1, '', 'c1'], ['01', 1, '', 'c2'], ['ff ff', 2, '', 's1'], ['01 00', 2, '', 's2'], ['00 00', 2, 'leeg', 'leeg'], ['ff ff ff ff', 4, '', 'i1'], ['01 00 00 00', 4, '', 'i2']], { U: 24, adres: a => (0x50 + a).toString(16), aria: 'Zes variabelen na elkaar, met twee ongebruikte bytes voor i1' })}
       <p>De compiler zet ze gewoon na elkaar. Elk type krijgt zijn aantal bytes, en die staan in little-endian volgorde. De 1 in <code>i2</code> is 01 00 00 00.</p>
       <p>Voor <code>i1</code> blijven er twee bytes ongebruikt. Op sommige processoren is een load namelijk sneller als het adres een veelvoud is van de grootte. Een <code>int</code> begint daarom bij voorkeur op een veelvoud van 4, een <code>long</code> op een veelvoud van 8. Dat heet <b>natural alignment</b>. Adres 0x12056 is geen veelvoud van 4, dus schuift de compiler op naar 0x12058. De ongebruikte bytes heten <b>padding</b>. De precieze regels hoef je niet te kennen, maar je moet padding wel herkennen als je in het geheugen kijkt.</p>
       <h2>Operatoren</h2>
@@ -87,13 +87,13 @@ deel(3, 'structs', 'Arrays, strings en structs', {
       <p>Horen er waarden van <b>verschillende</b> types bij elkaar, dan gebruik je een <b>struct</b>. Vergelijk het met een object zonder methoden. Elk veld heeft een type en een naam.</p>
       ${code('struct Item {\n    char id;\n    int  x;\n    int  y;\n};\n\nstruct Item p;  // variabele van dit type\np.x = 5;        // zet het veld x op 5')}
       <p>De velden staan in het geheugen in de volgorde waarin je ze schrijft. De compiler kent dus de afstand van elk veld tot het begin, en maakt van <code>p.x</code> een vaste offset.</p>
-      ${strook([['id', 1], ['padding', 3, 'leeg'], ['x', 4], ['y', 4]], { U: 36, aria: 'id op offset 0, drie bytes padding, x op offset 4 en y op offset 8' })}
+      ${strook([['id', 1], ['padding', 3, 'leeg'], ['x', 4], ['y', 4]], { U: 31, aria: 'id op offset 0, drie bytes padding, x op offset 4 en y op offset 8' })}
       <p>Tussen <code>id</code> en <code>x</code> liggen drie ongebruikte bytes. Een <code>int</code> begint liefst op een veelvoud van 4, dus na <code>id</code> komen er 3 bytes padding. De struct telt daardoor 12 bytes en geen 9.</p>
       <h2>De volgorde telt</h2>
       <p>De compiler mag de velden niet van plaats wisselen, maar jij wel. Neem een char c, een int i en een long l. In die volgorde heb je 16 bytes nodig.</p>
-      ${strook([['c', 1], ['', 3, 'leeg'], ['i', 4], ['l', 8]], { U: 22, aria: 'c, drie bytes padding, i en l: samen 16 bytes' })}
+      ${strook([['c', 1], ['padding', 3, 'leeg'], ['i', 4], ['l', 8]], { U: 23, aria: 'c, drie bytes padding, i en l: samen 16 bytes' })}
       <p>Zet je de long in het midden, dan moet hij op offset 8 beginnen. Er komen dan 7 bytes padding voor.</p>
-      ${strook([['c', 1], ['', 7, 'leeg'], ['l', 8], ['i', 4], ['', 4, 'leeg']], { U: 22, aria: 'c, zeven bytes padding, l, i en vier bytes padding: samen 24 bytes' })}
+      ${strook([['c', 1], ['padding', 7, 'leeg'], ['l', 8], ['i', 4], ['padding', 4, 'leeg']], { U: 16, aria: 'c, zeven bytes padding, l, i en vier bytes padding: samen 24 bytes' })}
       <p>Ook achteraan komt er padding, zodat de grootte een veelvoud is van het grootste veld. Zo begint in een array van zulke structs ook het volgende element goed. Dezelfde drie velden kosten nu 24 bytes.</p>
       <p>Grote structs wil je niet telkens kopiëren. Handiger is om te onthouden waar ze staan, en daarvoor dient het derde samengestelde type.</p>`);
     kern(root, ['Een <b>array</b> zet waarden van hetzelfde type vlak na elkaar. Een matrix staat rij per rij.', 'Een <b>string</b> is een array van char met een byte 0 op het einde.', 'Een <b>struct</b> bundelt velden van verschillende types. Elk veld heeft een vaste offset.', 'Door padding kan een struct groter zijn dan de som van zijn velden, en de volgorde speelt een rol.']);
@@ -175,7 +175,7 @@ deel(3, 'malloc', 'Geheugen aanvragen', {
       <p>Met structs, pointers en malloc kan je data van om het even welke grootte bouwen. Het bekendste voorbeeld is de <b>linked list</b>. Elk element bevat een waarde en een pointer naar het volgende.</p>
       ${code('struct ListNode {\n    unsigned int     value;\n    struct ListNode *next;\n};')}
       <p>De pointer is 8 bytes groot en begint dus op offset 8. Een element telt daardoor 16 bytes.</p>
-      ${strook([['value', 4], ['padding', 4, 'leeg'], ['next', 8, 'groen']], { U: 28, aria: 'value op offset 0, vier bytes padding, next op offset 8' })}
+      ${strook([['value', 4], ['padding', 4, 'leeg'], ['next', 8, 'groen']], { U: 24, aria: 'value op offset 0, vier bytes padding, next op offset 8' })}
       <p>In het laatste element is <code>next</code> gelijk aan 0. Een lijst met 30, 20 en 10 ziet er dan zo uit.</p>
       ${lijst([30, 20, 10])}
       <h2>Vooraan toevoegen</h2>
