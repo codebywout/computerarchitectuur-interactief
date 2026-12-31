@@ -11,7 +11,16 @@ deel(7, 'opbouw', 'Hoe ziet het examen eruit?', {
       <p>Let op de details, want daar zitten de fouten: gaat het over RV32 of RV64, wordt elke instructie juist gebruikt, worden registers bewaard en teruggezet. Lees ook in welke vorm het antwoord gevraagd wordt, bijvoorbeeld hexadecimaal.</p>
       <p>Het vak is nieuw, want het voegt twee vroegere vakken samen. Oude examenvragen zijn daarom niet zomaar een goed beeld van wat je mag verwachten.</p>
       <h2>Wat vind je hier?</h2>
-      <p>Het volgende deel zet samen <a href="#examen-kennen">wat je volgens de lessen wel en niet moet kennen</a>. De delen daarna werken de voorbeeldvragen uit de slides uit. De slides geven <b>geen modeloplossing</b>. De oplossingen op deze site zijn dus eigen uitwerkingen. Daarna volgt een lijst met begrippen om te oefenen. Voor de cacheoefening kan je met de <a href="#sim-cache">cache-simulator</a> zelf nieuwe opgaven maken, en voor hazards is er de <a href="#sim-pipeline">pipeline-simulator</a>.</p>
+      <p>Het volgende deel zet samen <a href="#examen-kennen">wat je volgens de lessen wel en niet moet kennen</a>. De delen daarna werken de voorbeeldvragen uit de slides uit. De slides geven <b>geen modeloplossing</b>. De oplossingen op deze site zijn dus eigen uitwerkingen. Voor de cacheoefening kan je met de <a href="#sim-cache">cache-simulator</a> zelf nieuwe opgaven maken, en voor hazards is er de <a href="#sim-pipeline">pipeline-simulator</a>.</p>
+      <p>Daarna kan je verder oefenen, met opgaven en oplossingen die voor deze site gemaakt zijn.</p>
+      ${tabel(['Soort vraag', 'Waar?'], [
+        ['Definities', '<a href="#examen-begrippen">Begrippen oefenen</a>'],
+        ['Oefeningen met code', '<a href="#examen-riscv">RISC-V</a>, <a href="#examen-toolchain">C en de toolchain</a>, <a href="#examen-verilog">SystemVerilog</a>'],
+        ['Oefeningen over de processor', '<a href="#examen-processor">single-cycle processor</a>, <a href="#examen-pipeline">pipelining</a>, <a href="#examen-caches">caches</a>'],
+        ['Rekenen', '<a href="#examen-rekenen">performance en getallen</a>'],
+        ['Theorievragen', '<a href="#examen-theorie">Extra theorievragen</a>, met uitgewerkte antwoorden'],
+        ['Volledige examens', `proefexamen ${[1, 2, 3, 4, 5].map(n => `<a href="#examen-proef${n}">${n}</a>`).join(', ')}, telkens met vier vragen`]])}
+      <p>Maak eerst de reeksen over de onderwerpen waar je nog aan twijfelt. Hou de proefexamens voor het einde, en maak ze zonder deze site ernaast.</p>
       <h2>Welke paragrafen van het boek?</h2>
       ${tabel(['Module', 'Boek (Patterson en Hennessy, RISC-V)', 'Opmerking'], [
         ['1', '§1.1–1.8, §1.11–1.12', 'komt maar ruw overeen met de les'],

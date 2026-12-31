@@ -1,0 +1,68 @@
+/* Examen · extra vragen over schakelingen en SystemVerilog, in de vorm van de voorbeeldvraag op slides 7 */
+deel(7, 'verilog', 'Extra vragen: SystemVerilog', {
+  lead: 'Bij deze vragen krijg je een module en haar ingangen, en zoek je zelf de uitgangen. Daarnaast vergelijk je beschrijvingen die op elkaar lijken, maar een ander circuit maken.',
+  bron: 'Eigen vragen in de vorm van slides 7, p. 10 · leerstof van module 4',
+  bouw(root) {
+    const reeks = (n, f) => Array.from({ length: n }, (_, i) => f(i));
+    /* 1: op- en aftellen */
+    const TEL = 'module M(\n  input  logic clk, rst, op,\n  output logic [1:0] n,\n  output logic top\n);\n  always_ff @(posedge clk)\n    if      (rst) n <= 0;\n    else if (op)  n <= n + 1;\n    else          n <= n - 1;\n\n  assign top = &n;\nendmodule';
+    const t = { rst: [1, 0, 0, 0, 0, 0], op: [1, 0, 0, 1, 1, 1] }, n = ['X']; t.rst.forEach((r, i) => n.push(r ? 0 : (n[i] + (t.op[i] ? 1 : 3)) % 4));
+    /* 2: drie registers na elkaar */
+    const KETEN = 'module M(\n  input  logic clk, d,\n  output logic a, b, c\n);\n  always_ff @(posedge clk)\n  begin\n    a <= d;\n    b <= a;\n    c <= a ^ b;\n  end\nendmodule';
+    const d = [1, 1, 0, 1, 0], a = [0], b = [0], c = [0]; d.forEach((x, i) => { a.push(x); b.push(a[i]); c.push(a[i] ^ b[i]); });
+    const cB = [0], bB = [0]; d.forEach(x => { bB.push(x); cB.push(0); });
+    /* 3: vermenigvuldigen in stappen */
+    const MUL = 'module mul4(\n  input  logic clk, load,\n  input  logic [3:0] a, b,\n  output logic [7:0] y,\n  output logic valid\n);\n  logic [7:0] m;\n  logic [3:0] q;\n  always_ff @(posedge clk)\n    if (load) begin\n      m <= {4\'b0000, a};\n      q <= b;\n      y <= 0;\n    end else begin\n      if (q[0]) y <= y + m;\n      m <= m << 1;\n      q <= q >> 1;\n    end\n  assign valid = (q == 0);\nendmodule';
+    const mul = (A, B) => { const r = [[A, B, 0]]; while (r.at(-1)[1]) { const [m, q, y] = r.at(-1); r.push([m << 1 & 255, q >> 1, y + (q & 1 ? m : 0) & 255]); } return r; }, M1 = mul(6, 5);
+    /* 4: toestanden */
+    const FSM = 'typedef enum logic [1:0]\n  {RUST, EEN, KLAAR} state_t;\nstate_t s;\n\nalways_ff @(posedge clk)\n  if (rst) s <= RUST;\n  else case (s)\n    RUST:    s <= knop ? EEN : RUST;\n    EEN:     s <= knop ? EEN : KLAAR;\n    default: s <= RUST;\n  endcase\n\nassign puls = (s == KLAAR);';
+    const knop = [0, 1, 1, 0, 0, 1, 0], S = ['RUST']; knop.forEach((k, i) => S.push(S[i] === 'RUST' ? k ? 'EEN' : 'RUST' : S[i] === 'EEN' ? k ? 'EEN' : 'KLAAR' : 'RUST'));
+    const v = 0xA6, b8 = x => bin(x, 8);
+    const BIN = 'always_comb begin\n  y = 2\'d0;\n  geldig = 1\'b1;\n  casez (in)\n    4\'b1???: y = 2\'d3;\n    4\'b01??: y = 2\'d2;\n    4\'b001?: y = 2\'d1;\n    4\'b0001: y = 2\'d0;\n    default: geldig = 1\'b0;\n  endcase\nend';
+    const R = ['always_ff @(posedge clk)\n  if      (rst) q <= 0;\n  else if (en)  q <= d;', 'always_ff @(posedge clk)\n  if      (en)  q <= d;\n  else if (rst) q <= 0;', 'always_comb\n  if      (rst) q = 0;\n  else if (en)  q = d;', 'logic [7:0] next;\nassign next = en ? d : q;\n\nalways_ff @(posedge clk)\n  q <= rst ? 8\'h00 : next;'];
+    const nand = (x, y) => 1 - (x & y), rij3 = f => reeks(8, i => { const [A, B, C] = [i >> 2, i >> 1 & 1, i & 1]; return [A, B, C, ...f(A, B, C)]; });
+    tekst(root, `<p>Gebruik bij elke waveform dezelfde werkwijze. Zoek eerst welke signalen in een <code>always_ff</code> hun waarde krijgen, want enkel die wachten op de flank. Lees dan net voor elke flank de oude waarden af, en bereken daarmee de nieuwe. Vul de combinational signalen als laatste in.</p>${EIGEN}`);
+    vragen(root, 'Vul de waveform aan', [
+      [`Vul <code>n</code> en <code>top</code> aan na elke flank. Schrijf n decimaal. Voor de eerste flank is n onbekend. ${code(TEL)}${tabel(['Flank', 'rst', 'op'], t.rst.map((r, i) => [i + 1, r, t.op[i]]), { cls: 'smal' })}`,
+        `${golf([{ naam: 'clk', klok: true }, { naam: 'rst', bit: t.rst }, { naam: 'op', bit: t.op }, { naam: 'n', bus: n.map(String), na: true, cls: 'uit' }, { naam: 'top', bit: n.map(x => x === 'X' ? null : +(x === 3)), na: true, cls: 'uit' }], { n: 6, B: 46, aria: `n is na de flanken achtereenvolgens ${n.slice(1).join(', ')}` })}<p>De reset zet n op 0. Op flank 2 is op 0, dus telt n af. 0 − 1 past niet in 2 bits en wordt 3. <code>&amp;n</code> is een AND van alle bits, dus is top enkel 1 als n gelijk is aan 3.</p><p>top is combinational en verandert samen met n, niet één cyclus later.</p>`],
+      [`a, b en c beginnen op 0, en d is voor de flanken achtereenvolgens ${d.join(', ')}. Vul a, b en c aan. ${code(KETEN)}`,
+        `${golf([{ naam: 'clk', klok: true }, { naam: 'd', bit: d }, { naam: 'a', bit: a, na: true, cls: 'uit' }, { naam: 'b', bit: b, na: true, cls: 'uit' }, { naam: 'c', bit: c, na: true, cls: 'uit' }], { n: 5, B: 52, aria: `c is na de flanken achtereenvolgens ${c.slice(1).join(', ')}` })}${tabel(['Na flank', 'a', 'b', 'c'], a.map((x, i) => [i || 'begin', x, b[i], c[i]]), { cls: 'smal' })}<p>c gebruikt de waarden van a en b van vóór de flank. Voor rij 2 lees je dus a = ${a[1]} en b = ${b[1]} in rij 1.</p>`],
+      ['Iemand vervangt in de vorige module elke <code>&lt;=</code> door <code>=</code>. Wat verandert er in de simulatie?',
+        `<p>Nu gebeuren de drie regels na elkaar. a krijgt d, b krijgt meteen de nieuwe a, en c is dan altijd <code>a ^ a</code>, dus 0.</p>${tabel(['Na flank', 'a', 'b', 'c'], a.map((x, i) => [i || 'begin', x, bB[i], cB[i]]), { cls: 'smal' })}<p>b loopt niet meer achter op a. In hardware nemen alle flip-flops hun ingang tegelijk over, en dat beschrijf je met <code>&lt;=</code>.</p>`],
+      [`Deze module vermenigvuldigt twee getallen. Op flank 1 is load 1, met a = 6 en b = 5. Daarna is load 0. Geef m, q, y en valid na elke flank, tot valid 1 is. ${code(MUL)}`,
+        `${tabel(['Na flank', 'm', 'q', 'y', 'valid'], M1.map(([m, q, y], i) => [i + 1, m, `<code>${bin(q, 4)}</code>`, y, +(q === 0)]), { cls: 'smal' })}<p>q is de vermenigvuldiger. Is zijn laatste bit 1, dan komt m bij y. Daarna schuift m naar links en q naar rechts, zoals bij vermenigvuldigen op papier. 6 × 5 is 6 × 1 + 6 × 4 = 30.</p><p>Op elke flank gebruikt y de m van vóór het schuiven, want alle regels zijn non-blocking. Deze versie stopt zodra q leeg is, en heeft dus niet altijd vier stappen nodig.</p>`],
+      [`knop is voor de flanken achtereenvolgens ${knop.join(', ')}, en rst blijft 0. De machine begint in RUST. Geef de toestand en puls na elke flank. Wat doet dit circuit? ${NIET} ${code(FSM)}`,
+        `${tabel(['Na flank', 'knop bij de flank', 'Toestand', 'puls'], S.map((s, i) => [i || 'begin', i ? knop[i - 1] : '–', s, +(s === 'KLAAR')]), { cls: 'smal' })}<p>De machine wacht tot de knop ingedrukt is, en daarna tot hij losgelaten wordt. Dan is puls precies één cyclus 1. Hoelang je de knop ingedrukt houdt, maakt niet uit. De uitgang hangt enkel af van de toestand, dus is dit een Moore-machine.</p>`],
+    ]);
+    vragen(root, 'Welk circuit is het?', [
+      versies('Gevraagd is een register van 8 bits met enable en een synchronous reset. De reset heeft voorrang. Welke van deze beschrijvingen zijn juist? q en d tellen 8 bits.', R.map((r, i) => [r, i === 0 || i === 3, ['Dit is de vorm van de slides. Zonder <code>else</code> houdt q zijn waarde.', 'Zijn rst en en samen 1, dan wordt d geladen. De enable heeft hier dus voorrang.', 'Er is geen klok. q verandert meteen als rst, en of d verandert. Zijn rst en en allebei 0, dan moet q zijn waarde onthouden, en dat maakt een latch.', 'De eerste mux kiest tussen d en de oude q, de tweede kiest de reset. Dat is de schakeling die op de slides getekend staat, met de reset het dichtst bij de flip-flop.'][i]])),
+      [`Wat is de waarde van elke uitdrukking als <code>logic [7:0] v = 8'hA6</code>? Geef ook het aantal bits. ${tabel(['', 'Uitdrukking'], [['1', '<code>v[7:4]</code>'], ['2', '<code>{v[3:0], v[7:4]}</code>'], ['3', '<code>{{8{v[7]}}, v}</code>'], ['4', '<code>^v</code>'], ['5', '<code>~|v</code>'], ['6', '<code>!v</code> en <code>~v</code>'], ['7', "<code>v &amp; 8'h0F</code> en <code>v &amp;&amp; 8'h0F</code>"]])}`,
+        `<p>v is <code>${bin(v >> 4, 4)} ${bin(v & 15, 4)}</code>.</p>${tabel(['', 'Waarde', 'Bits', 'Betekenis'], [['1', `${bin(v >> 4, 4)}`, 4, 'de hoogste vier bits'], ['2', hexG((v & 15) << 4 | v >> 4, 2), 8, 'de twee helften verwisseld'], ['3', hexG(0xFF00 | v, 4), 16, 'sign extension'], ['4', [...b8(v)].filter(x => x === '1').length & 1, 1, 'XOR van alle bits: 1 bij een oneven aantal enen'], ['5', +(v === 0), 1, '1 als alle bits 0 zijn'], ['6', `${+!v} en ${b8(~v & 255)}`, '1 en 8', 'logisch tegenover per bit'], ['7', `${b8(v & 15)} en 1`, '8 en 1', 'per bit, of beide verschillend van 0']])}`],
+      [`Wat zijn y en geldig als in gelijk is aan 0110, 1001 en 0000? Wat doet dit circuit? ${code(BIN)}`,
+        `${tabel(['in', 'y', 'geldig'], [['0110', 2, 1], ['1001', 3, 1], ['0000', 0, 0]], { cls: 'smal' })}<p>Bij <code>casez</code> wint de eerste regel die past, en een vraagteken past op alles. Het circuit geeft het nummer van de hoogste bit die 1 is. Is geen enkele bit 1, dan is geldig 0.</p><p>Bovenaan krijgen y en geldig al een waarde. Daardoor zijn ze op elk pad ingevuld, en ontstaat er geen latch.</p>`],
+      [`Hoeveel flip-flops en welke rekenschakelingen maakt een tool van deze code? ${code('logic [15:0] som, vorig, verschil;\n\nalways_ff @(posedge clk)\n  if (rst) begin\n    som   <= 0;\n    vorig <= 0;\n  end else begin\n    som   <= som + d;\n    vorig <= som;\n  end\n\nassign verschil = som - vorig;')}`,
+        '<p>Er zijn 32 flip-flops, 16 voor som en 16 voor vorig. verschil krijgt zijn waarde in een <code>assign</code> en heeft dus geen geheugen.</p><p>Er is één optelling, één aftrekking, en per register een mux voor de reset. vorig bevat de som van één cyclus eerder. verschil is dus gelijk aan de laatste d die erbij kwam.</p>'],
+    ]);
+    vragen(root, 'Poorten', [
+      ['Maak de truth table van <code>Y = (A NAND B) NAND C</code>, en schrijf Y zonder NAND.',
+        `${tabel(['A', 'B', 'C', 'A NAND B', 'Y'], rij3((A, B, C) => [nand(A, B), nand(nand(A, B), C)]), { cls: 'smal' })}<p>Een NAND is 1 zodra één ingang 0 is. Y is dus 1 als A · B gelijk is aan 1, of als C gelijk is aan 0.</p><p class="formule">Y = A · B + C′</p>`],
+      ['Toon aan dat {OR, NOT} universal is, en {AND, OR} niet.',
+        '<p>{AND, OR, NOT} is universal. Voor {OR, NOT} moet je dus enkel nog een AND kunnen maken. Dat lukt met de regel van De Morgan.</p><p class="formule">A · B = (A′ + B′)′</p><p>Met enkel AND en OR kan je geen NOT maken. Staan alle ingangen op 1, dan geven beide poorten 1, hoe je ze ook verbindt. Een NOT moet dan net 0 geven.</p>'],
+      ['Een schakeling krijgt een getal van 3 bits, A2 A1 A0. De uitgang is 1 als het getal een priemgetal is, dus 2, 3, 5 of 7. Geef de truth table, de som van mintermen, en een eenvoudigere formule.',
+        `${tabel(['Getal', 'A2', 'A1', 'A0', 'Y'], rij3(() => []).map((r, i) => [i, ...r, [2, 3, 5, 7].includes(i) ? '<b>1</b>' : 0]), { cls: 'smal' })}<p class="formule">Y = A2′·A1·A0′ + A2′·A1·A0 + A2·A1′·A0 + A2·A1·A0</p><p>De eerste twee termen verschillen enkel in A0, en worden samen A2′ · A1. De laatste twee verschillen enkel in A1, en worden A2 · A0. Dus is Y = A2′ · A1 + A2 · A0. Dat is een mux die met A2 kiest tussen A1 en A0.</p>`],
+      ['Een ALU van 32 bits bestaat uit 32 ALU’s van 1 bit na elkaar. Waarom is een optelling daarin trager dan een AND?',
+        '<p>Bij een AND hangt elke bit enkel af van de twee ingangen op dezelfde plaats. Alle 32 bits zijn dus tegelijk klaar.</p><p>Bij een optelling heeft elke bit de carry van de vorige nodig. In het slechtste geval loopt die carry door alle 32 stukken. De klok moet op dat langste pad wachten.</p>'],
+    ]);
+    stellingen(root, 'Juist of fout?', [
+      ['De volgorde van twee <code>assign</code>-regels in een module maakt niets uit.', true, 'Het zijn schakelingen die altijd tegelijk werken, geen opdrachten na elkaar.'],
+      ['In een <code>always_comb</code> zonder <code>default</code> in de <code>case</code> kan een latch ontstaan.', true, 'Voor een geval dat ontbreekt, krijgt de uitgang geen waarde. Hij moet dan de vorige onthouden.'],
+      ['Een flip-flop neemt d over zolang de klok 1 is.', false, 'Dat doet een D latch. Een flip-flop kijkt enkel op de stijgende flank.'],
+      ['Een synchronous reset werkt meteen, ook tussen twee flanken.', false, 'Hij is gewoon een ingang van de logica voor de flip-flop, en telt pas op de volgende flank.'],
+      ['Schuiven over een vast aantal plaatsen kost poorten.', false, 'Het is enkel bedrading. Schuiven over een veranderlijk aantal kost wel muxen.'],
+      ['Een <code>for</code>-lus in een <code>always_comb</code> duurt even veel cycli als er rondes zijn.', false, 'De lus wordt uitgerold tot hardware die naast elkaar bestaat. Alles gebeurt in dezelfde cyclus.'],
+      ['Een signaal met waarde X in een simulatie wijst meestal op een fout.', true, 'X betekent onbekend, bijvoorbeeld omdat een register nooit een beginwaarde kreeg.'],
+      ['Een structural beschrijving kan niet gesimuleerd worden.', false, 'Structural en behavioral zeggen hoe je het circuit beschrijft. Beide kan je simuleren en synthetiseren, ook samen in één module.'],
+    ]);
+    kern(root, ['Enkel wat in <code>always_ff</code> staat, wacht op de flank. De rest volgt meteen.', 'Rechts van <code>&lt;=</code> gelden de waarden van <b>vóór</b> de flank.', 'Tel de bits: een te groot getal verliest zijn hoogste bits.', 'Geef in <code>always_comb</code> elke uitgang op elk pad een waarde.']);
+  },
+});

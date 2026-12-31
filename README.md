@@ -27,7 +27,7 @@ GitHub Actions bouwt de site dan automatisch en zet ze op GitHub Pages. De voort
 | Pad | Inhoud |
 |---|---|
 | `src/m1/` … `src/m6/` | de zes modules, in leesvolgorde; modules 1 en 2 zijn doorlopende hoofdstukken uit les, slides en boek; `*-boek.js` en `m4/30-gids.js` zijn aanvullingen uit het boek en de SystemVerilog-gids |
-| `src/examen/` | opbouw van het examen, uitgewerkte voorbeeldvragen en begrippenlijst |
+| `src/examen/` | opbouw van het examen, voorbeeldvragen, extra vragen per onderwerp, theorievragen, begrippenlijst en vijf proefexamens |
 | `src/sim/` | simulators voor RISC-V, de pipeline en caches |
 | `src/core.js` | lijst van modules (`COURSE`), menu, navigatie, stappenbediening (`speler`) en keuzeknoppen (`keuze`) |
 | `src/les.js` | bouwstenen: `deel` (één pagina), `tekst`, `kader`, `demo`, `check`, `waarOnwaar` |
