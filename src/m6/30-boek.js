@@ -5,13 +5,13 @@ deel(6, 'amat', 'Gemiddelde toegangstijd en geheugenchips', {
   nietles: 'Dit onderdeel komt uit het boek. De les vermeldt enkel dat er aparte caches voor instructies en data bestaan (06 Les 1, 47:29).',
   bouw(root) {
     const amat = (h, m, p) => komma(h + m * p, 2), rij = p => [`${p} cycli`, `1 + 0,05 × ${p} = <b>${amat(1, .05, p)}</b>`, `2 + 0,03 × ${p} = <b>${amat(2, .03, p)}</b>`];
-    tekst(root, `<p>Dat getal is de <b>average memory access time</b>, kortweg <b>AMAT</b>. Ze zegt hoe lang een toegang gemiddeld duurt.</p>
+    tekst(root, `<p>Dat getal is de <b>average memory access time</b>, kortweg <b>AMAT</b>. Het zegt hoe lang een toegang gemiddeld duurt.</p>
       <p class="formule">AMAT = hit time + miss rate × miss penalty</p>
       <p>Vergelijk een kleine en een grote cache. De kleine antwoordt in 1 cyclus en mist 5%. De grote heeft 2 cycli nodig en mist 3%.</p>
       ${tabel(['Miss penalty', 'Klein', 'Groot'], [rij(20), rij(100)])}
       <p>Bij de hit time tel je dus altijd de hele toegang, en bij een miss komt de miss penalty erbovenop. Bij een lage miss penalty wint de kleine cache, bij een hoge de grote. Het antwoord hangt dus af van wat erachter zit. Met een L2 daalt de miss penalty van L1. Daarom mag L1 klein blijven.</p>
       <h2>Aparte caches voor instructies en data</h2>
-      <p>Op L1 heeft bijna elke processor twee caches, een voor instructies en een voor data. Dat heet een <b>split cache</b>. Eén gedeelde cache mist iets minder, omdat beide de plaats vrij kunnen verdelen. In het voorbeeld van het boek is dat 3,18% tegenover 3,24%.</p>
+      <p>Op niveau L1 heeft bijna elke processor twee caches, een voor instructies en een voor data. Dat heet een <b>split cache</b>. Eén gedeelde cache mist iets minder, omdat beide de plaats vrij kunnen verdelen. In het voorbeeld van het boek is dat 3,18% tegenover 3,24%.</p>
       <p>Toch wint de split cache. De processor kan in dezelfde cyclus een instructie ophalen én data lezen. Zonder dat krijg je de structural hazard uit module 5.</p>
       <h2>Miss rate van L2</h2>
       <p>In het <a href="#m6-multilevel">voorbeeld met L2</a> misten er 20 instructies op 1000 in L1, en 5 daarvan ook in L2. L2 krijgt er dus maar 20 te zien. Haar <b>local miss rate</b> is 5 op 20, of ${5 / 20 * 100}%. De <b>global miss rate</b> is 5 op 1000, of ${komma(5 / 10, 1)}%. Enkel die laatste zegt hoe vaak je naar het hoofdgeheugen moet.</p>

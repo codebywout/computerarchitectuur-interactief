@@ -82,7 +82,8 @@ deel(2, 'arrays', 'Arrays', {
       ${matrixfiguur([[1, 2, 3, 4], [5, 6, 7, 8]], [1, 2])}
       <p>Een rij telt 4 words, dus 16 bytes. Om bij m[1][2] te komen, sla je eerst één rij over en dan twee words. Dat is 1 · 16 + 2 · 4 = 24 bytes na het begin. In assembly doe je de formule twee keer, een keer voor de rij en een keer voor de kolom.</p>
       ${code(M)}
-      ${verloop(M, ['t0', 't1', 't2'])}
+      <p>Na de eerste drie instructies staat het beginadres 0x20000 in a0, 1 in a1 en 2 in a2. Daarna verloopt het zo.</p>
+      ${verloop(M.replace('  slli t0', 'reken:\n  slli t0'), ['t0', 't1', 't2'], { van: 'reken' })}
       <p>Vermenigvuldigen met 16 is vier plaatsen naar links schuiven, want 2⁴ = 16.</p>
       <p>Sommige computers eisen dat een word op een veelvoud van 4 begint, een <b>alignment restriction</b>. RISC-V eist dat niet, al is uitgelijnde data meestal wel sneller.</p>
       <p>Om alle elementen te doorlopen, wil je dezelfde instructies telkens opnieuw uitvoeren. Daarvoor moet het programma kunnen springen.</p>`);

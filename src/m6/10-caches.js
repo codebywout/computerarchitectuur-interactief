@@ -141,7 +141,7 @@ deel(6, 'schrijven', 'Misses en writes', {
       <p>Daarom komt er een <b>write buffer</b> bij, een kleine wachtrij. De processor legt de waarde erin en werkt verder. Is de rij vol, dan moet hij toch wachten. Schrijft een programma voortdurend sneller dan het geheugen kan volgen, dan helpt geen enkele buffer.</p>
       <h2>Welke is beter?</h2>
       <p>Write-through is eenvoudiger. Bij een miss mag je het oude block gewoon weggooien, want het hoofdgeheugen heeft alles al. Write-back spaart writes uit, maar moet een gewijzigd block eerst terugschrijven.</p>
-      <p>Een computer heeft vandaag meerdere processors, die samen één hoofdgeheugen gebruiken. Heeft elk een eigen cache, dan kan de ene nog een oude waarde zien terwijl de andere al een nieuwe schreef. Dat oplossen is een vak apart.</p>
+      <p>Een computer heeft vandaag meerdere processoren, die samen één hoofdgeheugen gebruiken. Heeft elk een eigen cache, dan kan de ene nog een oude waarde zien terwijl de andere al een nieuwe schreef. Dat oplossen is een vak apart.</p>
       ${extra(`<h2>Moet dit block terug?</h2>
       <p>Bij write-back moet de cache weten of een block gewijzigd is. Anders zou ze elk block moeten terugschrijven, ook als er enkel uit gelezen werd. Daarvoor krijgt elke plaats een extra bit, de <b>dirty bit</b>. Een store zet hem op 1. Komt er een nieuw block op die plaats, dan wordt hij weer 0.</p>
       <p>Neem de <a href="#m6-directmapped">direct-mapped cache met 8 plaatsen</a>. Words 22 en 14 horen allebei op plaats 6, dus ze gooien elkaar eruit. In het hoofdgeheugen is word 22 eerst 5 en word 14 is 3. De tabel toont plaats 6 na elke toegang, en rechts word 22 in het hoofdgeheugen.</p>
@@ -150,7 +150,7 @@ deel(6, 'schrijven', 'Misses en writes', {
       <p>Bij de derde toegang moet word 22 plaatsmaken voor word 14. De dirty bit is 1, dus schrijft de cache eerst de 9 terug. Pas daarna haalt ze word 14 op. Deed ze het omgekeerd, dan was de 9 voorgoed weg.</p>
       ${terugfiguur()}
       <p>Bij de vierde toegang moet word 14 weg. Zijn dirty bit is 0, dus het hoofdgeheugen heeft al dezelfde waarde. De cache overschrijft het zonder iets terug te schrijven. Word 22 komt terug binnen met de juiste waarde, 9.</p>
-      <p>Een miss kan bij write-back dus twee keer naar het hoofdgeheugen gaan, een keer om te schrijven en een keer om te lezen.</p>`)}`);
+      <p>Een miss kan bij write-back dus twee keer naar het hoofdgeheugen gaan, één keer om te schrijven en één keer om te lezen.</p>`)}`);
     kern(root, ['Bij een miss haalt de cache het block op, en doet de processor een <b>stall</b> van vaak honderden cycli.', '<b>Write-through</b>: elke store gaat ook naar het hoofdgeheugen. Eenvoudig, en altijd consistent.', '<b>Write-back</b>: het block gaat pas terug bij een eviction. Veel minder writes, maar ingewikkelder.', 'Een <b>write buffer</b> laat de processor verder werken terwijl er geschreven wordt.', `De <b>dirty bit</b> zegt of een block gewijzigd is. Enkel dan moet het bij een eviction terug. ${NIET}`]);
   },
 });

@@ -63,7 +63,7 @@ deel(8, 'cache', 'Cache-simulator', {
       const c = { sets: o.blokken / o.ways, ways: o.ways, woorden: o.woorden }, r = Cache.loop(c, a), b = Cache.bits(o), gezien = new Set(), vol = Cache.loop({ sets: 1, ways: o.blokken, woorden: o.woorden }, a, true), soort = r.map((s, i) => { const n = !gezien.has(s.blok); gezien.add(s.blok); return s.raak ? '' : n ? 'compulsory' : vol[i].raak ? 'conflict' : 'capacity'; });
       add(u, `<p>${aantal(c.sets, 'set', 'sets')}. Tag ${b.tag}, index ${b.n} en offset ${b.off} bits. Totale grootte: ${duizend(`${b.tot}`)} bits.</p>`);
       const h = add(u, '<div></div>'); stop = Cache.demoVan(h, c, a, { uitleg: (s, i) => `Adres ${s.adres}: block ${s.blok}, set ${s.index}, tag ${s.tag}, offset ${s.offset}. ${s.raak ? '<b>Hit.</b>' : `<b>Miss</b> (${soort[i]}).${s.verdrongen ? ` Vervangt het block met tag ${s.verdrongen.tag}.` : ''}`}` });
-      add(u, `<p style="margin-top:12px"><b>${Cache.missen(r)} misses</b> op ${a.length} toegangen: miss rate ${komma(Cache.missen(r) / a.length * 100, 1)} %.</p>`);
+      add(u, `<p style="margin-top:12px"><b>${Cache.missen(r)} misses</b> op ${a.length} toegangen: miss rate ${komma(Cache.missen(r) / a.length * 100, 1)}%.</p>`);
     };
     d.addEventListener('change', vers);
     $('[data-w]', d).addEventListener('click', () => { const kern = Array.from({ length: 4 }, () => Math.floor(Math.random() * 200)); $('[data-a]', d).value = Array.from({ length: 10 }, () => Math.random() < .55 ? kern[Math.floor(Math.random() * 4)] + Math.floor(Math.random() * 4) : Math.floor(Math.random() * 200)).join(', '); vers(); });

@@ -141,7 +141,7 @@ deel(3, 'pointerrekenen', 'Rekenen met pointers', {
       <h2>Arrays en pointers zijn bijna hetzelfde</h2>
       <p>Gebruik je de naam van een array in een berekening, dan maakt C er een pointer naar het eerste element van. In het Engels zegt men dat de array <b>decays</b>. Daardoor is <code>a + i</code> het adres van element i, en <code>a[i]</code> is per definitie <code>*(a + i)</code>. Een array kan je dus op twee manieren doorlopen.</p>
       ${naast('int sum(int *a, int n) {\n    int s = 0;\n    for (int i = 0; i < n; i++)\n        s = s + a[i];\n    return s;\n}', 'int sum(int *a, int n) {\n    int s = 0;\n    for (int *p = a; p < a + n; p++)\n        s = s + *p;\n    return s;\n}', 'Met een index', 'Met een pointer')}
-      <p>Rechts begint p bij het eerste element. Elke ronde schuift hij één element op, tot hij voorbij het laatste wijst.</p>
+      <p>In de tweede versie begint p bij het eerste element. Elke ronde schuift hij één element op, tot hij voorbij het laatste wijst.</p>
       <p>Je ziet ook dat <code>sum</code> een pointer krijgt en geen kopie van de array. Schrijf je de parameter als <code>int a[]</code>, dan betekent dat precies hetzelfde. De functie weet daardoor niet hoe lang de array is. Je geeft de lengte apart mee, zoals <code>n</code> hier, of je duidt het einde aan. Dat laatste doet C bij strings, met de byte 0.</p>
       ${extra(`<h2>Welke manier is sneller?</h2>
       <p>Het boek vergelijkt twee functies die een array van ints op 0 zetten. De array begint op het adres in a0, en a1 bevat het aantal elementen. We nemen aan dat er minstens één is.</p>

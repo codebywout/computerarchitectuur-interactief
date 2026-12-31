@@ -25,7 +25,7 @@ deel(2, 'locks', 'Synchronisatie', {
   nietles: 'De les noemt enkel het probleem, en zegt dat het vak besturingssystemen de rest behandelt (02 Les 2, 1:21:57–1:22:52). De uitleg hieronder komt uit het boek.',
   bouw(root) {
     tekst(root, `<p>De slides verwijzen hiervoor naar het boek, en in het vak besturingssystemen komt het uitgebreid terug. Hier volstaat het dat je het probleem en één oplossing begrijpt.</p>
-      <p>1 optellen bij een getal in het geheugen kost drie instructies: een load, een add en een store. Doen processor A en B dat tegelijk, dan kunnen hun stappen door elkaar lopen.</p>
+      <p>Een getal in het geheugen met 1 verhogen kost drie instructies: een load, een add en een store. Doen processor A en B dat tegelijk, dan kunnen hun stappen door elkaar lopen.</p>
       ${tabel(['Stap', 'Processor A', 'Processor B', 'Teller'], [['1', '<code>lw</code>: leest 5', '', 5], ['2', '', '<code>lw</code>: leest ook 5', 5], ['3', '<code>addi</code>: maakt 6', '', 5], ['4', '<code>sw</code>: schrijft 6', '', '<b>6</b>'], ['5', '', '<code>addi</code>: maakt 6', 6], ['6', '', '<code>sw</code>: schrijft 6', 6]])}
       <p>B rekent verder met een waarde die intussen verouderd is, en schrijft over het resultaat van A. Dit heet een <b>data race</b>. Twee stukken programma gebruiken tegelijk dezelfde plaats in het geheugen, minstens één ervan schrijft, en de volgorde ligt niet vast. Vaak loopt het toevallig goed, en dat maakt zulke fouten moeilijk te vinden.</p>
       <h2>Een slot op de deur</h2>

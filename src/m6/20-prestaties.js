@@ -12,7 +12,7 @@ deel(6, 'performance', 'Wat kost een miss?', {
       <p>Elke instructie moet opgehaald worden, dus dat zijn ${getal(N)} toegangen. Daarnaast zijn er ${getal(N * .36)} toegangen tot data.</p>
       ${tabel(['', 'Toegangen', 'Misses', 'Cycli'], [['Uitvoeren', '', '', getal(N * cpi)], ['Instructies ophalen', getal(N), getal(haal), getal(haal * 100)], ['Data', getal(N * .36), getal(dat), getal(dat * 100)], ['<b>Samen</b>', '', getal(haal + dat), `<b>${getal(tot)}</b>`]])}
       <p>Bij het ophalen zijn er ${getal(N)} × 0,02 = ${getal(haal)} misses, en die kosten elk 100 cycli. Bij de data zijn het er ${getal(N * .36)} × 0,04 = ${getal(dat)}. De eerste rij is het werk zelf, met 2 cycli per instructie.</p>
-      <p>De echte CPI is dus ${getal(tot)} / ${getal(N)} = ${komma(tot / N)}. Met een cache die nooit mist, zou hetzelfde programma ${komma(tot / N / cpi)} keer sneller zijn. Van alle tijd gaat ${Math.round(stall / tot * 100)}% naar wachten.</p>
+      <p>De echte CPI is dus ${getal(tot)} / ${getal(N)} = ${komma(tot / N)}. Met een cache die nooit mist, zou hetzelfde programma ${komma(tot / N / cpi)} keer zo snel zijn. Van alle tijd gaat ${Math.round(stall / tot * 100)}% naar wachten.</p>
       <p>Maak je enkel de processor sneller, dan wordt dat aandeel nog groter. Met een CPI van 1 blijven de ${getal(stall)} wachtcycli bestaan, en is wachten ${Math.round(stall / (N + stall) * 100)}% van de tijd. Dat is de wet van Amdahl uit module 1.</p>
       <h2>Wat de vuistregel niet ziet</h2>
       <p>De formule telt enkel misses. Een grotere cache mist minder, maar zoeken in een grotere tabel duurt langer. Dan stijgt de hit time, en die staat niet in de formule.</p>
@@ -65,10 +65,10 @@ deel(6, 'multilevel', 'Een cache achter de cache', {
       <p>Nu komt er een L2 bij, die in 20 cycli antwoordt. Van de ${a} misses vindt ze er ${a - b}. De overige ${b} moeten toch naar het hoofdgeheugen. Boven de pijlen staat hoeveel instructies er zo ver raken.</p>
       ${niveaus([N, a, b])}
       ${tabel(['Cycli voor 1000 instructies', 'Enkel L1', 'L1 en L2'], [['Uitvoeren', getal(N), getal(N)], ['Wachten op L2', '', `${a} × 20 = ${a * 20}`], ['Wachten op DRAM', `${a} × 400 = ${getal(a * 400)}`, `${b} × 400 = ${getal(b * 400)}`], ['<b>Samen</b>', `<b>${getal(een)}</b>`, `<b>${getal(twee)}</b>`], ['CPI', komma(een / N), komma(twee / N)]])}
-      <p>De processor is ${komma(een / N)} / ${komma(twee / N)} = ${komma(een / twee, 1)} keer sneller. De ${b} instructies die ver moeten gaan, wachten eerst op L2 en dan nog op DRAM. Daarom tellen ze in beide rijen mee.</p>
+      <p>De processor is ${komma(een / N)} / ${komma(twee / N)} = ${komma(een / twee, 1)} keer zo snel. De ${b} instructies die ver moeten gaan, wachten eerst op L2 en dan nog op DRAM. Daarom tellen ze in beide rijen mee.</p>
       <h2>Elk een eigen taak</h2>
       <p>Met twee niveaus moet geen van beide alles goed kunnen. L1 wordt bij elke toegang gebruikt, dus telt vooral haar <b>hit time</b>. Ze is klein en eenvoudig.</p>
-      <p>L2 komt enkel aan de beurt na een miss, dus mag ze trager zijn. Voor haar telt de <b>miss rate</b>, want wie ook daar mist, moet naar het trage geheugen. Ze is veel groter, met vaak grotere blocks en meer ways. Veel processors hebben daarachter nog een L3.</p>`);
+      <p>L2 komt enkel aan de beurt na een miss, dus mag ze trager zijn. Voor haar telt de <b>miss rate</b>, want wie ook daar mist, moet naar het trage geheugen. Ze is veel groter, met vaak grotere blocks en meer ways. Veel processoren hebben daarachter nog een L3.</p>`);
     kern(root, ['Een <b>multilevel cache</b> verlaagt de miss penalty: na een miss in L1 heeft L2 het block vaak wel.', '<b>L1</b> is klein en moet een korte hit time hebben.', '<b>L2</b> is groter en moet een lage miss rate hebben.', 'Een miss in beide niveaus kost de tijd van L2 én die van het hoofdgeheugen.']);
   },
 });

@@ -28,7 +28,7 @@ deel(5, 'pipelining', 'Instructies overlappen', {
       <p>Eén losse <code>lw</code> wordt zelfs trager, want 5 × 200 = 1000 ps in plaats van 800. Pipelining verbetert dus niet de tijd per instructie, maar de <b>throughput</b>. Dat is het aantal instructies dat per seconde klaarkomt, een begrip uit module 1.</p>
       <h2>RISC-V is hiervoor ontworpen</h2>
       <p>Alle instructies zijn even lang, dus ophalen lukt altijd in één stage. De registernummers staan altijd op dezelfde plaats, dus kan ID meteen lezen. Enkel loads en stores gebruiken het data memory, dus volstaat één stage daarvoor.</p>
-      <p>Bij x86 is dat anders. Een instructie telt daar 1 tot 15 bytes, en een optelling mag haar getallen uit het geheugen halen. Die processors vertalen elke instructie eerst naar eenvoudigere, en sturen die door een pipeline.</p>`);
+      <p>Bij x86 is dat anders. Een instructie telt daar 1 tot 15 bytes, en een optelling mag haar getallen uit het geheugen halen. Die processoren vertalen elke instructie eerst naar eenvoudigere, en sturen die door een pipeline.</p>`);
     kern(root, ['<b>Pipelining</b>: begin aan de volgende instructie zodra de eerste stage vrij is.', 'De vijf stages zijn <b>IF</b>, <b>ID</b>, <b>EX</b>, <b>MEM</b> en <b>WB</b>.', 'De traagste stage bepaalt de klokcyclus.', 'n instructies kosten n + 4 cycli, als er niemand moet wachten.', 'De <b>throughput</b> stijgt. Eén instructie wordt niet sneller, eerder trager.']);
   },
 });

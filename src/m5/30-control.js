@@ -52,11 +52,11 @@ deel(5, 'voorspellen', 'Beter gokken', {
       <p>Enkel de laatste ronde van elke lus blijft fout. Dat is ${N(twee)} fout op ${echt.length}, tegenover ${N(een)} met één bit.</p>`, 'uit het boek; de slides noemen enkel de naam 1-bit predictor')}
       <h2>Nog beter</h2>
       <p>Tot nu toe keken we naar één branch apart. Dat is een <b>lokale</b> predictor. Een <b>globale</b> predictor kijkt naar alle branches van het programma samen. Dat helpt, want soms hangt een branch af van wat een andere net deed.</p>
-      <p>Een <b>correlating predictor</b> combineert beide. Een <b>tournament predictor</b> heeft er meerdere, en volgt per branch degene die tot nu toe het vaakst juist was. Zo halen processors vandaag meer dan 90% juist.</p>
+      <p>Een <b>correlating predictor</b> combineert beide. Een <b>tournament predictor</b> heeft er meerdere, en volgt per branch degene die tot nu toe het vaakst juist was. Zo halen processoren vandaag meer dan 90% juist.</p>
       <p>Wat levert dat op? Stel dat 20% van de instructies een branch is, dat 10% daarvan fout voorspeld wordt, en dat een fout één cyclus kost.</p>
       <p class="formule">CPI = 1 + 0,20 × 0,10 × 1 = ${komma(1 + .2 * .1, 2)}</p>
-      <p>Branches kosten dan nog bijna niets. In een lange pipeline kost een fout veel meer cycli, en telt elke procent.</p>`);
-    kern(root, ['<b>Dynamic branch prediction</b> voorspelt op basis van wat een branch vroeger deed.', `1 bit gaat bij een lus twee keer fout: bij de laatste ronde en bij de eerste van de volgende keer. ${NIET}`, `Met 2 bits moet de voorspelling twee keer na elkaar fout zijn voor ze omslaat. ${NIET}`, 'Een <b>lokale</b> predictor kijkt naar één branch, een <b>globale</b> naar alle branches samen.', 'Een foute voorspelling kost tijd, maar geeft nooit een fout resultaat.']);
+      <p>Branches kosten dan nog bijna niets. In een lange pipeline kost een fout veel meer cycli, en telt elk procent.</p>`);
+    kern(root, ['<b>Dynamic branch prediction</b> voorspelt op basis van wat een branch vroeger deed.', `1 bit gaat bij een lus twee keer fout: bij de laatste ronde en bij de eerste van de volgende keer. ${NIET}`, `Met 2 bits gooit één uitzondering een zekere voorspelling niet om. ${NIET}`, 'Een <b>lokale</b> predictor kijkt naar één branch, een <b>globale</b> naar alle branches samen.', 'Een foute voorspelling kost tijd, maar geeft nooit een fout resultaat.']);
   },
 });
 
@@ -71,7 +71,7 @@ deel(5, 'exceptions', 'Als er iets misgaat', {
       <p>De processor springt naar de <b>exception handler</b>, een stuk code van het besturingssysteem. Dat lijkt op een functieoproep. Alleen heeft het programma niets voorbereid. Het heeft geen argumenten klaargezet en geen registers bewaard, want het wist van niets.</p>
       <p>De hardware bewaart daarom zelf wat nodig is, in twee aparte registers waar een gewoon programma niet aan kan.</p>
       ${tabel(['Register', 'Bevat', 'Lijkt op'], [['<b>SEPC</b>', 'adres van de instructie', 'het return address in ra'], ['<b>SCAUSE</b>', 'de oorzaak, als getal', 'een argument']])}
-      <p>SEPC staat voor supervisor exception program counter, en SCAUSE voor supervisor exception cause. Met supervisor bedoelt men hier het besturingssysteem. Daarna wordt de PC het adres van de handler. Het boek neemt daarvoor een vast adres, <code>1C090000</code> in hexadecimaal. In echte processors staat dat adres in een register dat het besturingssysteem invult.</p>
+      <p>SEPC staat voor supervisor exception program counter, en SCAUSE voor supervisor exception cause. Met supervisor bedoelt men hier het besturingssysteem. Daarna wordt de PC het adres van de handler. Het boek neemt daarvoor een vast adres, <code>1C090000</code> in hexadecimaal. In echte processoren staat dat adres in een register dat het besturingssysteem invult.</p>
       <p>Het kan ook anders. Bij <b>vectored interrupts</b> heeft elke oorzaak een eigen adres. De handler moet dan niet meer opzoeken wat er gebeurd is.</p>
       <p>De handler beslist wat er volgt. Bij een onbestaande instructie stopt hij meestal het programma. Na een toetsaanslag keert hij terug via het adres in SEPC. Het programma mag dan niets gemerkt hebben.</p>
       <h2>In een pipeline</h2>

@@ -56,7 +56,7 @@ deel(1, 'soorten', 'Soorten computers', {
   bron: 'Aanvulling uit het boek §1.1',
   nietles: 'Dit onderdeel staat enkel in het boek.',
   bouw(root) {
-    tekst(root, `<p>De meeste computers zitten verstopt in een ander toestel. Ze gebruiken allemaal dezelfde technologie, maar elk soort dient een ander doel. Daarom letten de ontwerpers telkens op iets anders.</p>
+    tekst(root, `<p>De meeste computers zitten verstopt in een ander toestel. Ze gebruiken allemaal dezelfde technologie, maar elke soort dient een ander doel. Daarom letten de ontwerpers telkens op iets anders.</p>
       ${tabel(['Soort', 'Waarvoor?', 'Wat telt?'], [
         ['<b>Personal computer</b> (PC)', 'één gebruiker, met programma’s van allerlei makers', 'goede prestaties voor een lage prijs'],
         ['<b>Server</b>', 'veel gebruikers tegelijk, via een netwerk', 'veel werk aankunnen en niet uitvallen (<b>dependability</b>)'],

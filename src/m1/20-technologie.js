@@ -26,7 +26,7 @@ deel(1, 'evolutie', 'Wat blijft en wat verandert', {
         ['ISA', 'Nieuwe ISA’s zien het geheugen nog altijd als één rij bytes, en ze rekenen, laden, bewaren en springen zoals de oude.'],
         ['Hardware description language', 'Verilog komt uit de jaren 1980 en is nog altijd de meest gebruikte. VHDL lijkt er sterk op.']])}
       <h2>Wat er wel verandert</h2>
-      <p>Hoe kan alles een miljard keer sneller worden terwijl die lagen gelijk blijven? De grootste winst zit eronder, in de technologie. Een schakeling bestaat uit schakelaars die je met een spanning aan- en uitzet. In 1951 was zo’n schakelaar een <b>vacuum tube</b>, een soort lamp. Nu is het een transistor. Voor wie de schakeling beschrijft, maakt dat geen verschil. Voor de prijs wel.</p>
+      <p>Hoe kan alles een miljard keer zo snel worden terwijl die lagen gelijk blijven? De grootste winst zit eronder, in de technologie. Een schakeling bestaat uit schakelaars die je met een spanning aan- en uitzet. In 1951 was zo’n schakelaar een <b>vacuum tube</b>, een soort lamp. Nu is het een transistor. Voor wie de schakeling beschrijft, maakt dat geen verschil. Voor de prijs wel.</p>
       ${tabel(['Jaar', 'Technologie', 'Prestatie per kost'], [[1951, 'vacuum tube', '1'], [1965, 'transistor', '35'], [1975, 'integrated circuit: veel transistoren op één chip', '900'], [1995, 'very large-scale integrated circuit', '2 400 000'], [2020, 'ultra large-scale integrated circuit', '500 000 000 000']])}
       <p>Transistoren werden niet enkel goedkoper, maar ook kleiner. In 1965 voorspelde Gordon Moore dat het aantal op een chip elk jaar zou verdubbelen. Tien jaar later maakte hij daar elke twee jaar van, en dat is de bekende <b>wet van Moore</b>. Wat dat betekent, zie je aan een voorbeeld. Begin met een chip van 1 miljoen transistoren. In 20 jaar passen 10 verdubbelingen, en ${macht(2, 10)} = ${2 ** 10}. Je eindigt dus met ruim 1 miljard transistoren.</p>
       <p>De voorspelling klopte ongeveer vijftig jaar. Tegenwoordig gaat het trager, en een transistor wordt niet meer bij elke generatie goedkoper, omdat de fabrieken zo duur geworden zijn. Chips blijven wel verbeteren, alleen minder snel.</p>
@@ -85,7 +85,7 @@ function intelStaven() {
 }
 
 deel(1, 'powerwall', 'De power wall en multi-core', {
-  lead: 'Lange tijd werden processors sneller doordat hun klok steeds sneller tikte. Op een bepaald moment lukte dat niet meer, en sindsdien zet men meerdere processors op één chip.',
+  lead: 'Lange tijd werden processoren sneller doordat hun klok steeds sneller tikte. Op een bepaald moment lukte dat niet meer, en sindsdien zet men meerdere processoren op één chip.',
   bron: 'Opname 01 Les 1, 50:13–53:17 · slides 1, p. 13, 21 en 22 · boek §1.7 en §1.8',
   bouw(root) {
     const oud = INTEL[0], nu = INTEL.at(-1);
@@ -107,7 +107,7 @@ deel(1, 'powerwall', 'De power wall en multi-core', {
       <h2>Dan maar meer processoren</h2>
       <p>De tabel toont hoe de vooruitgang van één processor hierdoor stilviel.</p>
       ${tabel(['Periode', 'Sneller per jaar', 'Dubbel zo snel na'], [['tot 1986', 25], ['1986 tot 2003', 52], ['2003 tot 2011', 23], ['2011 tot 2015', 12], ['sinds 2015', 3.5]].map(([p, g]) => [p, `${komma(g, 1)}%`, `${komma(Math.log(2) / Math.log(1 + g / 100), 1)} jaar`]))}
-      <p>Daarom zet men sinds 2006 meerdere processoren op één chip. Elke processor heet dan een <b>core</b>, en het geheel een <b>multicore microprocessor</b>. Een quadcore heeft er vier. Ook supercomputers blijven zo vooruitgaan. De snelste van 2024, El Capitan, had volgens de les ongeveer een miljoen processoren en tien miljoen grafische processoren (<b>GPU’s</b>).</p>
+      <p>Daarom zet men sinds 2006 meerdere processoren op één chip. Elke processor heet dan een <b>core</b>, en het geheel een <b>multicore microprocessor</b>. Een quadcore heeft er vier. Ook supercomputers blijven zo vooruitgaan. De snelste van 2024, El Capitan, telde ongeveer een miljoen gewone cores en tien miljoen cores in grafische processoren (<b>GPU’s</b>). In de les heten die kortweg processoren en GPU’s.</p>
       ${extra(`<p>Voor programmeurs is dat een grote verandering. Vroeger liep je programma op een nieuwe computer vanzelf sneller. Nu moet je het werk zelf over de cores verdelen. Vergelijk het met acht journalisten die samen één artikel schrijven. Acht keer zo snel gaat het zelden, om vier redenen.</p>
       ${tabel(['Probleem', 'Bij het artikel'], [
         ['<b>scheduling</b>', 'Iemand moet beslissen wie wat doet, en wanneer.'],

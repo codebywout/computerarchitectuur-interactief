@@ -28,7 +28,7 @@ deel(4, 'svcombi', 'Valkuilen in combinational code', {
       <h2>Een vergeten geval</h2>
       <p>Een <code>if</code> met een <code>else</code> wordt een mux. Maar wat wordt een <code>if</code> zonder <code>else</code>?</p>
       ${naast('always_comb\n  if (add) z = x + y;', 'always_comb begin\n  z = x - y;\n  if (add) z = x + y;\nend', 'Fout', 'Juist')}
-      <p>Links staat niet wat z is als add 0 is. Het circuit moet dan de vorige waarde van z onthouden, en zo krijg je ongewild een latch. Rechts krijgt z eerst een standaardwaarde. Omdat <code>=</code> regel per regel werkt, kan de <code>if</code> die daarna nog vervangen. Begin elk <code>always_comb</code>-blok met zulke standaardwaarden, en je vergeet nooit een geval.</p>
+      <p>In de foute versie staat niet wat z is als add 0 is. Het circuit moet dan de vorige waarde van z onthouden, en zo krijg je ongewild een latch. In de juiste krijgt z eerst een standaardwaarde. Omdat <code>=</code> regel per regel werkt, kan de <code>if</code> die daarna nog vervangen. Begin elk <code>always_comb</code>-blok met zulke standaardwaarden, en je vergeet nooit een geval.</p>
       <p>Bij een reeks <code>else if</code> wint de eerste voorwaarde die waar is. Dat worden muxen na elkaar, zoals bij de <a href="#m4-registers">flip-flop met enable en reset</a>, en dus een lang pad.</p>
       ${extra(`<p>Weet je dat er altijd precies één geval past, schrijf dan <code>unique case</code>. De tool mag dan één grote mux maken, en de simulator waarschuwt als het toch niet klopt. De gids raadt ook <code>casez</code> af, en gebruikt <code>case (x) inside</code> voor hetzelfde.</p>`, 'uit de gids over SystemVerilog')}
       <h2>Eén module voor elke breedte</h2>
@@ -36,7 +36,7 @@ deel(4, 'svcombi', 'Valkuilen in combinational code', {
       ${code('module adder #(parameter N = 32) (\n  input  logic [N-1:0] a, b,\n  output logic [N-1:0] y\n);\n  assign y = a + b;\nendmodule')}
       ${code('adder          a32(p, q, r); // 32\nadder #(.N(8)) a8(s, t, u);  // 8')}
       <p>Een <code>localparam</code> is een constante binnen de module, die je van buitenaf niet kan veranderen.</p>`, 'uit de gids over SystemVerilog')}`);
-    kern(root, ['<code>&amp;</code> werkt bit per bit, <code>&amp;&amp;</code> geeft waar of onwaar.', 'Een breder signaal wordt aangevuld met nullen. Sign extension schrijf je zelf.', 'Begin <code>always_comb</code> met standaardwaarden, dan krijg je geen ongewilde latch.']);
+    kern(root, ['<code>&amp;</code> werkt bit per bit, <code>&amp;&amp;</code> geeft waar of onwaar.', 'Ken je een smal signaal toe aan een breder, dan komen er links nullen bij. Sign extension schrijf je zelf.', 'Begin <code>always_comb</code> met standaardwaarden, dan krijg je geen ongewilde latch.']);
   },
 });
 
@@ -57,7 +57,7 @@ deel(4, 'svseq', 'Toestand en logica uit elkaar houden', {
       <h2>Twee blokken, één klok</h2>
       <p>Schrijf je in verschillende blokken, dan is <code>&lt;=</code> nog belangrijker.</p>
       ${naast('always_ff @(posedge clk)\n  a = b;\nalways_ff @(posedge clk)\n  b = a;', 'always_ff @(posedge clk)\n  a <= b;\nalways_ff @(posedge clk)\n  b <= a;', 'Fout', 'Juist')}
-      <p>De twee blokken reageren op dezelfde flank. Links ligt niet vast welk blok eerst loopt, en het resultaat hangt daarvan af. Dat heet een <b>race condition</b>. Rechts lezen ze allebei eerst de oude waarde, en wisselen a en b altijd. Geef een signaal ook nooit in twee blokken een waarde.</p>
+      <p>De twee blokken reageren op dezelfde flank. In de foute versie ligt niet vast welk blok eerst loopt, en het resultaat hangt daarvan af. Dat heet een <b>race condition</b>. In de juiste lezen ze allebei eerst de oude waarde, en wisselen a en b altijd. Geef een signaal ook nooit in twee blokken een waarde.</p>
       <h2>Een reset die niet wacht</h2>
       <p>Onze reset werkt pas op de volgende flank. De gids gebruikt meestal een <b>asynchronous reset</b>, die meteen werkt. Daarvoor zet je <code>rst</code> mee in de lijst van signalen waarop het blok reageert.</p>
       ${code('always_ff @(posedge clk, posedge rst)\n  if (rst) q <= 0;\n  else     q <= d;')}
@@ -111,7 +111,7 @@ deel(4, 'svgeheugen', 'Geheugen beschrijven', {
       <p>Stel dat 10 op adres 0 staat en 20 op adres 1. We lezen enkel, en veranderen het adres.</p>
       ${golf([{ naam: 'clk', klok: true }, { naam: 'addr', bus: w.map(String) }, { naam: 'zonder', bus: r, cls: 'uit' }, { naam: 'op flank', bus: ['X', ...r], na: true, cls: 'uit' }], { n: 5, B: 66, aria: 'Zonder klok volgt de waarde meteen op het adres, anders pas na de flank' })}
       <p>Zonder klok staat de waarde er zodra het adres verandert. Op de flank komt ze pas later. In cyclus 2 vraag je adres 1, en 20 verschijnt na flank 2.</p>
-      <p>De registers van een processor lees je zonder klok, want je hebt hun waarde nodig in dezelfde cyclus. Zo’n groep registers heet een <b>register file</b>. Grote geheugens op een chip (<b>RAM</b>) werken op de flank. Ze nemen veel minder plaats in dan flip-flops. Om er een te krijgen, volg je precies de rechtse code, in een aparte module.</p>
+      <p>De registers van een processor lees je zonder klok, want je hebt hun waarde nodig in dezelfde cyclus. Zo’n groep registers heet een <b>register file</b>. Grote geheugens op een chip (<b>RAM</b>) werken op de flank. Ze nemen veel minder plaats in dan flip-flops. Om er een te krijgen, volg je precies de code met lezen op de flank, in een aparte module.</p>
       <h2>Register x0</h2>
       <p>In RISC-V geeft x0 altijd 0. Dat los je op bij het lezen. Is het registernummer 0, dan geef je 0 in plaats van de inhoud. In de code is <code>rf</code> de array met de 32 registers. <code>ra1</code> (read address) is het nummer van het register dat je leest, en <code>rd1</code> de waarde die eruit komt.</p>
       ${code("assign rd1 =\n  (ra1 != 5'b0) ? rf[ra1] : 32'b0;")}

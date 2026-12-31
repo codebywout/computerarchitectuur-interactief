@@ -83,7 +83,7 @@ deel(5, 'hazardspeler', 'Forwarding en stalls in werking', {
       }, 3500);
     });
     tekst(root, `<h2>Een waarde doorgeven</h2>
-      <p>Ga bij ‘Forwarding’ naar cyclus 3. De <code>and</code> leest x2 in ID en krijgt nog de oude 10. In cyclus 4 zit ze in EX, en de <code>sub</code> in MEM. De forwarding unit ziet dat rd in EX/MEM gelijk is aan rs1 in ID/EX, en zet <code>ForwardA</code> op 10. De ALU rekent dus met −20, en de 10 telt niet meer mee.</p>
+      <p>Ga bij ‘Forwarding’ naar cyclus 3. De <code>and</code> leest x2 in ID en krijgt nog de oude 10. In cyclus 4 zit hij in EX, en de <code>sub</code> in MEM. De forwarding unit ziet dat rd in EX/MEM gelijk is aan rs1 in ID/EX, en zet <code>ForwardA</code> op 10. De ALU rekent dus met −20, en de 10 telt niet meer mee.</p>
       <p>In cyclus 5 heeft de <code>or</code> x2 nodig als tweede getal. De <code>sub</code> is ondertussen in WB, dus wordt <code>ForwardB</code> 01. De waarde komt nu uit MEM/WB. Ze loopt over dezelfde draad die ook naar de register file gaat.</p>
       <h2>Een bubble maken</h2>
       <p>Bij ‘Load-use’ grijpt in cyclus 3 de hazard detection unit in. De <code>lw</code> zit in EX, en de <code>and</code> in ID wil x2 lezen. De PC en IF/ID worden geel, want ze houden op de flank hun oude waarde.</p>

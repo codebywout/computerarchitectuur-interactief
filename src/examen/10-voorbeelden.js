@@ -42,7 +42,7 @@ deel(7, 'kennen', 'Wat moet je wel en niet kennen?', {
       <p>Bij deze onderwerpen zegt de docent of een slide dat ze niet nodig zijn, of dat het vak er niet op ingaat. De laatste kolom zegt wat je er wel van moet weten.</p>
       ${tabel(['Module', 'Niet nodig', 'Wat wel volstaat'], [
         ['1', `Technologie in detail${b('slides 1, p. 16')}`, 'Transistoren werden steeds kleiner en goedkoper.'],
-        ['2', `Assembly van Intel, ARM en andere processors${b('02 Les 1, 18:20–18:56')}`, 'RISC-V'],
+        ['2', `Assembly van Intel, ARM en andere processoren${b('02 Les 1, 18:20–18:56')}`, 'RISC-V'],
         ['2', `De C-extensie, die instructies korter maakt${b('02 Les 2, 1:20:55 · slides 2, p. 66')}`, 'Instructies van 32 bits'],
         ['2', `Hardware die met kommagetallen rekent${b('02 Les 4, 7:00')}`, 'Hoe een kommagetal in bits staat'],
         ['2', `Robuuste numerieke programma’s schrijven${b('slides 2, p. 61')}`, 'Overflow, underflow en afronding bestaan.'],
@@ -54,7 +54,7 @@ deel(7, 'kennen', 'Wat moet je wel en niet kennen?', {
         ['4', `Het precieze verschil tussen <code>x</code> en <code>z</code>${b('04 Les 2, 27:11')}`, '<code>x</code> is niet geïnitialiseerd, <code>z</code> is nergens mee verbonden.'],
         ['5', `Hoe je de beslissing van een branch in ID uitwerkt${b('05 Les 2, 1:58:39 en 2:02:13 · slides 5, p. 78')}`, 'De beslissing valt in ID, en dat spaart cycli uit.'],
         ['5', `Vectored interrupts${b('05 Les 2, 2:19:36')}`, 'Eén vast adres voor de exception handler'],
-        ['5', `Privilege levels bij <code>ecall</code>${b('05 Les 2, 2:12:22')}`, 'Een <code>ecall</code> lijkt op een synchrone exception.'],
+        ['5', `Privilege levels bij <code>ecall</code>${b('05 Les 2, 2:12:22')}`, 'Een <code>ecall</code> werkt zoals een synchronous exception.'],
         ['6', `De hardware van een cache controller bij een miss${b('06 Les 1, 42:21–42:49')}`, 'De stappen die bij een miss gebeuren'],
         ['–', `GPU’s en andere versnellers, multithreading en beveiliging${b('06 Les 1, 1:26:53–1:30:20 · slides 7, p. 6')}`, 'Er was geen tijd voor.']])}
       <h2>Dit moet je in grote lijnen kennen</h2>
@@ -77,12 +77,12 @@ deel(7, 'kennen', 'Wat moet je wel en niet kennen?', {
       <h2>Twijfelgevallen</h2>
       <p>Op vier onderwerpen gaat de les niet dieper in, terwijl ze wel in een opgegeven paragraaf van het boek staan. Leer er minstens de definitie van, of vraag het na.</p>
       ${tabel(['Onderwerp', 'Wat de les zegt', 'Boek'], [
-        ['<a href="#m2-locks">Synchronisatie</a> en de A-extensie', `Komt in het vak besturingssystemen.${b('02 Les 2, 1:21:57–1:22:24')}`, '§2.11'],
-        ['Technieken voor <a href="#m3-java">dynamic linking</a>', `Komen in het vak besturingssystemen.${b('03 Les 3, 1:51:11–1:51:35')}`, '§2.12'],
+        ['<a href="#m2-locks">Synchronisatie</a> en de A-extensie', `Komt aan bod in het vak Besturingssystemen.${b('02 Les 2, 1:21:57–1:22:24')}`, '§2.11'],
+        ['Technieken voor <a href="#m3-java">dynamic linking</a>', `Komen aan bod in het vak Besturingssystemen.${b('03 Les 3, 1:51:11–1:51:35')}`, '§2.12'],
         ['Hoe een <a href="#m5-voorspellen">branch predictor</a> werkt', `De les noemt enkele soorten, maar maakt er verder abstractie van.${b('05 Les 2, 2:03:32–2:04:51')}`, '§4.9'],
         ['De compiler die <a href="#m5-hazards">data hazards</a> vermijdt', `Is geen onderdeel van dit vak.${b('05 Les 2, 1:23:32')}`, '§4.6']])}
       <h2>Hoe zeker is dit?</h2>
-      <p>Dit is geen officiële lijst. Ze is gemaakt door met zoektermen te zoeken in automatische transcripties, dus er kan een uitspraak ontbreken. Een onderwerp dat hier niet staat, hoort gewoon bij de leerstof als het in de les of in de opgegeven paragrafen voorkomt. Spreekt het overzicht op Toledo deze pagina tegen, volg dan Toledo.</p>`);
+      <p>Dit is geen officiële lijst. Ze is gemaakt door automatische transcripties te doorzoeken, dus er kan een uitspraak ontbreken. Een onderwerp dat hier niet staat, hoort gewoon bij de leerstof als het in de les of in de opgegeven paragrafen voorkomt. Spreekt het overzicht op Toledo deze pagina tegen, volg dan Toledo.</p>`);
   },
 });
 

@@ -51,7 +51,7 @@ deel(5, 'dynamisch', 'De processor kiest zelf', {
       const n = Math.max(...P.map(p => p.c));
       return { n, aria: P.map(p => `${p.t} rekent tot cyclus ${p.e} en wordt weggeschreven in cyclus ${p.c}`).join('. ') + '.', rijen: P.map(p => [p.t.split(',')[0], Array.from({ length: p.c }, (_, k) => k + 1).map(c => c < p.s ? [c, 'wacht', 'geel'] : c <= p.e ? [c, 'rekent', 'blauw'] : c < p.c ? [c, 'klaar'] : [c, 'commit', 'groen'])]) };
     })();
-    tekst(root, `<p>Dat heet <b>dynamic multiple issue</b>, en een processor die het doet is <b>superscalar</b>. De processors in je laptop en je telefoon werken zo. In elke cyclus kijkt de hardware hoeveel instructies er samen kunnen starten.</p>
+    tekst(root, `<p>Dat heet <b>dynamic multiple issue</b>, en een processor die het doet is <b>superscalar</b>. De processoren in je laptop en je telefoon werken zo. In elke cyclus kijkt de hardware hoeveel instructies er samen kunnen starten.</p>
       <p>In de eenvoudigste vorm blijft de volgorde van het programma behouden. Er starten dan nul, één of meer instructies per cyclus. Moet de oudste wachten, dan wacht alles erachter mee. De compiler blijft hier erg belangrijk, want hij moet zorgen dat instructies die na elkaar staan, ook samen kunnen.</p>
       <h2>Voorbijsteken</h2>
       <p>Vaak gaat men een stap verder. Neem deze vier instructies.</p>
@@ -72,7 +72,7 @@ deel(5, 'dynamisch', 'De processor kiest zelf', {
       <h2>Verder kijken dan je weet</h2>
       <p>Twee dingen beperken hoeveel instructies er samen kunnen. Bij een <b>data dependency</b> heeft een instructie het resultaat van een andere nodig. Bij een <b>control dependency</b> hangt het van een branch af of ze wel uitgevoerd moet worden. Voor beide kan een gok helpen.</p>
       <p>Om genoeg instructies te vinden, moet de processor ook voorbij een branch kijken. Hij voorspelt de uitkomst en rekent al verder. Werken op basis van een gok heet <b>speculation</b>. Hij kan ook gokken dat een load een ander adres leest dan de store ervoor.</p>
-      <p>Was de gok fout, dan staat het resultaat nog in de reorder buffer, en gooit de processor het weg. Zo speculeren processors vandaag soms honderd instructies ver.</p>
+      <p>Was de gok fout, dan staat het resultaat nog in de reorder buffer, en gooit de processor het weg. Zo speculeren processoren vandaag soms honderd instructies ver.</p>
       <p>Helemaal zonder sporen is dat niet. Een aanvaller kan soms meten wat het weggegooide werk deed. In 2018 bleek dat zo geheime data kunnen lekken. Die aanval kreeg de naam <b>Spectre</b>.</p>
       <h2>Blijft de compiler nuttig?</h2>
       <p>Ja. De processor geeft altijd het juiste resultaat, ook als de compiler niets van de pipeline weet. Maar een compiler die de processor kent, zet de instructies zo dat er minder gewacht moet worden. Zo krijg je de meeste snelheid uit dezelfde hardware.</p>`);

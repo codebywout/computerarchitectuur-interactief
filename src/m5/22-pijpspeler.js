@@ -70,8 +70,8 @@ deel(5, 'pijpspeler', 'De pipeline in werking', {
     });
     tekst(root, `<p>De kolom ‘Krijgt’ toont wat er tijdens deze cyclus in het register links van de stage staat. Voor ID is dat IF/ID, voor EX is dat ID/EX, en zo verder. IF heeft links geen pipeline register en krijgt zijn adres van de PC. De tabel vermeldt enkel wat de instructie nog nodig heeft. De stuursignalen staan onderaan in de figuur, bij de stage die ze gebruikt.</p>
       <h2>Cyclus 5 van dichtbij</h2>
-      <p>Ga bij ‘Alle vijf’ naar cyclus 5. Alle stages zijn bezig, elk met een andere instructie. Rechts schrijft de <code>lw x10</code> haar waarde in de register file. De 7 en het nummer 10 komen daarvoor samen uit MEM/WB en lopen onderaan terug naar links.</p>
-      <p>Op hetzelfde moment leest de <code>lw x13</code> in ID het register x1. De register file werkt dus voor twee instructies tegelijk. In MEM zit de <code>sub</code>, en die gebruikt het data memory niet. Haar resultaat loopt eronderdoor naar MEM/WB.</p>
+      <p>Ga bij ‘Alle vijf’ naar cyclus 5. Alle stages zijn bezig, elk met een andere instructie. Rechts schrijft de <code>lw x10</code> zijn waarde in de register file. De 7 en het nummer 10 komen daarvoor samen uit MEM/WB en lopen onderaan terug naar links.</p>
+      <p>Op hetzelfde moment leest de <code>lw x13</code> in ID het register x1. De register file werkt dus voor twee instructies tegelijk. In MEM zit de <code>sub</code>, en die gebruikt het data memory niet. Zijn resultaat loopt eronderdoor naar MEM/WB.</p>
       <h2>De load, de store en de branch</h2>
       <p>De <code>lw</code> gebruikt elke stage. De <code>sw</code> neemt de waarde van x12 mee tot in MEM, en doet in WB niets meer.</p>
       <p>De <code>beq</code> staat op adres ${VOLG.beq.pc} en vergelijkt x11 en x12, die allebei ${VOORAF.x11} zijn. In EX trekt de ALU ze van elkaar af, en berekent de adder erboven het doel. Pas in MEM wordt <code>PCSrc</code> 1 en gaat het doel naar de PC. Ondertussen zijn er al andere instructies opgehaald. Wat daarmee gebeurt, lees je in ‘<a href="#m5-branches">Wat komt er na een branch?</a>’.</p>`);

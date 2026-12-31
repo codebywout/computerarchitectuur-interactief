@@ -18,7 +18,7 @@ deel(4, 'sv', 'Een circuit als tekst', {
       <p><code>assign</code> geeft een draad een waarde, en niet één keer maar voortdurend. Verandert er rechts iets, dan verandert o mee. Het stuk <code>sel ? i1 : i0</code> lees je als ‘i1 als sel 1 is, en anders i0’. Zo bestaat het ook in C.</p>
       <p>Je mag beide stijlen mengen. In één module kan je dus een poort plaatsen en een andere draad met <code>assign</code> beschrijven.</p>
       <h2>Modules in modules</h2>
-      <p>Eens je een module hebt, kan je ze als onderdeel gebruiken in een grotere. Dat heet <b>instantiation</b>. Met drie kleine muxen maak je een mux met vier ingangen.</p>
+      <p>Zodra je een module hebt, kan je ze als onderdeel gebruiken in een grotere. Dat heet <b>instantiation</b>. Met drie kleine muxen maak je een mux met vier ingangen.</p>
       ${mux4figuur()}
       ${code('module mux4(\n  input  logic i0, i1, i2, i3,\n  input  logic s1, s0,\n  output logic o\n);\n  logic w0, w1;\n\n  mux m0(i0, i1, s0, w0);\n  mux m1(i2, i3, s0, w1);\n  mux m2(.i0(w0), .i1(w1),\n         .sel(s1), .o(o));\nendmodule')}
       <p>Bij m0 en m1 staan de draden in de volgorde van de ports: i0, i1, sel, o. Bij m2 staat de naam van elke port erbij, met een punt ervoor. Zo betekent <code>.i0(w0)</code> dat de port i0 van deze kleine mux aan onze draad w0 hangt. Buiten de haakjes staat dus de naam in de kleine module, en erbinnen die in de grote. Dat is langer maar veiliger, want je kan de volgorde niet meer verwisselen. Bij een poort zoals <code>and</code> kan het enkel op volgorde.</p>

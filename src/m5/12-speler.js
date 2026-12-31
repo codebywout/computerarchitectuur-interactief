@@ -57,7 +57,7 @@ deel(5, 'speler', 'De processor in werking', {
     tekst(root, `<p>Onder de figuur staat de toestand, met rechts het word op één adres in het data memory. Die verandert pas in de laatste stap. Tot dan rekent de processor enkel, en staat het resultaat klaar aan de ingangen.</p>
       <h2>Alles gebeurt tegelijk</h2>
       <p>De stappen zijn er om het te kunnen volgen. In het echte circuit wacht geen enkel onderdeel op zijn beurt. De adder berekent PC + 4 al terwijl de instructie nog opgehaald wordt, en de ALU rekent voortdurend met wat er toevallig op haar ingangen staat.</p>
-      <p>Na de flank verandert de PC, en die verandering loopt door de draden. Een onderdeel verderop heeft even een foute uitkomst, tot zijn ingangen juist zijn. Dat geeft niet, zolang alles stilstaat voor de volgende flank. Want enkel dan wordt er iets opgeslagen.</p>
+      <p>Na de flank verandert de PC, en die verandering loopt door de draden. Een onderdeel verderop heeft even een foute uitkomst, tot zijn ingangen juist zijn. Dat geeft niet, zolang alles stilstaat voor de volgende flank, want enkel dan wordt er iets opgeslagen.</p>
       <h2>Vier wegen door hetzelfde circuit</h2>
       <p>Vergelijk de instructies met elkaar. Het circuit blijft hetzelfde, en enkel de signalen van de control verschillen.</p>
       ${tabel(['', 'De ALU berekent', 'Op de flank verandert'], [['<code>add</code>', 'de som', 'rd en de PC'], ['<code>lw</code>', 'een adres', 'rd en de PC'], ['<code>sw</code>', 'een adres', 'het geheugen en de PC'], ['<code>beq</code>', 'een verschil', 'enkel de PC']])}

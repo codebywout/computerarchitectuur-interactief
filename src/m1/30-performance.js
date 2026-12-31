@@ -44,7 +44,7 @@ deel(1, 'performance', 'Wat is snel?', {
       <div class="tijdstrook" role="img" aria-label="6 seconden user CPU time, 1 seconde system CPU time, 3 seconden wachten"><span class="u" style="flex:6">6 s user</span><span class="s" style="flex:1">1 s</span><span class="w" style="flex:3">3 s wachten</span></div>
       <p>De execution time is 10 s, de CPU time 6 + 1 = 7 s. Het boek noemt een vergelijking op basis van de user CPU time <b>CPU performance</b>. Neem je de totale tijd op een computer die verder niets doet, dan spreekt het van <b>system performance</b>.</p>
       <p>Dat onderscheid is nuttig als je iets wil versnellen. Je zoekt dan eerst wat het meest vertraagt, de <b>bottleneck</b>. Wacht een app op je telefoon vooral op het netwerk, dan helpt een snellere processor weinig. Ligt het wel aan de processor, dan wil je weten waar zijn tijd naartoe gaat.</p>`)}`);
-    kern(root, ['<b>Execution time</b>: hoelang duurt één taak? <b>Throughput</b>: hoeveel taken per tijdseenheid?', '<b>CPU time</b>: enkel de tijd dat de processor voor jouw taak rekent, zonder wachten.', 'A is n keer zo snel als B als tijd<sub>B</sub> / tijd<sub>A</sub> = n.']);
+    kern(root, ['<b>Execution time</b>: hoe lang duurt één taak? <b>Throughput</b>: hoeveel taken per tijdseenheid?', '<b>CPU time</b>: enkel de tijd dat de processor voor jouw taak rekent, zonder wachten.', 'A is n keer zo snel als B als tijd<sub>B</sub> / tijd<sub>A</sub> = n.']);
   },
 });
 
@@ -52,7 +52,7 @@ deel(1, 'cputime', 'Waar komt CPU time vandaan?', {
   lead: 'Een processor van 4 GHz kan een programma trager uitvoeren dan een van 2 GHz, want de kloksnelheid is maar één van de drie dingen die tellen. Hier leer je hoe je uit die drie de uitvoeringstijd berekent.',
   bron: 'Opname 01 Les 1, 59:26–1:02:26 · slides 1, p. 27 en 28 · boek §1.6',
   bouw(root) {
-    tekst(root, `<p>De clock rate zegt hoe snel de klok tikt, maar niet hoeveel tikken je programma nodig heeft. De tijd tussen twee tikken heet een <b>clock cycle</b>. Een programma in machine language is een lijst instructies, en elke instructie kost een of meer cycli. Om de CPU time te kennen stel je dus drie vragen: hoeveel instructies zijn er, hoeveel cycli kost er gemiddeld één, en hoelang duurt een cyclus?</p>
+    tekst(root, `<p>De clock rate zegt hoe snel de klok tikt, maar niet hoeveel tikken je programma nodig heeft. De tijd tussen twee tikken heet een <b>clock cycle</b>. Een programma in machine language is een lijst instructies, en elke instructie kost een of meer cycli. Om de CPU time te kennen stel je dus drie vragen: hoeveel instructies zijn er, hoeveel cycli kost er gemiddeld één, en hoe lang duurt een cyclus?</p>
       <p class="formule"><b>CPU time = instruction count × CPI × clock cycle time</b></p>
       <p>De <b>instruction count</b> is het aantal instructies dat uitgevoerd wordt. Een instructie in een lus die 100 keer loopt, telt dus 100 keer. De <b>CPI</b> (clock cycles per instruction) is het gemiddelde aantal cycli per instructie. De <b>clock cycle time</b> is de duur van één cyclus, en dat is het omgekeerde van de clock rate. Bij 2 GHz duurt een cyclus 1 / (2 · 10⁹) s = 0,5 ns. Je kan de formule daarom ook zo schrijven:</p>
       <p class="formule">CPU time = instruction count × CPI / clock rate</p>
@@ -84,11 +84,11 @@ deel(1, 'cputime', 'Waar komt CPU time vandaan?', {
 });
 
 deel(1, 'amdahl', 'De wet van Amdahl en valkuilen', {
-  lead: 'Als je één deel van een programma 100 keer sneller maakt, wordt het hele programma soms niet eens dubbel zo snel. De wet van Amdahl zegt hoeveel je wel wint.',
+  lead: 'Als je één deel van een programma 100 keer zo snel maakt, wordt het hele programma soms niet eens dubbel zo snel. De wet van Amdahl zegt hoeveel je wel wint.',
   bron: 'Aanvulling uit het boek §1.11',
   nietles: 'Dit onderdeel staat enkel in het boek.',
   bouw(root) {
-    tekst(root, `<p>Stel dat je een uur met de trein reist en daarna een uur te voet gaat. Rijdt de trein honderd keer sneller, dan win je bijna een uur. Toch ben je nog altijd meer dan een uur onderweg, want je wandelt even lang als vroeger. Bij programma’s is het net zo. Enkel het deel dat je verbetert, wordt korter. Dat is de <b>wet van Amdahl</b>:</p>
+    tekst(root, `<p>Stel dat je een uur met de trein reist en daarna een uur te voet gaat. Rijdt de trein honderd keer zo snel, dan win je bijna een uur. Toch ben je nog altijd meer dan een uur onderweg, want je wandelt even lang als vroeger. Bij programma’s is het net zo. Enkel het deel dat je verbetert, wordt korter. Dat is de <b>wet van Amdahl</b>:</p>
       <p class="formule">nieuwe tijd = tijd van het verbeterde deel / verbetering + tijd van de rest</p>
       <p>Neem een programma van 100 s, waarvan 80 s naar vermenigvuldigen gaat. Wat gebeurt er als je het vermenigvuldigen altijd sneller maakt?</p>
       ${tabel(['Vermenigvuldigen', 'Nieuwe tijd', 'Programma'], [2, 4, 10, 100].map(n => [`${n} keer zo snel`, `80 / ${n} + 20 = ${komma(80 / n + 20, 1)} s`, `${komma(100 / (80 / n + 20), 2)} keer zo snel`]))}

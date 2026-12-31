@@ -89,7 +89,7 @@ deel(2, 'floatriscv', 'Rekenen met floats', {
       ${code('flw    f0, 0(a0)      # eerste getal\nflw    f1, 4(a0)      # tweede getal, 4 bytes verder\nfadd.s f2, f0, f1     # f2 = f0 + f1\nfsw    f2, 8(a0)      # bewaar de som\nflt.s  t0, f0, f1     # t0 = 1 als f0 < f1')}
       <p>Stel dat 1,5 en 2,25 in het geheugen staan. In f2 komt dan 3,75, en de <code>fsw</code> bewaart dat vlak na het tweede getal. Omdat 1,5 kleiner is dan 2,25, wordt t0 gelijk aan 1.</p>
       <p>De simulator op deze site kent geen floating point, de ontwikkelomgeving van het vak wel. Hoe de hardware floats optelt en vermenigvuldigt, hoort niet bij de leerstof.</p>
-      <p>Je weet nu hoe elk soort data in bits staat. Alleen over de instructies zelf hebben we het nog niet gehad.</p>`);
+      <p>Je weet nu hoe elke soort data in bits staat. Alleen over de instructies zelf hebben we het nog niet gehad.</p>`);
     kern(root, ['Getal naar bits: teken, binair schrijven, normaliseren, exp = E + bias, frac.', 'Bits naar getal: verdeel in 1, 8 en 23, trek 127 af en zet ‘1,’ voor frac.', 'Floats geven <b>afrondingsfouten</b>, <b>overflow</b> (∞) en <b>underflow</b> (0), zonder dat het programma stopt.', 'F en D voegen de registers f0 tot f31 toe. <code>.s</code> is single, <code>.d</code> is double.']);
   },
 });

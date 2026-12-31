@@ -6,7 +6,7 @@ deel(5, 'hazards', 'Als instructies van elkaar afhangen', {
     const nop = 'sub x2, x1, x3\nnop\nnop\nand x12, x2, x5';
     tekst(root, `<p>Ze leest dan de oude waarde, en rekent daar gewoon mee verder. Neem deze twee instructies, en stel dat x2 vooraf 10 is en na de <code>sub</code> −20 moet zijn.</p>
       ${code('sub x2, x1, x3\nand x12, x2, x5')}
-      <p>De <code>sub</code> schrijft x2 in WB, in cyclus 5. De <code>and</code> leest x2 in ID, in cyclus 3. Ze krijgt dus nog 10. Op de single-cycle processor klopte dit programma, en op deze pipeline niet meer. Dat mag nooit.</p>
+      <p>De <code>sub</code> schrijft x2 in WB, in cyclus 5. De <code>and</code> leest x2 in ID, in cyclus 3. Hij krijgt dus nog 10. Op de single-cycle processor klopte dit programma, en op deze pipeline niet meer. Dat mag nooit.</p>
       <h2>Drie soorten problemen</h2>
       <p>Kan de volgende instructie niet zomaar in de volgende cyclus verder, dan spreekt men van een <b>hazard</b>. Er zijn er drie.</p>
       <p>Bij een <b>structural hazard</b> hebben twee instructies in dezelfde cyclus hetzelfde onderdeel nodig. Met één geheugen voor instructies en data zou dat gebeuren, want IF haalt een instructie op terwijl MEM data leest. Daarom hebben wij er twee.</p>
@@ -19,7 +19,7 @@ deel(5, 'hazards', 'Als instructies van elkaar afhangen', {
       <h2>Afstand houden</h2>
       <p>De compiler kan dat oplossen door er twee instructies tussen te zetten. Vindt hij geen nuttige, dan neemt hij <code>nop</code>, voor no operation. Die instructie doet niets. De assembler maakt er <code>addi x0, x0, 0</code> van, en x0 kan je toch niet veranderen.</p>
       ${pijpfiguur(nop, false, 'Met twee nops ertussen leest de and x2 pas in cyclus 5.', { pijlen: false })}
-      <p>Dat is correct, maar traag. Er gaan ${pijpcycli(nop, false) - 6} cycli verloren, en zulke afhankelijkheden komen voortdurend voor. Een programma zou ook enkel nog juist werken op de pipeline waarvoor het vertaald is. Daarom lossen processors dit vandaag zelf op.</p>`);
+      <p>Dat is correct, maar traag. Er gaan ${pijpcycli(nop, false) - 6} cycli verloren, en zulke afhankelijkheden komen voortdurend voor. Een programma zou ook enkel nog juist werken op de pipeline waarvoor het vertaald is. Daarom lossen processoren dit vandaag zelf op.</p>`);
     kern(root, ['Een <b>hazard</b> is een situatie waarin de volgende instructie niet gewoon verder kan.', '<b>Structural</b>: hetzelfde onderdeel nodig. <b>Data</b>: een waarde nog niet klaar. <b>Control</b>: de volgende instructie nog niet bekend.', 'Zonder maatregelen lezen de twee instructies na een schrijver nog de oude waarde.', 'Een <code>nop</code> doet niets en houdt enkel een plaats bezet.']);
   },
 });
@@ -62,7 +62,7 @@ deel(5, 'loaduse', 'Wachten op een load', {
       <p>Bij de <code>lw</code> berekent de ALU enkel het adres. De waarde zelf komt pas op het einde van MEM uit het geheugen, in cyclus 4.</p>
       <p>De <code>and</code> vlak erachter wil in het begin van cyclus 4 al met x2 rekenen. Dat is te vroeg, en geen enkele draad brengt een waarde terug in de tijd. Dit heet een <b>load-use hazard</b>. Er zit niets anders op dan één cyclus te wachten.</p>
       ${pijpfiguur(I, true, 'De and wacht één cyclus in ID, en de or daarachter in IF. Tussen de lw en de and loopt een bubble door EX, MEM en WB.', { bubbles: true })}
-      <p>In cyclus 3 blijft de <code>and</code> in ID, en doet ze die stage in cyclus 4 gewoon opnieuw. De gele vakjes zijn dat verloren werk. De <code>or</code> kan er niet voorbij, en wacht mee in IF. In cyclus 5 staat de waarde in MEM/WB, en brengt forwarding ze naar de ALU.</p>
+      <p>In cyclus 3 blijft de <code>and</code> in ID, en doet hij die stage in cyclus 4 gewoon opnieuw. De gele vakjes zijn dat verloren werk. De <code>or</code> kan er niet voorbij, en wacht mee in IF. In cyclus 5 staat de waarde in MEM/WB, en brengt forwarding ze naar de ALU.</p>
       <p>Zo’n verloren cyclus heet een <b>stall</b>. In EX valt er in cyclus 4 een gat, want daar komt niemand aan. Dat gat noemt men een <b>bubble</b>, en in de figuur zijn dat de wolkjes. Het gat schuift in de volgende cycli mee door MEM en WB, alsof er een instructie loopt die niets doet.</p>
       <h2>Herkennen</h2>
       <p>De <b>hazard detection unit</b> kijkt in ID of het nodig is. Zit er een load in EX, en schrijft die een register dat ik lees?</p>

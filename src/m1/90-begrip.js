@@ -30,7 +30,7 @@ deel(1, 'begrip', 'Begrip toetsen', {
       ['Je vervangt één processor door vier gelijke, die elk een andere taak uitvoeren. Wat verbetert er zeker?', '<p>De throughput. Eén taak loopt nog altijd op één processor en duurt even lang.</p>'],
       ['Een programma voert 3 miljard instructies uit met CPI 1,5 op 3 GHz. Wat is de CPU time?', '<p>3 · 10⁹ × 1,5 / (3 · 10⁹) = 1,5 s.</p>'],
       ['Computer A heeft een clock cycle time van 250 ps en CPI 2, computer B 500 ps en CPI 1,2. Een picoseconde (ps) is een duizendste van een nanoseconde. De ISA en het programma zijn dezelfde. Welke is sneller?', '<p>Per instructie heeft A 2 × 250 = 500 ps nodig en B 1,2 × 500 = 600 ps. A is 600 / 500 = 1,2 keer zo snel.</p>'],
-      ['Een programma duurt 15 s. Met een nieuwe compiler zijn er 0,6 keer zoveel instructies, maar de CPI wordt 1,1 keer zo groot. Hoelang duurt het nu?', '<p>15 × 0,6 × 1,1 = 9,9 s.</p>'],
+      ['Een programma duurt 15 s. Met een nieuwe compiler zijn er 0,6 keer zoveel instructies, maar de CPI wordt 1,1 keer zo groot. Hoe lang duurt het nu?', '<p>15 × 0,6 × 1,1 = 9,9 s.</p>'],
       [`Een programma duurt 60 s, waarvan 45 s in één functie. Je maakt die functie 3 keer zo snel. Hoeveel win je? ${NIET}`, '<p>45 / 3 + 15 = 30 s. Het geheel is dus 60 / 30 = 2 keer zo snel.</p>'],
       [`Een programma besteedt 70% van zijn tijd aan deel X en 10% aan deel Y. Wat helpt het meest: X dubbel zo snel maken, of Y 100 keer zo snel? ${NIET}`, '<p>X. Van 100 s blijft dan 35 + 30 = 65 s over. Met Y blijft er 0,1 + 90 = 90,1 s over.</p>'],
       [`Waarom is MIPS geen goede maat? ${NIET}`, '<p>Het houdt geen rekening met het aantal instructies dat een programma nodig heeft. Een computer met meer MIPS kan dus later klaar zijn.</p>'],
