@@ -78,6 +78,26 @@ function matrixfiguur() {
 }
 /* Drie matrices, elk in stukken verdeeld; het blauwe stuk is in gebruik */
 const stukfiguur = () => tekening(420, 128, 'Een stuk van C wordt berekend met een stuk van A en een stuk van B.', [['C', 1, 2], ['A', 1, 0], ['B', 0, 2]].map(([n, r, k], m) => { const x = 8 + m * 150; return label(x + 52, 10, n, 'vet') + Array.from({ length: 16 }, (_, i) => `<rect class="${Math.floor(i / 4) === r && i % 4 === k ? 'blauw' : ''}" x="${x + i % 4 * 26}" y="${22 + Math.floor(i / 4) * 26}" width="26" height="26"/>`).join('') + (m ? label(x - 23, 74, m === 1 ? '=' : '×', 'vet') : ''); }).join(''));
+/* De eerste zes stappen van het blocked algorithm: welke stukken van C, A en B zijn aan de beurt? Lusvolgorde sj, si, sk. */
+function stapfiguur(n = 4, stappen = 6) {
+  const U = 13, M = n * U, orde = []; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) for (let k = 0; k < n; k++) orde.push([[i, j], [i, k], [k, j]]);
+  return tekening(424, 18 + Math.ceil(stappen / 2) * 92, `De eerste ${stappen} stappen. Tijdens stap 1 tot 4 blijft het stuk van C linksboven, terwijl A een stuk naar rechts gaat en B een stuk naar onder. In stap 5 begint het tweede stuk van C.`, orde.slice(0, stappen).map((s, q) => {
+    const x = 4 + q % 2 * 222, y = 12 + Math.floor(q / 2) * 92; return label(x, y, `stap ${q + 1}`, 'as vet links') + s.map(([r, k], m) => { const a = x + m * 70; return Array.from({ length: n * n }, (_, v) => `<rect ${Math.floor(v / n) === r && v % n === k ? 'style="fill:var(--stam)"' : ''} x="${a + v % n * U}" y="${y + 12 + Math.floor(v / n) * U}" width="${U}" height="${U}"/>`).join('') + label(a + M / 2, y + 73, 'CAB'[m], 'mini'); }).join('');
+  }).join(''));
+}
+/* Eén plaats van een write-back cache. Words 22 en 14 delen plaats 6. Geeft de toestand na elke toegang. */
+function terugschrijven() {
+  const mem = { 22: 5, 14: 3 }; let vak = null;
+  return [['lees', 22], ['schrijf', 22, 9], ['lees', 14], ['lees', 22]].map(([soort, w, v]) => {
+    const raak = vak?.w === w, terug = !raak && !!vak?.dirty; if (terug) mem[vak.w] = vak.data; if (!raak) vak = { w, data: mem[w], dirty: 0 };
+    if (soort === 'schrijf') Object.assign(vak, { data: v, dirty: 1 });
+    return { t: soort === 'schrijf' ? `schrijf ${v} in ${w}` : `lees ${w}`, raak, terug, dirty: vak.dirty, tag: bin6(w >> 3, 2), data: vak.data, geheugen: mem[22] };
+  });
+}
+/* De derde toegang: eerst terugschrijven, dan ophalen */
+const terugfiguur = () => tekening(424, 150, 'De cache schrijft eerst de 9 terug naar word 22 in het hoofdgeheugen. Daarna haalt ze word 14 op, met waarde 3.', label(82, 10, 'plaats 6 in de cache', 'vet') + [[4, 48, 'dirty', '1'], [52, 48, 'tag', '10'], [100, 64, 'data', '9']].map(([x, b, n, t]) => label(x + b / 2, 40, n, 'as') + doos(x, 52, b, 36, t, 'geel', '', 'c')).join('')
+  + label(350, 10, 'hoofdgeheugen', 'vet') + label(300, 45, 'word 22', 'as rechts') + doos(308, 26, 84, 36, '5 → 9', 'groen', '', 'c') + label(300, 113, 'word 14', 'as rechts') + doos(308, 94, 84, 36, '3', 'blauw', '', 'c')
+  + pijl([[166, 62], [200, 62], [200, 30], [304, 30]], 'g') + label(205, 16, '1. terugschrijven', 'as links g') + pijl([[304, 124], [132, 124], [132, 92]], 'b') + label(140, 138, '2. word 14 ophalen', 'as links b'));
 /* Misses van de matrixvermenigvuldiging op n × n doubles, gewoon (B = n) of in stukken van B */
 function vermenigvuldig(n, B) {
   const l = [], t = (i, j, q) => l.push((q + i + j * n) * 8);

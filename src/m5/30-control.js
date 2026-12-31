@@ -32,20 +32,24 @@ deel(5, 'voorspellen', 'Beter gokken', {
   bron: 'Opname 05 Les 2, 2:03:05–2:04:51 · slides 5, p. 79 · boek §4.9',
   bouw(root) {
     /* Een lus van 5 rondes, twee keer na elkaar. De voorspellers starten in de toestand na een vorige uitvoering. */
-    const echt = [1, 1, 1, 1, 0, 1, 1, 1, 1, 0], L = v => v ? 'T' : 'N', bits = soort => { let s = soort === 1 ? 0 : 2; return echt.map(e => { const p = soort === 1 ? s : +(s > 1); s = soort === 1 ? e : Math.max(0, Math.min(3, s + (e ? 1 : -1))); return p; }); };
-    const rij = (n, p) => [n, ...p.map((v, i) => v === echt[i] ? L(v) : `<b class="nee">${L(v)}</b>`)], N = p => p.filter((v, i) => v !== echt[i]).length, een = bits(1), twee = bits(2);
+    const echt = [1, 1, 1, 1, 0, 1, 1, 1, 1, 0], L = v => v ? 'T' : 'N', loop = soort => { let s = soort === 1 ? 0 : 2; return echt.map(e => { const vooraf = s, gok = soort === 1 ? s : +(s > 1); s = soort === 1 ? e : Math.max(0, Math.min(3, s + (e ? 1 : -1))); return { vooraf, gok }; }); };
+    const rij = (n, p) => [n, ...p.map((v, i) => v === echt[i] ? L(v) : `<b class="nee">${L(v)}</b>`)], N = p => p.filter((v, i) => v !== echt[i]).length, een = loop(1).map(q => q.gok), stand = loop(2), twee = stand.map(q => q.gok), kop = ['', ...echt.map((_, i) => i + 1)];
     tekst(root, `<p>De processor kijkt dan naar wat de branch vroeger deed. Dat heet <b>dynamic branch prediction</b>. Altijd ‘springt niet’ zeggen is ook een voorspelling, maar onderaan een lus is ze bijna altijd fout.</p>
       <p>De eenvoudigste voorspeller die iets onthoudt, is de <b>1-bit predictor</b>. Een andere telt hoe vaak de branch al sprong en hoe vaak niet, en kiest wat het vaakst voorkwam.</p>
       ${extra(`<p>Het geheugen daarvoor heet de <b>branch prediction buffer</b>. Je zoekt erin op met de laatste bits van het adres van de branch. Twee branches kunnen zo op dezelfde plaats uitkomen en elkaar in de war brengen. Dat geeft een slechtere gok, maar nooit een fout resultaat, want na een foute gok volgt een flush.</p>
       <h2>Eén bit</h2>
       <p>Een 1-bit predictor bewaart één bit per branch. Je voorspelt dan wat hij de vorige keer deed. We schrijven T als een branch springt (taken) en N als hij dat niet doet (not taken).</p>
-      <p>Neem een lus van vijf rondes, met onderaan een branch. Die springt vier keer terug en de vijfde keer niet. Het programma loopt twee keer door de lus, en deed dat vroeger ook al eens. In de rij ‘Echt’ staat wat de branch deed, en eronder wat elke voorspeller vooraf dacht. Een rode letter is een foute voorspelling. De rij met 2 bits leggen we na de tabel uit.</p>
-      ${tabel(['', ...echt.map((_, i) => i + 1)], [['Echt', ...echt.map(L)], rij('1 bit', een), rij('2 bits', twee)], { cls: 'waarheid smal' })}
+      <p>Neem een lus van vijf rondes, met onderaan een branch. Die springt vier keer terug en de vijfde keer niet. Het programma loopt twee keer door de lus, en deed dat vroeger ook al eens. De kolommen zijn de tien keer dat de branch uitgevoerd wordt. De rij ‘Gok’ is wat de voorspeller vooraf dacht, en ‘Echt’ wat de branch deed. Een rode letter is een foute voorspelling.</p>
+      ${tabel(kop, [rij('Gok', een), ['Echt', ...echt.map(L)]], { cls: 'waarheid smal' })}
+      <p>Elke gok is gewoon wat er één kolom eerder echt gebeurde.</p>
       <p>Met één bit gaat het twee keer per lus mis. De laatste ronde is onvermijdelijk, want alles wees erop dat hij weer zou springen. Maar daarna onthoudt de bit N, en gaat ook de eerste ronde van de volgende keer mis.</p>
       <h2>Twee bits</h2>
-      <p>Eén uitzondering mag het geheugen niet meteen omgooien. Met twee bits zijn er vier toestanden, en elke uitkomst schuift er één op.</p>
+      <p>Eén uitzondering mag het geheugen niet meteen omgooien. Met twee bits zijn er vier toestanden, en elke uitkomst schuift er één op. De linkse bit is de voorspelling, en de rechtse zegt hoe zeker ze is.</p>
       ${voorspelfiguur()}
-      <p>Uit ‘zeker T’ brengt één N je maar tot ‘misschien T’. De volgende voorspelling is dus nog altijd T, en de eerste ronde van de volgende lus klopt. In de tabel blijft enkel de laatste ronde fout. Dat is ${N(twee)} fout op ${echt.length}, tegenover ${N(een)} met één bit.</p>`, 'uit het boek; de slides noemen enkel de naam 1-bit predictor')}
+      <p>Hier is dezelfde lus opnieuw, nu met de toestand voor elke uitvoering. De rij begint bij 10, want de vorige keer eindigde de lus met een N.</p>
+      ${tabel(kop, [['Bits', ...stand.map(q => bit5(q.vooraf, 2))], rij('Gok', twee), ['Echt', ...echt.map(L)]], { cls: 'waarheid smal' })}
+      <p>Volg de bits van links naar rechts. De eerste T maakt van 10 een 11, en daar blijft het bij. In kolom 5 springt de branch niet, en dat is een foute gok. De bits zakken maar tot 10, ‘misschien T’. De gok in kolom 6 is dus nog altijd T, en die is juist. De voorspeller met één bit ging daar de mist in.</p>
+      <p>Enkel de laatste ronde van elke lus blijft fout. Dat is ${N(twee)} fout op ${echt.length}, tegenover ${N(een)} met één bit.</p>`, 'uit het boek; de slides noemen enkel de naam 1-bit predictor')}
       <h2>Nog beter</h2>
       <p>Tot nu toe keken we naar één branch apart. Dat is een <b>lokale</b> predictor. Een <b>globale</b> predictor kijkt naar alle branches van het programma samen. Dat helpt, want soms hangt een branch af van wat een andere net deed.</p>
       <p>Een <b>correlating predictor</b> combineert beide. Een <b>tournament predictor</b> heeft er meerdere, en volgt per branch degene die tot nu toe het vaakst juist was. Zo halen processors vandaag meer dan 90% juist.</p>
